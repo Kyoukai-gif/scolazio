@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scolazio — Aperçu interactif</title>
+<style>
+  :root {
+    --primary: #6d28d9; --primary-dark: #5b21b6; --primary-light: #8b5cf6;
+    --sky: #3b82f6; --cream: #faf9f6; --success: #22c55e; --xp: #f59e0b; --danger: #ef4444;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    background: linear-gradient(135deg, #ede9fe 0%, #dbeafe 100%);
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    padding: 16px; color: #1e293b;
+  }
+  .banner {
+    max-width: 420px; width: 100%; background: #1e293b; color: #e2e8f0; border-radius: 12px;
+    padding: 10px 14px; font-size: 12.5px; margin-bottom: 14px; text-align: center;
+  }
+  .banner b { color: #a78bfa; }
+  .phone {
+    width: 100%; max-width: 400px; height: 780px; max-height: 88vh;
+    background: var(--cream); border-radius: 40px; border: 8px solid #1e293b;
+    box-shadow: 0 30px 60px rgba(30,27,75,.35); overflow: hidden;
+    display: flex; flex-direction: column; position: relative;
+  }
+  /* Barre supérieure */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; border-bottom: 1px solid #e2e8f0; background: rgba(250,249,246,.95);
+  }
+  .logo { display: flex; align-items: center; gap: 6px; font-weight: 900; color: var(--primary); font-size: 17px; }
+  .logo-badge { width: 30px; height: 30px; background: var(--primary); color: #fff; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; }
+  .stats { display: flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 800; }
+  .chip { padding: 4px 10px; border-radius: 999px; }
+  .chip.xp { background: #fef3c7; color: #d97706; }
+  .chip.hp { background: #ffe4e6; color: #e11d48; }
+  .chip.streak { background: #ffedd5; color: #ea580c; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: #e2e8f0; color: #64748b;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
+  /* Contenu */
+  .screen { flex: 1; overflow-y: auto; padding: 16px; padding-bottom: 84px; }
+  .screen::-webkit-scrollbar { width: 0; }
+  h1.title { font-size: 22px; font-weight: 900; margin-bottom: 14px; }
+  .card { background: #fff; border: 1px solid #f1f5f9; border-radius: 18px; padding: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.05); margin-bottom: 12px; }
+  /* Hero parcours */
+  .hero { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff;
+    border-radius: 20px; padding: 18px; box-shadow: 0 10px 25px rgba(109,40,217,.3); margin-bottom: 16px; }
+  .hero .eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .12em; opacity: .75; text-transform: uppercase; }
+  .hero h2 { font-size: 21px; font-weight: 900; margin: 4px 0 10px; }
+  .hero .tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
+  .hero .tag { background: rgba(255,255,255,.16); padding: 4px 10px; border-radius: 999px; }
+  .track { height: 12px; background: rgba(255,255,255,.2); border-radius: 999px; overflow: hidden; }
+  .track > div { height: 100%; width: 35%; background: linear-gradient(90deg,#fcd34d,#f59e0b); border-radius: 999px; }
+  .hero .lbl { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; opacity: .85; margin-bottom: 4px; }
+  .btn { display: block; width: 100%; border: none; cursor: pointer; text-align: center;
+    background: var(--primary); color: #fff; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
+    padding: 15px; border-radius: 16px; font-size: 14px; box-shadow: 0 4px 0 var(--primary-dark);
+    transition: transform .05s; }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--primary-dark); }
+  /* Chemin Duolingo */
+  .path { display: flex; flex-direction: column; align-items: center; padding: 8px 0 20px; }
+  .link { height: 26px; border-left: 4px dotted #cbd5e1; }
+  .node { width: 104px; height: 104px; border-radius: 50%; border: none; cursor: pointer; color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    font-weight: 900; box-shadow: 0 6px 14px rgba(0,0,0,.18); transition: transform .1s; padding: 6px; }
+  .node:active { transform: scale(.94); }
+  .node .em { font-size: 24px; }
+  .node .nm { font-size: 9.5px; text-transform: uppercase; line-height: 1.15; margin-top: 2px; }
+  .node .xt { font-size: 9px; opacity: .85; font-weight: 700; }
+  .node.locked { filter: grayscale(1); opacity: .55; }
+  .node.done { background: var(--success) !important; }
+  .node.current { animation: ring 2s infinite; }
+  @keyframes ring { 0%{box-shadow:0 0 0 0 rgba(139,92,246,.5),0 6px 14px rgba(0,0,0,.18)} 70%{box-shadow:0 0 0 16px rgba(139,92,246,0),0 6px 14px rgba(0,0,0,.18)} 100%{box-shadow:0 0 0 0 rgba(139,92,246,0),0 6px 14px rgba(0,0,0,.18)} }
+  /* Panneau niveau */
+  .overlay { position: absolute; inset: 0; background: rgba(15,23,42,.45); display: none;
+    align-items: flex-end; z-index: 50; }
+  .overlay.open { display: flex; }
+  .sheet { background: #fff; width: 100%; border-radius: 26px 26px 0 0; padding: 20px;
+    max-height: 78%; overflow-y: auto; animation: up .25s ease-out; }
+  @keyframes up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .sheet h3 { font-size: 19px; font-weight: 900; }
+  .close { background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 50%;
+    font-weight: 800; color: #64748b; cursor: pointer; }
+  .act { display: flex; align-items: center; gap: 12px; border: 2px solid #f1f5f9; border-radius: 16px;
+    padding: 12px; margin-bottom: 8px; cursor: pointer; width: 100%; background: #fff; text-align: left; font-family: inherit; }
+  .act.avail { border-color: #ddd6fe; background: #f5f3ff; }
+  .act.done { border-color: #bbf7d0; background: #f0fdf4; }
+  .act.locked { opacity: .55; cursor: not-allowed; }
+  .act .ic { font-size: 22px; }
+  .act .tt { font-size: 13.5px; font-weight: 800; }
+  .act .mt { font-size: 11.5px; color: #64748b; font-weight: 600; }
+  /* Quiz */
+  .quiz-top { display: flex; align-items: center; gap: 10px; }
+  .qtrack { flex: 1; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .qtrack > div { height: 100%; background: linear-gradient(90deg,var(--primary-light),var(--sky)); width: 33%; transition: width .4s; }
+  .qprompt { font-size: 17px; font-weight: 900; line-height: 1.35; margin: 14px 0 18px; }
+  .choice { display: block; width: 100%; border: 2px solid #e2e8f0; background: #fff; border-radius: 16px;
+    padding: 15px; font-size: 14.5px; font-weight: 700; cursor: pointer; text-align: left; font-family: inherit; margin-bottom: 10px; }
+  .choice.sel { border-color: var(--primary); background: #f5f3ff; }
+  .choice.ok { border-color: var(--success); background: #f0fdf4; }
+  .choice.ko { border-color: #fca5a5; background: #fef2f2; }
+  .choice.dim { opacity: .55; }
+  .fb { border-radius: 16px; padding: 14px; margin-top: 6px; animation: up .25s ease-out; }
+  .fb.ok { background: #f0fdf4; } .fb.ko { background: #fef2f2; }
+  .fb b.ok { color: #16a34a; } .fb b.ko { color: #dc2626; }
+  .fb p { font-size: 13px; margin-top: 4px; color: #475569; line-height: 1.4; }
+  .shake { animation: shk .4s; }
+  @keyframes shk { 0%,100%{transform:none} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  /* Matières */
+  .subj { display: flex; align-items: center; gap: 12px; }
+  .subj .sw { width: 46px; height: 46px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 21px; color: #fff; }
+  .subj .nm { font-weight: 800; font-size: 15px; }
+  .subj .ct { font-size: 12px; color: #64748b; font-weight: 600; }
+  .plus { background: var(--primary); color: #fff; border: none; padding: 9px 15px; border-radius: 12px;
+    font-weight: 800; font-size: 13px; cursor: pointer; }
+  /* Progression */
+  .big { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff;
+    border-radius: 20px; padding: 18px; margin-bottom: 14px; }
+  .big .pct { font-size: 34px; font-weight: 900; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat { background: #fff; border: 1px solid #f1f5f9; border-radius: 16px; padding: 12px; text-align: center; }
+  .stat .v { font-size: 21px; font-weight: 900; } .stat .l { font-size: 11px; color: #64748b; font-weight: 700; }
+  .mrow { margin-bottom: 10px; } .mrow .t { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+  .mbar { height: 8px; background: #e2e8f0; border-radius: 999px; margin-top: 4px; overflow: hidden; }
+  .mbar > div { height: 100%; border-radius: 999px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge { width: 74px; background: #fef9c3; border-radius: 12px; padding: 8px 4px; text-align: center; font-size: 10px; font-weight: 800; }
+  .badge span { display: block; font-size: 21px; }
+  .badge.off { background: #f1f5f9; filter: grayscale(1); opacity: .5; }
+  /* Contrôles */
+  .exam .hd { display: flex; justify-content: space-between; }
+  .exam .sb { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  .exam .tt2 { font-size: 17px; font-weight: 900; margin: 2px 0 6px; }
+  .exam .mt { font-size: 12px; font-weight: 700; color: #64748b; display: flex; gap: 10px; flex-wrap: wrap; }
+  /* Navigation */
+  .nav { position: absolute; bottom: 0; left: 0; right: 0; display: flex; background: rgba(255,255,255,.97);
+    border-top: 1px solid #e2e8f0; }
+  .nav button { flex: 1; background: none; border: none; cursor: pointer; padding: 8px 0 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 10.5px;
+    font-weight: 800; color: #94a3b8; font-family: inherit; }
+  .nav button .ic { font-size: 21px; }
+  .nav button.on { color: var(--primary); }
+  .nav .bar { width: 22px; height: 4px; border-radius: 999px; background: transparent; margin-top: 2px; }
+  .nav button.on .bar { background: var(--primary); }
+  .screen { display: none; } .screen.on { display: block; animation: fade .25s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .note { font-size: 11px; color: #94a3b8; text-align: center; margin: 10px 0; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="banner">👁️ <b>Aperçu de démonstration</b> de Scolazio — les données sont un exemple ; l'application réelle (dans la pull request) génère tout cela à partir de <b>ton</b> cours.</div>
+
+<div class="phone">
+  <div class="topbar">
+    <div class="logo"><span class="logo-badge">S</span>Scolazio</div>
+    <div class="stats">
+      <span class="chip xp">⭐ <span id="xp">245</span></span>
+      <span class="chip hp">❤️ <span id="hp">5</span></span>
+      <span class="chip streak">🔥 4</span>
+      <span class="avatar">É</span>
+    </div>
+  </div>
+
+  <!-- ============ ONGLET PARCOURS ============ -->
+  <div class="screen on" id="scr-parcours">
+    <div class="hero">
+      <div class="eyebrow">Contrôle de Mathématiques</div>
+      <h2>Le théorème de Pythagore</h2>
+      <div class="tags">
+        <span class="tag">📅 22 décembre · J-6</span>
+        <span class="tag">🎯 20/20</span>
+        <span class="tag">⏱️ 20 min/jour</span>
+      </div>
+      <div class="lbl"><span>Progression</span><span>35 %</span></div>
+      <div class="track"><div></div></div>
+    </div>
+    <button class="btn" onclick="openQuiz()">▶ Continuer la révision</button>
+
+    <div class="path" style="margin-top:18px">
+      <button class="node done" style="background:#22c55e" onclick="openLevel(0)">
+        <span class="em">✓</span><span class="nm">Comprendre la leçon</span><span class="xt">5/5 · 30 XP</span>
+      </button>
+      <div class="link"></div>
+      <button class="node current" style="background:#8b5cf6" onclick="openLevel(1)">
+        <span class="em">🧠</span><span class="nm">Apprendre par cœur</span><span class="xt">2/5 · 40 XP</span>
+      </button>
+      <div class="link"></div>
+      <button class="node" style="background:#f59e0b" onclick="openLevel(2)">
+        <span class="em">🔒</span><span class="nm">S'entraîner</span><span class="xt">0/5 · 50 XP</span>
+      </button>
+      <div class="link"></div>
+      <button class="node locked" style="background:#ef4444" onclick="openLevel(3)">
+        <span class="em">🔒</span><span class="nm">Maîtriser</span><span class="xt">0/5 · 60 XP</span>
+      </button>
+      <div class="link"></div>
+      <button class="node locked" style="background:#10b981" onclick="openLevel(4)">
+        <span class="em">🔒</span><span class="nm">Contrôle final</span><span class="xt">0/5 · 100 XP</span>
+      </button>
+    </div>
+    <p class="note">Clique sur un cercle pour voir ses activités 👆</p>
+  </div>
+
+  <!-- ============ ONGLET MATIÈRES ============ -->
+  <div class="screen" id="scr-matieres">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h1 class="title" style="margin:0">Matières</h1>
+      <button class="plus">+ Ajouter</button>
+    </div>
+    <div class="card subj"><span class="sw" style="background:#6d28d9">🔢</span>
+      <div style="flex:1"><div class="nm">Mathématiques</div><div class="ct">2 cours · 1 contrôle</div></div><span>✏️</span><span>🗑️</span></div>
+    <div class="card subj"><span class="sw" style="background:#0ea5e9">🌍</span>
+      <div style="flex:1"><div class="nm">Histoire-Géographie</div><div class="ct">3 cours · 2 contrôles</div></div><span>✏️</span><span>🗑️</span></div>
+    <div class="card subj"><span class="sw" style="background:#3b82f6">🗣️</span>
+      <div style="flex:1"><div class="nm">Anglais</div><div class="ct">1 cours · 0 contrôle</div></div><span>✏️</span><span>🗑️</span></div>
+    <div class="card subj"><span class="sw" style="background:#10b981">🧪</span>
+      <div style="flex:1"><div class="nm">Physique-Chimie</div><div class="ct">1 cours · 1 contrôle</div></div><span>✏️</span><span>🗑️</span></div>
+    <div class="card subj"><span class="sw" style="background:#f59e0b">🧬</span>
+      <div style="flex:1"><div class="nm">SVT</div><div class="ct">0 cours · 0 contrôle</div></div><span>✏️</span><span>🗑️</span></div>
+    <p class="note">Chaque matière s'ouvre sur ses cours, ses documents (photos / PDF) et ses contrôles.</p>
+  </div>
+
+  <!-- ============ ONGLET PROGRESSION ============ -->
+  <div class="screen" id="scr-progression">
+    <h1 class="title">Progression</h1>
+    <div class="big">
+      <div style="font-size:10px;font-weight:800;letter-spacing:.12em;opacity:.75;text-transform:uppercase">Maîtrise globale</div>
+      <div class="pct">78 %</div>
+      <div class="track" style="background:rgba(255,255,255,.2)"><div style="width:78%;background:linear-gradient(90deg,#6ee7b7,#22c55e)"></div></div>
+      <div style="display:flex;gap:8px;margin-top:12px;text-align:center;font-size:12px;font-weight:800">
+        <div style="flex:1;background:rgba(255,255,255,.12);border-radius:12px;padding:8px">⭐ 245<div style="font-size:9px;opacity:.7;font-weight:700">XP</div></div>
+        <div style="flex:1;background:rgba(255,255,255,.12);border-radius:12px;padding:8px">🔥 4<div style="font-size:9px;opacity:.7;font-weight:700">jours de série</div></div>
+        <div style="flex:1;background:rgba(255,255,255,.12);border-radius:12px;padding:8px">⏱️ 96<div style="font-size:9px;opacity:.7;font-weight:700">min révisées</div></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="stat"><div class="v" style="color:#6d28d9">112</div><div class="l">questions répondues</div></div>
+      <div class="stat"><div class="v" style="color:#16a34a">86 %</div><div class="l">de bonnes réponses</div></div>
+      <div class="stat"><div class="v" style="color:#ef4444">16</div><div class="l">erreurs enregistrées</div></div>
+      <div class="stat"><div class="v" style="color:#f59e0b">3</div><div class="l">badges obtenus</div></div>
+    </div>
+    <div class="card">
+      <b style="font-size:14px">Notions</b>
+      <div class="mrow" style="margin-top:10px"><div class="t"><span>Hypoténuse</span><span style="color:#22c55e">Parfaitement maîtrisée</span></div>
+        <div class="mbar"><div style="width:95%;background:#22c55e"></div></div></div>
+      <div class="mrow"><div class="t"><span>Réciproque du théorème</span><span style="color:#fbbf24">En cours d'acquisition</span></div>
+        <div class="mbar"><div style="width:55%;background:#fbbf24"></div></div></div>
+      <div class="mrow"><div class="t"><span>Trigonométrie (cosinus)</span><span style="color:#fca5a5">À apprendre</span></div>
+        <div class="mbar"><div style="width:20%;background:#fca5a5"></div></div></div>
+    </div>
+    <div class="card">
+      <b style="font-size:14px">🎯 Mes erreurs</b>
+      <div style="background:#fef2f2;border-radius:12px;padding:10px;margin-top:8px;font-size:12.5px">
+        <b>« Dans un triangle rectangle, le cosinus d'un angle est… »</b>
+        <div style="color:#dc2626;font-weight:800;font-size:11px;margin-top:3px">Trigonométrie · ratée 3 fois — bouton « Refaire » pour un entraînement ciblé</div>
+      </div>
+    </div>
+    <div class="card">
+      <b style="font-size:14px">Badges</b>
+      <div class="badges" style="margin-top:10px">
+        <div class="badge"><span>🚀</span>Premier pas</div>
+        <div class="badge"><span>🎯</span>Sans faute</div>
+        <div class="badge"><span>🏅</span>Niveau franchi</div>
+        <div class="badge off"><span>🔒</span>Série de 7</div>
+        <div class="badge off"><span>🔒</span>Prêt contrôle</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ONGLET CONTRÔLES ============ -->
+  <div class="screen" id="scr-controles">
+    <h1 class="title">Contrôles</h1>
+    <button class="btn" style="margin-bottom:16px" onclick="alert('Dans la vraie app : assistant en 4 étapes (cours → objectifs → temps → génération du parcours).')">+ Ajouter un contrôle</button>
+    <div class="card exam">
+      <div class="hd"><div style="flex:1">
+        <div class="sb" style="color:#6d28d9">Mathématiques</div>
+        <div class="tt2">Le théorème de Pythagore</div>
+        <div class="mt"><span>📅 22 déc. · J-6</span><span>🎯 20/20</span><span>⏱️ 20 min/jour</span></div>
+        <div class="mbar" style="margin-top:10px"><div style="width:35%;background:linear-gradient(90deg,#8b5cf6,#3b82f6)"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#64748b;margin-top:4px"><span>Progression : 35 %</span><span>6 jours restants</span></div>
+      </div><span>✏️</span><span>🗑️</span></div>
+      <button class="btn" style="padding:11px;font-size:12.5px;margin-top:12px" onclick="switchTab('parcours')">Ouvrir le parcours</button>
+    </div>
+    <div class="card exam">
+      <div class="hd"><div style="flex:1">
+        <div class="sb" style="color:#0ea5e9">Histoire-Géographie</div>
+        <div class="tt2">La Révolution française</div>
+        <div class="mt"><span>📅 8 janv. · J-23</span><span>🎯 19/20</span><span>⏱️ 20 min/jour</span></div>
+        <div class="mbar" style="margin-top:10px"><div style="width:12%;background:linear-gradient(90deg,#8b5cf6,#3b82f6)"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#64748b;margin-top:4px"><span>Progression : 12 %</span><span>23 jours restants</span></div>
+      </div><span>✏️</span><span>🗑️</span></div>
+      <button class="btn" style="padding:11px;font-size:12.5px;margin-top:12px">Ouvrir le parcours</button>
+    </div>
+  </div>
+
+  <!-- ============ PANNEAU NIVEAU ============ -->
+  <div class="overlay" id="levelOverlay">
+    <div class="sheet">
+      <div class="sheet-head"><h3 id="lvTitle">Niveau 2 — Apprendre par cœur</h3>
+        <button class="close" onclick="closeLevel()">✕</button></div>
+      <p style="font-size:13px;color:#64748b;font-weight:600;margin-bottom:14px" id="lvMeta">5 activités · ≈ 24 min · 40 XP à gagner</p>
+      <div id="lvActs"></div>
+    </div>
+  </div>
+
+  <!-- ============ QUIZ ============ -->
+  <div class="overlay" id="quizOverlay" style="align-items:stretch;background:var(--cream)">
+    <div style="display:flex;flex-direction:column;height:100%;padding:14px" id="quizBody">
+      <div class="quiz-top">
+        <button class="close" onclick="closeQuiz()">✕</button>
+        <div class="qtrack"><div id="qFill"></div></div>
+        <span class="chip hp" style="font-weight:900">❤️ <span id="quizHp">5</span></span>
+      </div>
+      <div id="quizContent" style="flex:1;margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- ============ NAVIGATION ============ -->
+  <div class="nav">
+    <button onclick="switchTab('matieres')"><span class="ic">📚</span>Matières<span class="bar"></span></button>
+    <button class="on" onclick="switchTab('parcours')"><span class="ic">🧭</span>Parcours<span class="bar"></span></button>
+    <button onclick="switchTab('progression')"><span class="ic">📈</span>Progression<span class="bar"></span></button>
+    <button onclick="switchTab('controles')"><span class="ic">📝</span>Contrôles<span class="bar"></span></button>
+  </div>
+</div>
+
+<script>
+function switchTab(name) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
+  document.getElementById("scr-" + name).classList.add("on");
+  document.querySelectorAll(".nav button").forEach((b, i) =>
+    b.classList.toggle("on", ["matieres","parcours","progression","controles"][i] === name));
+}
+
+const LEVELS = [
+  { title: "Niveau 1 — Comprendre la leçon", meta: "5 activités · ≈ 24 min · 30 XP",
+    acts: [["✅","done","Comprendre : le triangle rectangle","≈ 5 min · 6 XP"],
+           ["✅","done","Comprendre : l'hypoténuse","≈ 5 min · 6 XP"],
+           ["✅","done","Comprendre : a² + b² = c²","≈ 5 min · 6 XP"],
+           ["✅","done","Quiz de compréhension","≈ 4 min · 6 XP · 100 %"],
+           ["✅","done","Mémorisation du vocabulaire","≈ 5 min · 6 XP"]] },
+  { title: "Niveau 2 — Apprendre par cœur", meta: "5 activités · ≈ 24 min · 40 XP",
+    acts: [["✅","done","Définitions : les mots-clés","≈ 5 min · 8 XP"],
+           ["✅","done","Texte à trous : la formule","≈ 5 min · 8 XP"],
+           ["▶","avail","Associations : terme ↔ définition","≈ 4 min · 8 XP · à faire !"],
+           ["🔒","locked","Définitions : réciproque","≈ 5 min · 8 XP"],
+           ["🔒","locked","Mémorisation : les étapes","≈ 5 min · 8 XP"]] },
+  { title: "Niveau 3 — S'entraîner", meta: "5 activités · ≈ 25 min · 50 XP",
+    acts: [["🔒","locked","Quiz : calcul de l'hypoténuse","≈ 5 min · 10 XP"],["🔒","locked","Vrai ou faux","≈ 4 min · 10 XP"],
+           ["🔒","locked","Réponses courtes","≈ 5 min · 10 XP"],["🔒","locked","Texte à trous avancé","≈ 5 min · 10 XP"],
+           ["🔒","locked","Quiz mixte","≈ 6 min · 10 XP"]] },
+  { title: "Niveau 4 — Maîtriser", meta: "5 activités · ≈ 28 min · 60 XP",
+    acts: [["🔒","locked","Résolution de problèmes","≈ 7 min · 14 XP"],["🔒","locked","Exercices chronométrés","≈ 6 min · 12 XP"],
+           ["🔒","locked","Questions ouvertes","≈ 6 min · 14 XP"],["🔒","locked","Calcul : réciproque","≈ 5 min · 10 XP"],
+           ["🔒","locked","Mini-test difficulté +","≈ 6 min · 14 XP"]] },
+  { title: "Niveau 5 — Contrôle final", meta: "5 activités · ≈ 30 min · 100 XP",
+    acts: [["🔒","locked","Test chronométré","≈ 8 min · 20 XP"],["🔒","locked","Mini-test complet","≈ 8 min · 20 XP"],
+           ["🔒","locked","Questions pièges","≈ 5 min · 20 XP"],["🔒","locked","Simulation d'examen","≈ 8 min · 20 XP"],
+           ["🔒","locked","Dernière vérification","≈ 5 min · 20 XP"]] },
+];
+
+function openLevel(i) {
+  const lv = LEVELS[i];
+  document.getElementById("lvTitle").textContent = lv.title;
+  document.getElementById("lvMeta").textContent = lv.meta;
+  document.getElementById("lvActs").innerHTML = lv.acts.map(([ic, st, tt, mt]) => {
+    const clickable = st === "avail";
+    return `<button class="act ${st}" ${clickable ? 'onclick="closeLevel();openQuiz()"' : ""}>
+      <span class="ic">${ic}</span><span style="flex:1"><span class="tt" style="display:block">${tt}</span>
+      <span class="mt" style="display:block">${mt}</span></span>${clickable ? '<span style="font-weight:900;color:#6d28d9">▶</span>' : ""}</button>`;
+  }).join("");
+  document.getElementById("levelOverlay").classList.add("open");
+}
+function closeLevel() { document.getElementById("levelOverlay").classList.remove("open"); }
+
+const QUESTIONS = [
+  { type: "QCM", prompt: "Quelle notion correspond à cette définition : « Côté opposé à l'angle droit dans un triangle rectangle » ?",
+    choices: ["L'hypoténuse", "La médiane", "La bissectrice", "La hauteur"], answer: "L'hypoténuse",
+    ok: "✓ Bravo, c'est correct !", expl: "L'hypoténuse est le côté opposé à l'angle droit ; c'est aussi le plus long côté du triangle rectangle." },
+  { type: "TRUE_FALSE", prompt: "Vrai ou faux : « Le théorème de Pythagore permet de calculer la longueur d'un côté d'un triangle rectangle connaissant les deux autres. »",
+    choices: ["✔️ Vrai", "✖️ Faux"], answer: "✔️ Vrai",
+    ok: "✓ Bravo, c'est correct !", expl: "Si le triangle est rectangle en A : BC² = AB² + AC² — on peut donc déduire une longueur des deux autres." },
+  { type: "CLOZE", prompt: "Complète : « Si ABC est rectangle en A, alors BC² = AB² + ______ »",
+    choices: [], answer: "AC²",
+    ok: "✓ Bravo, c'est correct !", expl: "Le théorème : BC² = AB² + AC², où BC est l'hypoténuse." },
+  { type: "QCM", prompt: "Un triangle a pour côtés 5 cm, 12 cm et 13 cm. Est-il rectangle ?",
+    choices: ["Oui, car 5² + 12² = 13²", "Non, car 5 + 12 ≠ 13", "On ne peut pas savoir"], answer: "Oui, car 5² + 12² = 13²",
+    ok: "✓ Bravo, c'est correct !", expl: "Réciproque du théorème : 25 + 144 = 169 = 13², donc le triangle est rectangle." },
+];
+
+let qi = 0, given = null, answered = false;
+function openQuiz() {
+  qi = 0;
+  document.getElementById("quizHp").textContent = document.getElementById("hp").textContent;
+  document.getElementById("quizOverlay").classList.add("open");
+  renderQ();
+}
+function closeQuiz() { document.getElementById("quizOverlay").classList.remove("open"); }
+
+function renderQ() {
+  answered = false; given = null;
+  const q = QUESTIONS[qi];
+  document.getElementById("qFill").style.width = (qi / QUESTIONS.length * 100) + "%";
+  let choices = "";
+  if (q.choices.length) {
+    choices = q.choices.map(c => `<button class="choice" onclick="pick(this,'${c.replace(/'/g, "\\'")}')">${c}</button>`).join("");
+  } else {
+    choices = `<input id="txtIn" class="choice" style="font-size:15px" placeholder="Ta réponse…" onkeydown="if(event.key==='Enter')validate()">`;
+  }
+  document.getElementById("quizContent").innerHTML =
+    `<p style="font-size:10.5px;font-weight:800;letter-spacing:.1em;color:#94a3b8;text-transform:uppercase">${q.type === "QCM" ? "Quiz · question " + (qi+1) + "/" + QUESTIONS.length : q.type === "TRUE_FALSE" ? "Vrai ou faux · question " + (qi+1) + "/" + QUESTIONS.length : "Texte à trous · question " + (qi+1) + "/" + QUESTIONS.length}</p>
+     <div class="qprompt">${q.prompt}</div>${choices}<div id="fbZone"></div>
+     <div style="margin-top:auto"><button class="btn" id="valBtn" onclick="validate()" ${q.choices.length ? "style='display:none'" : ""}>Valider</button></div>`;
+}
+function pick(btn, val) {
+  if (answered) return;
+  given = val;
+  document.querySelectorAll(".choice").forEach(c => c.classList.remove("sel"));
+  btn.classList.add("sel");
+  validate();
+}
+function validate() {
+  if (answered) return;
+  const q = QUESTIONS[qi];
+  if (!given) { const t = document.getElementById("txtIn"); if (t && t.value.trim()) given = t.value.trim(); else return; }
+  answered = true;
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w²\s/]/g, "").replace(/\s+/g, " ").trim();
+  const ok = norm(given) === norm(q.answer);
+  document.querySelectorAll(".choice").forEach(c => {
+    if (c.textContent.trim() === q.answer) c.classList.add("ok");
+    else if (c.classList.contains("sel")) c.classList.add("ko");
+    else c.classList.add("dim");
+  });
+  if (!ok) {
+    document.getElementById("phone-shake")?.remove;
+    document.getElementById("quizBody").classList.add("shake");
+    setTimeout(() => document.getElementById("quizBody").classList.remove("shake"), 450);
+    const hp = document.getElementById("hp"); hp.textContent = Math.max(0, +hp.textContent - 1);
+    document.getElementById("quizHp").textContent = hp.textContent;
+  } else {
+    const xp = document.getElementById("xp"); xp.textContent = +xp.textContent + 4;
+  }
+  document.getElementById("fbZone").innerHTML =
+    `<div class="fb ${ok ? "ok" : "ko"}"><b class="${ok ? "ok" : "ko"}">${ok ? q.ok : "✕ Pas tout à fait…"}</b>
+     ${!ok ? `<p><b>Bonne réponse :</b> ${q.answer}</p>` : ""}<p>${q.expl}</p></div>`;
+  document.getElementById("valBtn").textContent = "Continuer →";
+  document.getElementById("valBtn").style.display = "block";
+  document.getElementById("valBtn").onclick = nextQ;
+}
+function nextQ() {
+  if (qi + 1 < QUESTIONS.length) { qi++; renderQ(); }
+  else {
+    document.getElementById("qFill").style.width = "100%";
+    document.getElementById("quizContent").innerHTML =
+      `<div style="text-align:center;padding-top:60px">
+        <div style="font-size:64px">🎉</div>
+        <h2 style="font-size:24px;font-weight:900;margin-top:10px">Bien joué !</h2>
+        <div class="card" style="margin:18px 24px"><div style="font-size:12px;color:#64748b;font-weight:800">XP gagnés</div>
+          <div style="font-size:26px;font-weight:900;color:#f59e0b">+12 XP</div></div>
+        <div class="card" style="margin:0 24px"><div style="font-size:12px;color:#64748b;font-weight:800">Progression du parcours</div>
+          <div class="mbar" style="margin-top:8px"><div style="width:38%;background:linear-gradient(90deg,#8b5cf6,#3b82f6)"></div></div>
+          <div style="font-size:11px;font-weight:700;color:#64748b;margin-top:4px">38 %</div></div>
+        <button class="btn" style="margin:18px 24px;width:auto;padding:14px 28px" onclick="closeQuiz()">Retour au parcours</button>
+      </div>`;
+  }
+}
+</script>
+</body>
+</html>
