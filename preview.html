@@ -754,7 +754,7 @@ function renderParcours(){
     const cls=st==='done'?'done':st==='locked'?'locked':('th'+i+' cur');
     const em=st==='locked'?'🔒':st==='done'?'✅':l.icon;
     const nd=l.niv.filter(n=>n.st==='done').length;
-    const sub=st==='done'?'Terminé':st==='locked'?'Verrouillé':(nd+'/5 niveaux');
+    const sub=st==='done'?'Terminé':st==='locked'?'Verrouillé · test':(nd+'/5 niveaux');
     orbs+=`<button class="orb ${cls}" style="left:${x}px;top:${y}px" onclick="openParcours('${e.id}',${i},event)">
       ${st==='cur'?'<span class="sat"></span>':''}
       <span class="em">${em}</span><span class="nm">${esc(l.name)}</span><span class="xt">${sub}</span></button>`;
@@ -788,7 +788,17 @@ function renderParcours(){
 /* ---------- parcours : ouverture animée + écran des 5 niveaux ---------- */
 function openParcours(eid,pi,ev){
   const e=getCtrl(eid);const st=levelStatus(e,pi);
-  if(st==='locked'){toast('🔒 Veuillez terminer le parcours précédent pour débloquer celui-ci.');return}
+  if(st==='locked'){
+    const cnt=pi>=2?20:15;
+    $('formSheet').innerHTML=`
+      <div class="sheet-head"><h3 style="font-size:17px">🔒 Parcours verrouillé</h3><button class="close" onclick="closeOv('formOverlay')">✕</button></div>
+      <p class="sub" style="margin:10px 0 6px">Vous devez terminer le parcours précédent pour débloquer celui-ci.</p>
+      <p class="note">Ou prouve que tu connais déjà tout : test difficile de ${cnt} questions sur ce qui précède · 85 % requis · aucun XP gagné.</p>
+      <button class="btn" style="margin-top:12px" onclick="closeOv('formOverlay');startPlacement('${eid}',${pi})">Y aller quand même →</button>
+      <button class="btn ghost" style="margin-top:8px" onclick="closeOv('formOverlay')">Plus tard</button>`;
+    $('formOverlay').classList.add('open');
+    return;
+  }
   const orb=ev.currentTarget;
   const ph=$('phone');const pr=ph.getBoundingClientRect();const r=orb.getBoundingClientRect();
   const fx=document.createElement('div');
@@ -1027,18 +1037,20 @@ function validateInput(){
 }
 function feedback(ok,q){
   if(ok){QZ.score++;QZ.combo=(QZ.combo||0)+1;
-    if(QZ.combo%5===0){addXP(5);QZ.xp=(QZ.xp||0)+5;fxBigCombo(QZ.combo)}
-    else if(QZ.combo%3===0){addXP(3);QZ.xp=(QZ.xp||0)+3;fxCombo(QZ.combo)}
-    else{addXP(4);QZ.xp=(QZ.xp||0)+4}
-    if(QZ.recup&&QZ.score%2===0&&S.hearts<5){S.hearts++;updateTop();save();bump('chip-hp');toast('💖 +1 vie ! ('+S.hearts+'/5)')}
+    if(!QZ.place){
+      if(QZ.combo%5===0){addXP(5);QZ.xp=(QZ.xp||0)+5;fxBigCombo(QZ.combo)}
+      else if(QZ.combo%3===0){addXP(3);QZ.xp=(QZ.xp||0)+3;fxCombo(QZ.combo)}
+      else{addXP(4);QZ.xp=(QZ.xp||0)+4}
+      if(QZ.recup&&QZ.score%2===0&&S.hearts<5){S.hearts++;updateTop();save();bump('chip-hp');toast('💖 +1 vie ! ('+S.hearts+'/5)')}
+    }
     fxFlash('flash-ok');qHearts()}
   else{QZ.combo=0;QZ.wrong.push(QZ.i);
-    if(!QZ.recup){QZ.lives=(QZ.lives||0)+1;S.hearts=Math.max(0,S.hearts-1);save();updateTop();bump('chip-hp');
+    if(!QZ.recup&&!QZ.place){QZ.lives=(QZ.lives||0)+1;S.hearts=Math.max(0,S.hearts-1);save();updateTop();bump('chip-hp');
       const qh=$('qhearts');if(qh){qHearts();qh.classList.remove('bump');void qh.offsetWidth;qh.classList.add('bump')}}
     fxFlash('flash-ko');
     if(!QZ.recup&&S.hearts===0){savePending(true);endNoLives();return}}
   const e=getCtrl(QZ.eid);const term=q.term||'';
-  if(term){const m=e.mastery[term]||{v:0,n:0};m.n++;m.v=Math.max(0,Math.min(100,m.v+(ok?22:-12)));e.mastery[term]=m}
+  if(term&&!QZ.place){const m=e.mastery[term]||{v:0,n:0};m.n++;m.v=Math.max(0,Math.min(100,m.v+(ok?22:-12)));e.mastery[term]=m}
   if(!ok&&!QZ.err){e.errors.push({q:q.q,a:Array.isArray(q.a)?q.a[q.correct]:q.expect,exp:q.exp,when:new Date().toISOString()});save()}
   const last=QZ.i>=QZ.qs.length-1;
   $('fbzone').innerHTML=`<div class="fb ${ok?'ok':'ko'}">
@@ -1049,6 +1061,31 @@ function feedback(ok,q){
 }
 function nextQ(){if(QZ.i<QZ.qs.length-1){QZ.i++;renderQ();return}finishQuiz()}
 function finishQuiz(){
+  if(QZ.place){
+    const total=QZ.qs.length,score=QZ.score,t=QZ.place,eid=QZ.eid,secs=Math.max(1,Math.round((Date.now()-QZ.start)/1000));
+    const mm=Math.floor(secs/60),ss=String(secs%60).padStart(2,'0');
+    QZ=null;
+    if(score>=t.need){
+      const e=getCtrl(eid);
+      for(let p=0;p<t.pi;p++)e.levels[p].niv.forEach(n=>{if(n.st!=='done'){n.st='done';e.done=(e.done||0)+1}});
+      save();
+      window.PEND_UNL=LEVELS_DEF[t.pi].name;
+      $('quizSheet').innerHTML=`<div class="qbody" style="justify-content:center;text-align:center">
+        <div style="font-size:58px;animation:pop .55s cubic-bezier(.34,1.5,.64,1)">🏅</div>
+        <span class="kicker">Test de passage</span>
+        <h2 style="font-size:22px;font-weight:900;margin:8px 0 4px">Réussi ! ${score}/${total}</h2>
+        <p class="sub" style="margin-bottom:14px">Tu maîtrisais déjà tout : les parcours précédents sont débloqués, <b>sans XP</b> (tu les as sautés).</p>
+        <button class="btn" onclick="closeQuiz()">Continuer →</button></div>`;
+    }else{
+      $('quizSheet').innerHTML=`<div class="qbody" style="justify-content:center;text-align:center">
+        <div style="font-size:58px;animation:pop .55s cubic-bezier(.34,1.5,.64,1)">🔒</div>
+        <span class="kicker">Test de passage</span>
+        <h2 style="font-size:22px;font-weight:900;margin:8px 0 4px">${score}/${total}</h2>
+        <p class="sub" style="margin-bottom:14px">Il fallait au moins ${t.need}/${total}. Le parcours reste verrouillé : termine le parcours précédent, tu pourras retenter le test plus tard.</p>
+        <button class="btn" onclick="closeQuiz()">Retour au parcours</button></div>`;
+    }
+    return;
+  }
   const total=QZ.qs.length,score=QZ.score;
   const secs=Math.max(1,Math.round((Date.now()-QZ.start)/1000));
   const mm=Math.floor(secs/60),ss=String(secs%60).padStart(2,'0');
@@ -1492,6 +1529,34 @@ function buildRecupQs(){
   if(qs.length<8&&cur)qs=qs.concat(buildPool(cur));
   if(!qs.length)qs=buildQuestions(cur);
   return shuffle(qs).slice(0,8);
+}
+function startPlacement(eid,pi){
+  const e=getCtrl(eid);
+  const pool=buildPool(e).filter(q=>q.kind!=='recognition');
+  const count=pi>=2?20:15;
+  const kinds=['recall','open','intrus','cloze','reverse','vf'];
+  const per=Math.ceil(count/kinds.length);
+  let mix=[];
+  kinds.forEach(k=>{mix=mix.concat(shuffle(pool.filter(q=>q.kind===k)).slice(0,per))});
+  let guard=0;
+  while(mix.length<count&&guard++<10)mix=mix.concat(shuffle(pool).slice(0,count-mix.length));
+  const qs=shuffle(mix).slice(0,count);
+  if(!qs.length){toast('Aucune question disponible.');return}
+  QZ={eid,pi:null,ni:null,qs,i:0,score:0,combo:0,xp:0,lives:0,start:Date.now(),sel:null,lock:false,err:true,wrong:[],place:{pi,need:Math.ceil(qs.length*0.85)},placeIntro:true,intro:false};
+  quizShell('Test de passage · difficile','#fbbf24',false);
+  $('quizOverlay').classList.add('open','full');
+  renderPlaceIntro();
+}
+function renderPlaceIntro(){
+  const t=QZ.place;
+  $('qcat').innerHTML='<span style="color:var(--gold)">🎯 Test de passage</span>';
+  $('qzone').innerHTML=`<div class="qprompt" style="font-size:16px;margin:10px 0 14px">Tu veux sauter directement au parcours ${t.pi+1} ? Prouve que tu maîtrises déjà tout ce qui précède.</div>
+    <div class="lrows">
+      <div class="lrow" style="--lc:#fbbf24"><span class="ltag">🎯 Règle</span><div class="lbody"><span>${QZ.qs.length} questions difficiles qui résument tous les parcours précédents.</span></div></div>
+      <div class="lrow" style="--lc:#fb7185"><span class="ltag">⚠️ Seuil</span><div class="lbody"><span>Il faut au moins ${t.need}/${QZ.qs.length} bonnes réponses (${Math.round(t.need/QZ.qs.length*100)} %). Le test est volontairement exigeant.</span></div></div>
+      <div class="lrow" style="--lc:#818cf8"><span class="ltag">🔓 Si tu réussis</span><div class="lbody"><span>Tous les niveaux d avant sont débloqués — mais <b>aucun XP</b> n est gagné, tu les as sautés.</span></div></div>
+    </div>
+    <button class="btn" style="margin-top:16px" onclick="QZ.placeIntro=false;renderQ()">Lancer le test →</button>`;
 }
 function startRecup(){
   const qs=buildRecupQs();
