@@ -119,6 +119,46 @@
     background:var(--grad);background-size:200% 100%;animation:gshift 4s ease-in-out infinite}
   .gchip.xp{animation:xpPulse 3.4s ease-in-out infinite}
   @keyframes xpPulse{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}50%{box-shadow:0 0 14px 2px rgba(251,191,36,.3)}}
+  .nebula{position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(ellipse 60% 40% at 72% 18%,rgba(236,72,153,.16),transparent 60%),
+      radial-gradient(ellipse 50% 35% at 18% 58%,rgba(56,189,248,.15),transparent 60%),
+      radial-gradient(ellipse 45% 30% at 82% 82%,rgba(251,191,36,.1),transparent 60%),
+      radial-gradient(ellipse 40% 28% at 40% 8%,rgba(139,92,246,.2),transparent 60%);
+    animation:nebshift 18s ease-in-out infinite alternate}
+  @keyframes nebshift{to{transform:translate(-16px,12px) scale(1.07)}}
+  .shoot{position:absolute;width:74px;height:2px;border-radius:2px;z-index:0;pointer-events:none;opacity:0;
+    background:linear-gradient(90deg,#fff,rgba(103,232,249,.6),transparent);transform:rotate(22deg);animation:shootfly 1s ease-out forwards}
+  @keyframes shootfly{0%{opacity:.95;transform:translate(0,0) rotate(22deg)}100%{opacity:0;transform:translate(260px,120px) rotate(22deg)}}
+  .qin-anim{animation:qslide .32s cubic-bezier(.22,1,.36,1)}
+  @keyframes qslide{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .qin-anim .choice{animation:chpop .34s cubic-bezier(.34,1.4,.64,1) both}
+  .qin-anim .choice:nth-of-type(1){animation-delay:.04s}
+  .qin-anim .choice:nth-of-type(2){animation-delay:.09s}
+  .qin-anim .choice:nth-of-type(3){animation-delay:.14s}
+  .qin-anim .choice:nth-of-type(4){animation-delay:.19s}
+  .qin-anim .choice:nth-of-type(5){animation-delay:.24s}
+  .qin-anim .choice:nth-of-type(6){animation-delay:.29s}
+  @keyframes chpop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+  .vfgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+  .vfbtn{padding:20px 10px;font-size:17px;font-weight:900;border-radius:18px;border:2px solid var(--line2)}
+  .vfbtn.v{background:rgba(52,211,153,.13);border-color:rgba(52,211,153,.5);color:#6ee7b7}
+  .vfbtn.f{background:rgba(251,113,133,.13);border-color:rgba(251,113,133,.5);color:#fda4af}
+  .pniv.just-open{background:radial-gradient(circle at 32% 28%,#fbbf24,#f59e0b)!important;animation:unlockPop 1s cubic-bezier(.34,1.5,.64,1) both;z-index:5}
+  @keyframes unlockPop{0%{transform:scale(.35) rotate(-24deg);box-shadow:0 0 0 0 rgba(251,191,36,.7)}55%{transform:scale(1.28) rotate(8deg);box-shadow:0 0 34px 10px rgba(251,191,36,.5)}100%{transform:scale(1) rotate(0);box-shadow:0 0 16px 4px rgba(251,191,36,.25)}}
+  .mini-unlock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;animation:mufade 1.3s ease-out forwards;pointer-events:none}
+  @keyframes mufade{0%{opacity:0;transform:scale(.4)}35%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1.7)}}
+  .pniv.pending{box-shadow:0 0 0 2px rgba(251,191,36,.5),0 0 16px rgba(251,191,36,.3)}
+  .sheet .mini-line,.sheet .acc-line{animation:minipop .45s cubic-bezier(.34,1.3,.64,1) both}
+  .sheet .mini-line:nth-child(1){animation-delay:.03s}.sheet .mini-line:nth-child(2){animation-delay:.08s}
+  .sheet .mini-line:nth-child(3){animation-delay:.13s}.sheet .mini-line:nth-child(4){animation-delay:.18s}
+  .sheet .mini-line:nth-child(5){animation-delay:.23s}.sheet .mini-line:nth-child(6){animation-delay:.28s}
+  .sheet .mini-line:nth-child(7){animation-delay:.33s}.sheet .mini-line:nth-child(8){animation-delay:.38s}
+  @keyframes minipop{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+  #scr-compte .mini-line{animation:minipop .45s cubic-bezier(.34,1.3,.64,1) both}
+  #scr-compte .mini-line:nth-child(1){animation-delay:.03s}#scr-compte .mini-line:nth-child(2){animation-delay:.08s}
+  #scr-compte .mini-line:nth-child(3){animation-delay:.13s}#scr-compte .mini-line:nth-child(4){animation-delay:.18s}
+  #scr-compte .mini-line:nth-child(5){animation-delay:.23s}#scr-compte .mini-line:nth-child(6){animation-delay:.28s}
+  #scr-compte .mini-line:nth-child(7){animation-delay:.33s}#scr-compte .mini-form{animation:qslide .4s cubic-bezier(.22,1,.36,1) both;animation-delay:.2s}
   .mini{font-size:13.5px;color:var(--ink)}
   .mini-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
   .mini-line:last-child{border-bottom:none}
@@ -437,9 +477,9 @@
 
   <div class="nav">
     <button data-tab="parcours" class="on"><span class="ic">🪐</span>Parcours</button>
-    <button data-tab="matieres"><span class="ic">📚</span>Matières</button>
-    <button data-tab="progress"><span class="ic">📈</span>Progression</button>
     <button data-tab="controles"><span class="ic">🎯</span>Contrôles</button>
+    <button data-tab="progress"><span class="ic">📈</span>Progression</button>
+    <button data-tab="matieres"><span class="ic">📚</span>Matières</button>
     <button data-tab="compte"><span class="ic">👤</span>Compte</button>
   </div>
 </div>
@@ -456,7 +496,7 @@ function seed(){
   const inDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
   const sd={
     xp:120,hearts:5,streak:4,lastDay:'',
-    profiles:[{name:'Élève',emoji:'🦊'}],pIdx:0,session:null,premium:false,
+    profiles:[{name:'Élève',emoji:'🦊',klass:'3ème'}],pIdx:0,session:null,premium:false,
     stats:{answered:14,correct:11,minutes:46},
     daily:{date:'',xp:0,bonus:false},
     badges:{first:false,streak3:true,perfect:false,explorer:false,mastered:false},
@@ -584,6 +624,7 @@ if(S.badges.mastered===undefined)S.badges.mastered=false;
 if(!S.stats)S.stats={answered:0,correct:0,minutes:0};
 if(!S.daily)S.daily={date:'',xp:0,bonus:false};
 if(!S.profiles||!S.profiles.length)S.profiles=[{name:'Élève',emoji:'🦊'}];
+S.profiles.forEach(p=>{if(!p.klass)p.klass='3ème'});
 if(S.pIdx==null||S.pIdx>=S.profiles.length)S.pIdx=0;
 if(S.session===undefined)S.session=null;
 if(S.premium===undefined)S.premium=false;
@@ -762,13 +803,18 @@ function renderPview(eid,pi){
   let cur=P.niv.findIndex(n=>n.st!=='done');if(cur<0)cur=0;
   const R=116;
   let orbs='';
+  let hadJust=false;
   P.niv.forEach((n,ni)=>{
     const ang=(-90+ni*72)*Math.PI/180;
     const x=155+R*Math.cos(ang),y=150+R*Math.sin(ang);
     const cls=n.st==='done'?'done':n.st==='avail'?'avail':'locked';
+    const pend=!!n.pending;
+    const just=n.st==='avail'&&!n.seen;
+    if(just){n.seen=true;hadJust=true}
+    const txt=n.st==='locked'?'🔒':n.st==='done'?'✓':pend?'⏸':ni+1;
     orbs+=`<div class="pniv-w" style="left:${x}px;top:${y}px">
-      <button class="pniv ${cls}" onclick="nivClick('${eid}',${pi},${ni})">${n.st==='locked'?'🔒':n.st==='done'?'✓':ni+1}</button>
-      <span class="pniv-l">${NIV_LABELS[ni]}</span></div>`;
+      <button class="pniv ${cls}${just?' just-open':''}${pend?' pending':''}" data-ni="${ni}" onclick="nivClick('${eid}',${pi},${ni})">${txt}${just?'<span class="mini-unlock">🔓</span>':''}</button>
+      <span class="pniv-l">${pend?'Reprendre':NIV_LABELS[ni]}</span></div>`;
   });
   $('scr-pview').innerHTML=`<button class="pvx" onclick="closePview()" aria-label="Fermer">✕</button>
     <button class="back" onclick="closePview()">← Parcours</button>
@@ -783,6 +829,7 @@ function renderPview(eid,pi){
     </div>
     <div class="err" style="background:rgba(139,92,246,.08);border-color:rgba(139,92,246,.3);color:#d5d9ea">🎯 ${esc(P.desc)}</div>
     <button class="btn" onclick="startNiveau('${eid}',${pi},${cur})">${done===0?'▶ Commencer':done===5?'↻ Rejouer':'▶ Continuer'} — ${NIV_LABELS[cur]}</button>`;
+  if(hadJust)setTimeout(()=>{if($('scr-pview').className.includes('on'))renderPview(eid,pi)},1400);
 }
 function nivClick(eid,pi,ni){
   const e=getCtrl(eid);const n=e.levels[pi].niv[ni];
@@ -832,12 +879,27 @@ function fxBigCombo(n){const ph=$('phone');const d=document.createElement('div')
     <p class="sub unlock-sub" style="margin-top:8px">Bonus +5 XP · tu es en feu</p>`;
   ph.appendChild(d);confetti(34);setTimeout(()=>d.remove(),1900)}
 function qHearts(){const qh=$('qhearts');if(qh)qh.textContent='❤️'.repeat(S.hearts)+'🖤'.repeat(Math.max(0,5-S.hearts))}
+function savePending(adv){
+  if(!QZ||QZ.pi==null||QZ.recup)return;
+  const e=getCtrl(QZ.eid);const n=e.levels[QZ.pi].niv[QZ.ni];
+  n.pending={qs:QZ.qs,i:QZ.i+(adv?1:0),wrong:(QZ.wrong||[]).slice()};
+  save();
+}
 function startNiveau(eid,pi,ni){
   const e=getCtrl(eid);const n=e.levels[pi].niv[ni];
   if(n.st==='locked')return;
-  const qs=buildNiveauQs(e,pi,ni);
-  QZ={eid,pi,ni,qs,i:0,score:0,combo:0,xp:0,lives:0,start:Date.now(),sel:null,lock:false,intro:qs.cards&&qs.cards.length>0,cards:qs.cards||[]};
-  quizShell(`P${pi+1} · ${e.levels[pi].name} · ${NIV_LABELS[ni]}`,'#8b5cf6',ni===4);
+  let qs,resume=false;
+  if(n.pending&&n.pending.qs&&n.pending.qs.length){
+    const wrongQs=(n.pending.wrong||[]).map(ix=>n.pending.qs[ix]).filter(Boolean);
+    qs=wrongQs.concat(n.pending.qs.slice(n.pending.i));
+    resume=true;delete n.pending;save();
+    setTimeout(()=>toast('⏯️ Reprise : d abord tes erreurs, puis la suite !'),600);
+  }else{
+    const built=buildNiveauQs(e,pi,ni);
+    qs=built;
+  }
+  QZ={eid,pi,ni,qs,i:0,score:0,combo:0,xp:0,lives:0,start:Date.now(),sel:null,lock:false,wrong:[],resume,intro:!resume&&qs.cards&&qs.cards.length>0,cards:qs.cards||[]};
+  quizShell(`P${pi+1} · ${e.levels[pi].name} · ${resume?'⏯ Reprendre':NIV_LABELS[ni]}`,'#8b5cf6',ni===4);
   $('quizOverlay').classList.add('open','full');
   if(QZ.intro){$('qv').textContent='📖';renderIntro()}else renderQ();
 }
@@ -892,7 +954,7 @@ function backToGrid(){
   window.LASTPV=null;
   showScreen('scr-parcours');renderParcours();
 }
-function quitQuiz(){QZ=null;closeOv('quizOverlay');$('quizOverlay').classList.remove('full');backToGrid()}
+function quitQuiz(){savePending();QZ=null;closeOv('quizOverlay');$('quizOverlay').classList.remove('full');backToGrid()}
 function closeQuiz(){
   QZ=null;closeOv('quizOverlay');$('quizOverlay').classList.remove('full');
   if(window.PEND_UNL){const n=window.PEND_UNL;window.PEND_UNL=null;unlockFx(n);return}
@@ -906,9 +968,19 @@ function renderQ(){
   $('qv').textContent=(QZ.i+1)+'/'+total;
   $('qarc').style.strokeDashoffset=113-(QZ.i/total)*113;
   qHearts();
-  $('qcat').textContent=q.cat;
+  const KC={recognition:['🗳️','#818cf8'],reverse:['🔗','#22d3ee'],recall:['🧠','#fbbf24'],cloze:['✏️','#34d399'],open:['💬','#c084fc'],intrus:['🕵️','#fb7185'],vf:['⚖️','#f472b6']};
+  const kc=KC[q.kind]||['❓','#8b93ab'];
+  $('qcat').innerHTML=`<span style="color:${kc[1]}">${kc[0]} ${esc(q.cat)}</span>`;
   const z=$('qzone');
-  if(q.t==='qcm'||q.t==='vf'){
+  z.classList.remove('qin-anim');void z.offsetWidth;z.classList.add('qin-anim');
+  if(q.t==='vf'){
+    z.innerHTML=`<div class="qprompt">${esc(q.q)}</div>
+      <div class="vfgrid">
+        <button class="choice vfbtn v" onclick="pick(0)">${q.a[0]}</button>
+        <button class="choice vfbtn f" onclick="pick(1)">${q.a[1]}</button>
+      </div>
+      <div id="fbzone"></div>`;
+  }else if(q.t==='qcm'){
     z.innerHTML=`<div class="qprompt">${esc(q.q)}</div>
       ${q.a.map((o,i)=>`<button class="choice" onclick="pick(${i})">${esc(o)}</button>`).join('')}
       <div id="fbzone"></div>`;
@@ -948,11 +1020,11 @@ function feedback(ok,q){
     else{addXP(4);QZ.xp=(QZ.xp||0)+4}
     if(QZ.recup&&QZ.score%2===0&&S.hearts<5){S.hearts++;updateTop();save();bump('chip-hp');toast('💖 +1 vie ! ('+S.hearts+'/5)')}
     fxFlash('flash-ok');qHearts()}
-  else{QZ.combo=0;
+  else{QZ.combo=0;QZ.wrong.push(QZ.i);
     if(!QZ.recup){QZ.lives=(QZ.lives||0)+1;S.hearts=Math.max(0,S.hearts-1);save();updateTop();bump('chip-hp');
       const qh=$('qhearts');if(qh){qHearts();qh.classList.remove('bump');void qh.offsetWidth;qh.classList.add('bump')}}
     fxFlash('flash-ko');
-    if(!QZ.recup&&S.hearts===0){endNoLives();return}}
+    if(!QZ.recup&&S.hearts===0){savePending(true);endNoLives();return}}
   const e=getCtrl(QZ.eid);const term=q.term||'';
   if(term){const m=e.mastery[term]||{v:0,n:0};m.n++;m.v=Math.max(0,Math.min(100,m.v+(ok?22:-12)));e.mastery[term]=m}
   if(!ok&&!QZ.err){e.errors.push({q:q.q,a:Array.isArray(q.a)?q.a[q.correct]:q.expect,exp:q.exp,when:new Date().toISOString()});save()}
@@ -1364,7 +1436,7 @@ function notionQuiz(term){
 }
 function openQuizSheet(qs,kicker,color){
   const e=getCtrl(S.lastControl);
-  QZ={eid:e.id,pi:null,ni:null,qs,i:0,score:0,sel:null,lock:false,err:true,combo:0,xp:0,lives:0,start:Date.now()};
+  QZ={eid:e.id,pi:null,ni:null,qs,i:0,score:0,sel:null,lock:false,err:true,combo:0,xp:0,lives:0,start:Date.now(),wrong:[]};
   window.LASTPV=null;
   quizShell(kicker,color,false);
   $('quizOverlay').classList.add('open','full');
@@ -1394,7 +1466,7 @@ function buildRecupQs(){
 function startRecup(){
   const qs=buildRecupQs();
   if(!qs.length){toast('📚 Aucun exercice disponible pour le moment.');return}
-  QZ={eid:S.lastControl||S.controls[0].id,pi:null,ni:null,qs,i:0,score:0,combo:0,xp:0,lives:0,start:Date.now(),sel:null,lock:false,err:true,recup:true,hearts0:S.hearts,intro:false};
+  QZ={eid:S.lastControl||S.controls[0].id,pi:null,ni:null,qs,i:0,score:0,combo:0,xp:0,lives:0,start:Date.now(),sel:null,lock:false,err:true,recup:true,hearts0:S.hearts,intro:false,wrong:[]};
   quizShell('Séance de rattrapage · gagne tes vies','#34d399',false);
   $('quizOverlay').classList.add('open','full');
   renderQ();
@@ -1405,13 +1477,14 @@ function endNoLives(){
     <div style="font-size:58px;animation:pop .55s cubic-bezier(.34,1.5,.64,1)">💔</div>
     <span class="kicker">Fin de session</span>
     <h2 style="font-size:22px;font-weight:900;margin:8px 0 6px">Plus de vies !</h2>
-    <p class="sub" style="margin-bottom:14px">Tu as gagné +${xp} XP. Pour regagner des vies, révise tes anciennes leçons : 1 vie par 2 bonnes réponses.</p>
+    <p class="sub" style="margin-bottom:14px">Tu as gagné +${xp} XP. Ton niveau est <b>sauvegardé</b> : tu reprendras exactement où tu t es arrêté (d abord tes erreurs, puis la suite). Pour regagner des vies : 1 vie par 2 bonnes réponses en révisant tes anciennes leçons.</p>
     <button class="btn" onclick="startRecup()">📚 Séance de rattrapage · 8 exercices</button>
     <button class="btn ghost" style="margin-top:8px" onclick="closeQuiz()">Retour au parcours</button></div>`;
 }
 
 /* ---------- onglet COMPTE ---------- */
 const AVATARS=['🦊','🐼','🐙','🦉','🐯','👾','🚀','⭐','🐢','🦁'];
+const KLASSES=['6ème','5ème','4ème','3ème','2nde','1ère','Terminale'];
 function pCur(){return S.profiles[S.pIdx]}
 function renderCompte(){
   const sc=$('scr-compte');const p=pCur();
@@ -1432,6 +1505,12 @@ function renderCompte(){
         <input class="input" id="acc-email" placeholder="Adresse e-mail" style="border-radius:8px;padding:10px 12px;font-size:13px">
         <input class="input" id="acc-pass" type="password" placeholder="Mot de passe" style="border-radius:8px;padding:10px 12px;font-size:13px">
         <div class="mini-row"><button class="mini-link" onclick="doLogin()">Se connecter</button><span class="mini-dim" style="font-size:11px">simulé dans l aperçu</span></div>
+      </div>`:''}
+      <div class="mini-line" onclick="window.KLS_OPEN=!window.KLS_OPEN;renderCompte()" style="cursor:pointer">
+        <span>Niveau de classe</span><span class="mini-dim">${p.klass} ›</span>
+      </div>
+      ${window.KLS_OPEN?`<div class="mini-form">
+        ${KLASSES.map(k=>`<div class="mini-row" style="justify-content:space-between;cursor:pointer;padding:7px 2px" onclick="setKlass('${k}')"><span style="font-size:13px">${k}</span>${p.klass===k?'<span class="mini-dim">✓</span>':''}</div>`).join('')}
       </div>`:''}
       <div class="mini-line" onclick="openPremium()" style="cursor:pointer">
         <span>Abonnement</span><span class="mini-dim">›</span>
@@ -1464,6 +1543,7 @@ function editProAvatar(){
   const p=pCur();const i=(AVATARS.indexOf(p.emoji)+1)%AVATARS.length;p.emoji=AVATARS[i];
   save();updateTop();renderCompte();
 }
+function setKlass(k){pCur().klass=k;window.KLS_OPEN=false;save();renderCompte();toast('🎓 Niveau mis à jour : '+k)}
 function doLogin(){
   const em=$('acc-email').value.trim(),pw=$('acc-pass').value;
   if(!em.includes('@')||em.length<5){toast('⚠️ Entre un e-mail valide.');return}
@@ -1690,10 +1770,28 @@ function finishGen(){
   toast('🌌 Parcours généré ! Bonne révision ✨');
 }
 
+function nebulaFx(){
+  const ph=$('phone');
+  const nb=document.createElement('div');nb.className='nebula';
+  try{if(ph.prepend)ph.prepend(nb);else if(ph.insertBefore)ph.insertBefore(nb,ph.firstChild);else ph.appendChild(nb)}catch(e){}
+  let lastShoot=0;
+  function shoot(){
+    const now=Date.now();
+    if(now-lastShoot<3000)return;
+    lastShoot=now;
+    const d=document.createElement('div');d.className='shoot';
+    d.style.left=(10+Math.random()*55)+'%';d.style.top=(5+Math.random()*35)+'%';
+    ph.appendChild(d);setTimeout(()=>d.remove(),1200);
+    setTimeout(shoot,3500+Math.random()*5500);
+  }
+  setTimeout(shoot,2000);
+}
+
 /* ---------- init ---------- */
 stars();
+nebulaFx();
 updateTop();
-renderParcours();
+switchTab('parcours');
 </script>
 </body>
 </html>
