@@ -335,6 +335,31 @@
   .unlock-title{font-size:26px;font-weight:900;letter-spacing:-.02em;background:var(--grad);
     -webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .55s cubic-bezier(.34,1.5,.64,1)}
   .unlock-sub{animation:pop .55s .12s cubic-bezier(.34,1.5,.64,1) both}
+
+  /* ---------- v3.3 : parcours internes ---------- */
+  .orb-fx{position:absolute;width:102px;height:102px;border-radius:50%;transform:translate(-50%,-50%);
+    z-index:88;pointer-events:none;transition:all .34s cubic-bezier(.45,0,.2,1);box-shadow:0 0 70px rgba(139,92,246,.45)}
+  .orb-fx.go{width:1150px;height:1150px;opacity:.95}
+  .orb-fx.done{background:radial-gradient(circle at 32% 28%,#6ee7b7,#10b981)}
+  .orb-fx.th0{background:radial-gradient(circle at 32% 28%,#818cf8,#4f46e5)}
+  .orb-fx.th1{background:radial-gradient(circle at 32% 28%,#c084fc,#7c3aed)}
+  .orb-fx.th2{background:radial-gradient(circle at 32% 28%,#fbbf24,#d97706)}
+  .orb-fx.th3{background:radial-gradient(circle at 32% 28%,#fb7185,#e11d48)}
+  .orb-fx.th4{background:radial-gradient(circle at 32% 28%,#34d399,#059669)}
+  #scr-parcours.blurred{filter:blur(10px);transition:filter .3s}
+  .pcircle-wrap{position:relative;width:310px;height:310px;margin:10px auto 16px}
+  .pcircle-wrap svg{position:absolute;inset:0;width:100%;height:100%}
+  .pcenter{position:absolute;left:50%;top:150px;transform:translate(-50%,-50%);text-align:center;z-index:1}
+  .pniv-w{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;width:84px;z-index:2}
+  .pniv{width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;color:#fff;font-weight:900;font-size:16px;
+    font-family:inherit;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:transform .12s}
+  .pniv:active{transform:scale(.9)}
+  .pniv.done{background:radial-gradient(circle at 32% 28%,#6ee7b7,#10b981)}
+  .pniv.avail{background:radial-gradient(circle at 32% 28%,#a78bfa,#7c3aed);animation:glowring 2.4s ease-in-out infinite}
+  .pniv.locked{background:#1c2030;color:var(--dim);cursor:default;filter:grayscale(.5)}
+  .pniv-l{font-size:9px;font-weight:800;color:var(--mut);margin-top:6px;text-align:center;line-height:1.25}
+  .bigcombo{position:absolute;inset:0;z-index:94;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:rgba(26,13,2,.62);backdrop-filter:blur(5px);animation:fadein .25s;text-align:center}
 </style>
 </head>
 <body>
@@ -356,6 +381,7 @@
   </div>
 
   <div class="screen on" id="scr-parcours"></div>
+  <div class="screen" id="scr-pview"></div>
   <div class="screen" id="scr-matieres"></div>
   <div class="screen" id="scr-subject"></div>
   <div class="screen" id="scr-course"></div>
@@ -475,12 +501,33 @@ function seed(){
 }
 let S;
 try{const raw=localStorage.getItem('scolazio_v3');S=raw?JSON.parse(raw):seed();}catch(e){S=seed()}
+const LEVELS_DEF=[
+ {name:'Comprendre',icon:'📖',desc:'Découvre et comprends les notions essentielles de ta leçon.'},
+ {name:'Approfondir',icon:'🔎',desc:'Concentre-toi sur chaque partie précise, avec des exercices plus réfléchis.'},
+ {name:'Relier les notions',icon:'🔗',desc:'Fais des liens entre les informations et comprends pourquoi les réponses sont correctes.'},
+ {name:'Mise en application',icon:'🛠️',desc:'Utilise concrètement ce que tu as appris dans des situations et des problèmes.'},
+ {name:'Bilan général',icon:'🏁',desc:'Le grand test final : 20 questions sur toute la leçon, chrono en route.'}];
+const NIV_LABELS=['Level 1','Level 2','Level 3','Level 4','Level 5 · Bilan'];
+function mkNiv(){return Array.from({length:5},(_,j)=>({st:j===0?'avail':'locked'}))}
 if(!S.badges)S.badges={first:false,streak3:true,perfect:false,explorer:false};
 if(S.badges.mastered===undefined)S.badges.mastered=false;
 if(!S.stats)S.stats={answered:0,correct:0,minutes:0};
 if(!S.daily)S.daily={date:'',xp:0,bonus:false};
 if(S.lastDay===undefined)S.lastDay='';
-S.controls.forEach(c=>{if(!ctrlActs(c).some(a=>a.st)){ctrlActs(c)[0].st='avail'}});
+S.controls.forEach(c=>{
+  if(c.levels&&c.levels[0]&&c.levels[0].acts){
+    const D=c.levels.flatMap(l=>l.acts).filter(a=>a.st==='done').length;
+    const K=Math.min(25,Math.round(D/5));
+    c.levels.forEach((l,i)=>{
+      l.niv=Array.from({length:5},()=>({st:'locked'}));
+      if(LEVELS_DEF[i]){l.name=LEVELS_DEF[i].name;l.icon=LEVELS_DEF[i].icon;l.desc=LEVELS_DEF[i].desc}
+      delete l.acts});
+    for(let k=0;k<K;k++)c.levels[Math.floor(k/5)].niv[k%5].st='done';
+    if(K<25)c.levels[Math.floor(K/5)].niv[K%5].st='avail';
+  }
+  const all=c.levels.flatMap(l=>l.niv);
+  if(!all.some(n=>n.st==='avail'||n.st==='done'))c.levels[0].niv[0].st='avail';
+});
 function save(){try{localStorage.setItem('scolazio_v3',JSON.stringify(S))}catch(e){}}
 
 let toastT;
@@ -520,7 +567,7 @@ function confetti(n){const p=$('phone');const cols=['#8b5cf6','#22d3ee','#34d399
 function getSub(id){return S.subjects.find(s=>s.id===id)}
 function getCourse(sid,cid){const s=getSub(sid);return s?s.courses.find(c=>c.id===cid):null}
 function getCtrl(id){return S.controls.find(e=>e.id===id)}
-function ctrlActs(e){const a=[];e.levels.forEach(l=>l.acts.forEach(x=>a.push(x)));return a}
+function ctrlActs(e){const a=[];e.levels.forEach(l=>l.niv.forEach(x=>a.push(x)));return a}
 function ctrlProgress(e){const a=ctrlActs(e);return a.length?Math.round(a.filter(x=>x.st==='done').length/a.length*100):0}
 function daysTo(e){const d=new Date(e.date+'T12:00:00')-new Date();return Math.max(0,Math.ceil(d/864e5))}
 function openLevelState(e){
@@ -529,20 +576,19 @@ function openLevelState(e){
   return avail;
 }
 function levelStatus(e,li){
-  const flat=ctrlActs(e),avail=openLevelState(e);
+  const avail=openLevelState(e);
   let count=0;
-  for(let k=0;k<li;k++)count+=e.levels[k].acts.length;
-  const end=count+e.levels[li].acts.length;
-  const allDone=e.levels[li].acts.every(a=>a.st==='done');
+  for(let k=0;k<li;k++)count+=e.levels[k].niv.length;
+  const end=count+e.levels[li].niv.length;
+  const allDone=e.levels[li].niv.every(a=>a.st==='done');
   if(allDone)return'done';
-  if(avail>=count&&avail<end)return'cur';
-  if(avail>=end)return'locked';
-  return'cur';
+  return(avail>=count&&avail<end)?'cur':'locked';
 }
 
 /* ---------- navigation ---------- */
 const TABS={parcours:'renderParcours',matieres:'renderMatieres',progress:'renderProgress',controles:'renderControles'};
 function switchTab(tab){
+  window.LASTPV=null;
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   ['parcours','matieres','progress','controles'].forEach(t=>{
     const sc=$('scr-'+t);const on=t===tab;sc.classList.toggle('on',on);
@@ -581,10 +627,11 @@ function renderParcours(){
     const x=183+(i%2?58:-58),y=75+i*150;
     const cls=st==='done'?'done':st==='locked'?'locked':('th'+i+' cur');
     const em=st==='locked'?'🔒':st==='done'?'✅':l.icon;
-    const sub=st==='done'?'Terminé':st==='locked'?'Verrouillé':(l.acts.filter(a=>a.st==='done').length+'/5');
-    orbs+=`<button class="orb ${cls}" style="left:${x}px;top:${y}px" onclick="openLevel('${e.id}',${i})">
+    const nd=l.niv.filter(n=>n.st==='done').length;
+    const sub=st==='done'?'Terminé':st==='locked'?'Verrouillé':(nd+'/5 niveaux');
+    orbs+=`<button class="orb ${cls}" style="left:${x}px;top:${y}px" onclick="openParcours('${e.id}',${i},event)">
       ${st==='cur'?'<span class="sat"></span>':''}
-      <span class="em">${em}</span><span class="nm">${esc(l.name)}</span><span class="xt">${sub} · ${l.acts.reduce((s,a)=>s+a.xp,0)} XP</span></button>`;
+      <span class="em">${em}</span><span class="nm">${esc(l.name)}</span><span class="xt">${sub}</span></button>`;
   });
   const dd=daysTo(e);
   sc.innerHTML=`
@@ -612,51 +659,127 @@ function renderParcours(){
     </div>`;
 }
 
-/* ---------- niveau : feuille d activités ---------- */
-function openLevel(eid,li){
-  const e=getCtrl(eid);const l=e.levels[li];const st=levelStatus(e,li);
-  if(st==='locked'){toast('🔒 Termine le niveau précédent pour débloquer celui-ci.');return}
-  const sheet=$('levelSheet');
-  sheet.innerHTML=`
-    <div class="sheet-head"><h3>${l.icon} ${esc(l.name)}</h3><button class="close" onclick="closeOv('levelOverlay')">✕</button></div>
-    <p class="sub">${l.acts.filter(a=>a.st==='done').length}/5 activités · ${l.acts.reduce((s,a)=>s+a.xp,0)} XP à gagner · ≈ ${e.minutes} min</p>
-    <div class="err" style="background:rgba(139,92,246,.08);border-color:rgba(139,92,246,.3);color:#d5d9ea;margin-bottom:14px">🎯 ${LEVEL_DESC[li]}</div>
-    ${l.acts.map((a,ai)=>{const st2=a.st==='done'?'done':a.st==='avail'?'avail':'locked';
-      return `<button class="act ${st2}" onclick="startActivity('${eid}',${li},${ai})">
-        <span class="ic">${a.st==='done'?'✅':a.st==='locked'?'🔒':a.i}</span>
-        <span><span class="tt">${esc(a.n)}</span><div class="mt">${a.st==='done'?'Terminé':a.st==='avail'?'Disponible maintenant':'Verrouillé'} · +${a.xp} XP</div></span>
-      </button>`}).join('')}
-    <button class="btn ghost" style="margin-top:8px" onclick="closeOv('levelOverlay')">Fermer</button>`;
-  $('levelOverlay').classList.add('open');
+/* ---------- parcours : ouverture animée + écran des 5 niveaux ---------- */
+function openParcours(eid,pi,ev){
+  const e=getCtrl(eid);const st=levelStatus(e,pi);
+  if(st==='locked'){toast('🔒 Veuillez terminer le parcours précédent pour débloquer celui-ci.');return}
+  const orb=ev.currentTarget;
+  const ph=$('phone');const pr=ph.getBoundingClientRect();const r=orb.getBoundingClientRect();
+  const fx=document.createElement('div');
+  fx.className='orb-fx '+(st==='done'?'done':'th'+pi);
+  fx.style.left=(r.left-pr.left+r.width/2)+'px';fx.style.top=(r.top-pr.top+r.height/2)+'px';
+  ph.appendChild(fx);
+  $('scr-parcours').classList.add('blurred');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>fx.classList.add('go')));
+  setTimeout(()=>{
+    window.LASTPV={eid,pi};
+    showScreen('scr-pview');renderPview(eid,pi);
+    fx.style.opacity='0';
+    $('scr-parcours').classList.remove('blurred');
+    setTimeout(()=>fx.remove(),380);
+  },340);
 }
-function closeOv(id){$(id).classList.remove('open')}
+function closePview(){window.LASTPV=null;showScreen('scr-parcours');renderParcours()}
+function renderPview(eid,pi){
+  const e=getCtrl(eid);const P=e.levels[pi];
+  const done=P.niv.filter(n=>n.st==='done').length;
+  let cur=P.niv.findIndex(n=>n.st!=='done');if(cur<0)cur=0;
+  const R=116;
+  let orbs='';
+  P.niv.forEach((n,ni)=>{
+    const ang=(-90+ni*72)*Math.PI/180;
+    const x=155+R*Math.cos(ang),y=150+R*Math.sin(ang);
+    const cls=n.st==='done'?'done':n.st==='avail'?'avail':'locked';
+    orbs+=`<div class="pniv-w" style="left:${x}px;top:${y}px">
+      <button class="pniv ${cls}" onclick="nivClick('${eid}',${pi},${ni})">${n.st==='locked'?'🔒':n.st==='done'?'✓':ni+1}</button>
+      <span class="pniv-l">${NIV_LABELS[ni]}</span></div>`;
+  });
+  $('scr-pview').innerHTML=`<button class="back" onclick="closePview()">← Parcours</button>
+    <span class="kicker">Parcours ${pi+1}/5 · ${done}/5 niveaux terminés</span>
+    <h1 class="title" style="margin:4px 0 2px">${P.icon} ${esc(P.name)}</h1>
+    <div class="pcircle-wrap">
+      <svg viewBox="0 0 310 310"><circle cx="155" cy="150" r="116" fill="none" stroke="rgba(139,92,246,.14)" stroke-width="9"/>
+      <circle cx="155" cy="150" r="116" fill="none" stroke="rgba(167,139,250,.5)" stroke-width="2.5" stroke-dasharray="2 10" stroke-linecap="round"/></svg>
+      ${orbs}
+      <div class="pcenter"><div class="pct" style="font-size:30px">${Math.round(done/5*100)} %</div>
+      <div style="font-size:9.5px;color:var(--mut);font-weight:800;letter-spacing:.08em">${done}/5 NIVEAUX</div></div>
+    </div>
+    <div class="err" style="background:rgba(139,92,246,.08);border-color:rgba(139,92,246,.3);color:#d5d9ea">🎯 ${esc(P.desc)}</div>
+    <button class="btn" onclick="startNiveau('${eid}',${pi},${cur})">${done===0?'▶ Commencer':done===5?'↻ Rejouer':'▶ Continuer'} — ${NIV_LABELS[cur]}</button>`;
+}
+function nivClick(eid,pi,ni){
+  const e=getCtrl(eid);const n=e.levels[pi].niv[ni];
+  if(n.st==='locked'){toast('🔒 Veuillez terminer le niveau précédent.');return}
+  startNiveau(eid,pi,ni);
+}
 
-/* ---------- quiz ---------- */
+/* ---------- quiz plein écran ---------- */
 let QZ=null;
-function markDone(eid,li,ai){
-  const e=getCtrl(eid);const a=e.levels[li].acts[ai];
-  a.st='done';e.done=(e.done||0)+1;S.stats.minutes+=3;
-  const flat=ctrlActs(e);let idx=0;
-  for(let k=0;k<=li;k++)for(let j=0;j<e.levels[k].acts.length;j++){if(k===li&&j===ai)break;idx++}
-  if(flat[idx+1]&&flat[idx+1].st!=='done')flat[idx+1].st='avail';
-  const lv=e.levels[li];let doneLv=null;
-  if(lv.acts.every(x=>x.st==='done')){doneLv=lv.name;addXP(15)}
-  if(ctrlActs(e).every(x=>x.st==='done')&&!S.badges.mastered){S.badges.mastered=true;toast('🎓 Parcours terminé intégralement, bravo !')}
-  save();return doneLv;
+function closeOv(id){$(id).classList.remove('open')}
+function quizShell(kicker,ringColor,drain){
+  $('quizSheet').innerHTML=`
+    <div class="qtop"><button class="close" onclick="quitQuiz()">✕</button>
+      <div style="flex:1;min-width:0"><div class="kicker" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(kicker)}</div>
+      <div style="font-size:11px;color:var(--mut);font-weight:600;margin-top:2px" id="qcat"></div></div>
+      <div class="qring"><svg width="42" height="42"><circle cx="21" cy="21" r="18" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/>
+      <circle id="qarc" cx="21" cy="21" r="18" fill="none" stroke="${ringColor}" stroke-width="4" stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="113" style="transition:stroke-dashoffset .4s"/></svg>
+      <span class="v" id="qv">1/5</span></div>
+      <div class="qhearts" id="qhearts"></div></div>
+    ${drain?'<div class="track drain"><div></div></div>':''}
+    <div class="qbody" id="qzone"></div>`;
+}
+function markNivDone(eid,pi,ni){
+  const e=getCtrl(eid);const n=e.levels[pi].niv[ni];
+  n.st='done';e.done=(e.done||0)+1;S.stats.minutes+=4;
+  if(e.levels[pi].niv[ni+1]&&e.levels[pi].niv[ni+1].st!=='done')e.levels[pi].niv[ni+1].st='avail';
+  else if(pi<4&&e.levels[pi+1].niv[0].st!=='done')e.levels[pi+1].niv[0].st='avail';
+  let pDone=false,all=false;
+  if(e.levels[pi].niv.every(x=>x.st==='done')){pDone=true;addXP(15)}
+  if(e.levels.every(l=>l.niv.every(x=>x.st==='done'))&&!S.badges.mastered){S.badges.mastered=true;all=true}
+  save();return{pDone,all};
+}
+function nextNiv(eid,pi,ni){
+  const e=getCtrl(eid);
+  if(e.levels[pi].niv[ni+1])return{pi,ni:ni+1};
+  if(pi<4)return{pi:pi+1,ni:0};
+  return null;
 }
 function fxFlash(cls){const sh=$('quizSheet');sh.classList.remove('flash-ok','flash-ko');void sh.offsetWidth;sh.classList.add(cls);setTimeout(()=>sh.classList.remove(cls),700)}
 function fxXp(txt){const sh=$('quizSheet');const d=document.createElement('div');d.className='xp-float';
   d.textContent=txt;d.style.left='50%';d.style.top='120px';sh.appendChild(d);setTimeout(()=>d.remove(),1200)}
 function fxCombo(n){const ph=$('phone');const d=document.createElement('div');d.className='combo-chip';
   d.textContent='🔥 Série de '+n+' bonnes réponses ! +3 XP';ph.appendChild(d);setTimeout(()=>d.remove(),1600)}
+function fxBigCombo(n){const ph=$('phone');const d=document.createElement('div');d.className='bigcombo';
+  d.innerHTML=`<div style="font-size:58px;animation:starpop .5s cubic-bezier(.34,1.7,.64,1) both">🔥</div>
+    <div class="unlock-title" style="font-size:30px;margin-top:6px">x${n} D'AFFILÉE !</div>
+    <p class="sub unlock-sub" style="margin-top:8px">Bonus +5 XP · tu es en feu</p>`;
+  ph.appendChild(d);confetti(34);setTimeout(()=>d.remove(),1900)}
 function qHearts(){const qh=$('qhearts');if(qh)qh.textContent='❤️'.repeat(S.hearts)+'🖤'.repeat(Math.max(0,5-S.hearts))}
+function startNiveau(eid,pi,ni){
+  const e=getCtrl(eid);const n=e.levels[pi].niv[ni];
+  if(n.st==='locked')return;
+  QZ={eid,pi,ni,qs:buildNiveauQs(e,pi,ni),i:0,score:0,combo:0,xp:0,lives:0,start:Date.now(),sel:null,lock:false,intro:pi<=1};
+  quizShell(`P${pi+1} · ${e.levels[pi].name} · ${NIV_LABELS[ni]}`,'#8b5cf6',ni===4);
+  $('quizOverlay').classList.add('open','full');
+  if(QZ.intro){$('qv').textContent='📖';renderIntro()}else renderQ();
+}
+function renderIntro(){
+  const e=getCtrl(QZ.eid);const c=getCourse(e.subjectId,e.courseId);
+  const lines=(c?c.lesson:[]).slice(0,4);
+  $('qcat').textContent='Courtes explications';
+  $('qzone').innerHTML=`<span class="kicker" style="color:#c4b5fd">📖 À retenir avant de commencer</span>
+    <div class="qprompt" style="font-size:16px;margin:12px 0 16px">Voici les points clés de ta leçon. Lis-les bien : les questions arrivent juste après.</div>
+    ${lines.map(l=>{const ci=l.indexOf(':');const head=ci>0?l.slice(0,ci):'';const rest=ci>0?l.slice(ci+1).trim():l;
+      return `<div class="err" style="background:rgba(139,92,246,.07);border-color:rgba(139,92,246,.25);color:#d5d9ea;text-align:left"><b style="color:#c4b5fd">${esc(head)}</b> ${esc(rest)}</div>`}).join('')}
+    <button class="btn" style="margin-top:18px" onclick="QZ.intro=false;renderQ()">C est parti →</button>`;
+}
 function unlockFx(nextName){
   const u=$('unlock'),w=$('lockWrap'),t=$('unlockTxt'),b=$('unlockBtn');
   u.classList.add('open');
   w.innerHTML='<div class="lock-ic" id="lockIc">🔒</div>';
-  t.innerHTML=`<p class="kicker" style="margin-bottom:8px">Niveau terminé · +15 XP bonus</p>
+  t.innerHTML=`<p class="kicker" style="margin-bottom:8px">Parcours terminé · +15 XP bonus</p>
     <div class="unlock-title">NIVEAU DÉBLOQUÉ</div>
-    <p class="sub unlock-sub" style="margin-top:10px">🔓 ${esc(nextName)}<br>est maintenant ouvert</p>`;
+    <p class="sub unlock-sub" style="margin-top:10px">🔓 Parcours « ${esc(nextName)} »<br>est maintenant ouvert</p>`;
   b.style.display='none';
   setTimeout(()=>{
     const ic=$('lockIc');if(!ic)return;
@@ -672,40 +795,32 @@ function unlockFx(nextName){
   },950);
   setTimeout(()=>{b.style.display='block'},1500);
 }
-function closeUnlock(){$('unlock').classList.remove('open');renderParcours()}
-const READ_RE=/Lire|Découvrir|Frise|Répéter/;
-const LEVEL_DESC=[
- 'Objectif : comprendre les idées principales. Ici, on reconnaît, on ne récite pas encore.',
- 'Objectif : graver les définitions et les dates en mémoire. Rappel de mémoire, sans indice.',
- 'Objectif : appliquer le cours dans des exercices concrets et des associations.',
- 'Objectif : répondre sans filet, avec des questions ouvertes, comme le jour J.',
- 'Objectif : le grand test final. Toutes les formes de questions, chrono en route.'];
-function quizShell(a,ringColor,drain){
-  $('quizSheet').innerHTML=`
-    <div class="qtop"><button class="close" onclick="quitQuiz()">✕</button>
-      <div style="flex:1;min-width:0"><div class="kicker" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a)}</div>
-      <div style="font-size:11px;color:var(--mut);font-weight:600;margin-top:2px" id="qcat"></div></div>
-      <div class="qring"><svg width="42" height="42"><circle cx="21" cy="21" r="18" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/>
-      <circle id="qarc" cx="21" cy="21" r="18" fill="none" stroke="${ringColor}" stroke-width="4" stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="113" style="transition:stroke-dashoffset .4s"/></svg>
-      <span class="v" id="qv">1/5</span></div>
-      <div class="qhearts" id="qhearts"></div></div>
-    ${drain?'<div class="track drain"><div></div></div>':''}
-    <div class="qbody" id="qzone"></div>`;
+function fireworksFx(){
+  const u=$('unlock'),w=$('lockWrap'),t=$('unlockTxt'),b=$('unlockBtn');
+  u.classList.add('open');
+  w.innerHTML='<div style="font-size:92px;animation:starpop .6s cubic-bezier(.34,1.7,.64,1) both">🏆</div>';
+  t.innerHTML=`<p class="kicker" style="margin-bottom:8px">Bravo !</p>
+    <div class="unlock-title">PARCOURS ENTIÈREMENT TERMINÉ</div>
+    <p class="sub unlock-sub" style="margin-top:10px">Tu maîtrises ta leçon de bout en bout 🎓</p>`;
+  b.style.display='block';
+  confetti(60);setTimeout(()=>confetti(40),400);setTimeout(()=>confetti(40),800);
 }
-function startActivity(eid,li,ai){
-  const e=getCtrl(eid);const a=e.levels[li].acts[ai];
-  if(a.st==='locked')return;
-  closeOv('levelOverlay');
-  if(READ_RE.test(a.n)){openRead(eid,li,ai);return}
-  QZ={eid,li,ai,qs:pickQs(e,li),i:0,score:0,sel:null,lock:false,combo:0};
-  quizShell(a.n+' · '+e.levels[li].name,'#8b5cf6',li===4);
-  $('quizOverlay').classList.add('open','full');
-  renderQ();
+function closeUnlock(){
+  $('unlock').classList.remove('open');
+  if(window.LASTPV){showScreen('scr-pview');renderPview(window.LASTPV.eid,window.LASTPV.pi)}
+  else{showScreen('scr-parcours');renderParcours()}
 }
-function quitQuiz(){QZ=null;closeOv('quizOverlay');$('quizOverlay').classList.remove('full');renderParcours()}
-function closeQuiz(){QZ=null;closeOv('quizOverlay');$('quizOverlay').classList.remove('full');
-  if(window.PEND_UNL){const n=window.PEND_UNL;window.PEND_UNL=null;unlockFx(n)}else renderParcours()}
+function quitQuiz(){QZ=null;closeOv('quizOverlay');$('quizOverlay').classList.remove('full');
+  if(window.LASTPV){showScreen('scr-pview');renderPview(window.LASTPV.eid,window.LASTPV.pi)}else renderParcours()}
+function closeQuiz(){
+  QZ=null;closeOv('quizOverlay');$('quizOverlay').classList.remove('full');
+  if(window.PEND_UNL){const n=window.PEND_UNL;window.PEND_UNL=null;unlockFx(n);return}
+  if(window.PEND_ALL){window.PEND_ALL=false;fireworksFx();return}
+  if(window.LASTPV){showScreen('scr-pview');renderPview(window.LASTPV.eid,window.LASTPV.pi)}
+  else{showScreen('scr-parcours');renderParcours()}
+}
 function renderQ(){
+  if(QZ.intro){renderIntro();return}
   const q=QZ.qs[QZ.i];QZ.sel=null;QZ.lock=false;
   const total=QZ.qs.length;
   $('qv').textContent=(QZ.i+1)+'/'+total;
@@ -748,11 +863,11 @@ function validateInput(){
 }
 function feedback(ok,q){
   if(ok){QZ.score++;QZ.combo=(QZ.combo||0)+1;
-    if(QZ.combo%3===0){addXP(3);fxCombo(QZ.combo)}else addXP(4);
-    if(QZ.combo>=2&&!QZ.err)fxXp(QZ.combo%3===0?'+3 XP 🔥':'+4 XP');
-    else fxXp('+4 XP');
+    if(QZ.combo%5===0){addXP(5);QZ.xp=(QZ.xp||0)+5;fxBigCombo(QZ.combo)}
+    else if(QZ.combo%3===0){addXP(3);QZ.xp=(QZ.xp||0)+3;fxCombo(QZ.combo)}
+    else{addXP(4);QZ.xp=(QZ.xp||0)+4}
     fxFlash('flash-ok');qHearts()}
-  else{QZ.combo=0;S.hearts=Math.max(0,S.hearts-1);save();updateTop();bump('chip-hp');
+  else{QZ.combo=0;QZ.lives=(QZ.lives||0)+1;S.hearts=Math.max(0,S.hearts-1);save();updateTop();bump('chip-hp');
     const qh=$('qhearts');if(qh){qHearts();qh.classList.remove('bump');void qh.offsetWidth;qh.classList.add('bump')}
     fxFlash('flash-ko');
     if(S.hearts===0)toast('💔 Plus de vies ! Touche le cœur en haut pour les récupérer.')}
@@ -761,36 +876,50 @@ function feedback(ok,q){
   if(!ok&&!QZ.err){e.errors.push({q:q.q,a:Array.isArray(q.a)?q.a[q.correct]:q.expect,exp:q.exp,when:new Date().toISOString()});save()}
   const last=QZ.i>=QZ.qs.length-1;
   $('fbzone').innerHTML=`<div class="fb ${ok?'ok':'ko'}">
-      <b class="${ok?'ok':'ko'}">${ok?(QZ.combo>=3?'✅ En feu ! Série de '+QZ.combo+' 🔥':ok?'✅ Bravo !':'✅ Correct !'):'❌ Pas tout à fait'}</b>
+      <b class="${ok?'ok':'ko'}">${ok?(QZ.combo>=3?'✅ En feu ! Série de '+QZ.combo+' 🔥':'✅ Bravo !'):'❌ Pas tout à fait'}</b>
       <p>${esc(q.exp)}</p></div>
     <button class="btn" style="margin-top:16px" onclick="nextQ()">${last?'Terminer ✓':'Question suivante →'}</button>`;
   const fz=$('fbzone');if(fz)fz.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-function nextQ(){
-  if(QZ.i<QZ.qs.length-1){QZ.i++;renderQ();return}
-  finishQuiz();
-}
+function nextQ(){if(QZ.i<QZ.qs.length-1){QZ.i++;renderQ();return}finishQuiz()}
 function finishQuiz(){
-  const total=QZ.qs.length;const score=QZ.score;
-  const e=getCtrl(QZ.eid);
-  window.PEND_UNL=(!QZ.err)?markDone(QZ.eid,QZ.li,QZ.ai):null;
+  const total=QZ.qs.length,score=QZ.score;
+  const secs=Math.max(1,Math.round((Date.now()-QZ.start)/1000));
+  const mm=Math.floor(secs/60),ss=String(secs%60).padStart(2,'0');
+  const livesLost=QZ.lives||0;let xpG=QZ.xp||0;
+  const eid=QZ.eid;
+  let next=null;let wasErr=!!QZ.err;let label='Session spéciale';
+  if(!wasErr&&QZ.pi!=null){
+    const r=markNivDone(eid,QZ.pi,QZ.ni);
+    if(r.pDone){xpG+=15;window.PEND_UNL=(QZ.pi<4)?LEVELS_DEF[QZ.pi+1].name:null}
+    if(r.all)window.PEND_ALL=true;
+    next=nextNiv(eid,QZ.pi,QZ.ni);
+    label=NIV_LABELS[QZ.ni]+' · '+LEVELS_DEF[QZ.pi].name;
+  }
   S.stats.answered+=total;S.stats.correct+=score;
   let bonus=0;
   if(score===total){bonus=10;S.badges.perfect=true;confetti(26);toast('🏆 Sans faute ! Bonus +10 XP')}
   else if(score>=total-1){confetti(14);toast('Excellent travail ! 🌟')}
-  else toast('Continue, chaque erreur te fait progresser 💪');
-  if(S.badges.first===false){S.badges.first=true}
+  else toast('Chaque erreur enregistrée te fait progresser 💪');
+  if(S.badges.first===false)S.badges.first=true;
   if(S.streak>=3)S.badges.streak3=true;
-  addXP(bonus);save();QZ=null;
-  const pct=Math.round(score/total*100);
+  addXP(bonus);xpG+=bonus;save();
+  const pct=Math.round(score/total*100);QZ=null;
+  const nextBtn=next?`<button class="btn" onclick="startNiveau('${eid}',${next.pi},${next.ni})">Niveau suivant →</button>`:'';
   $('quizSheet').innerHTML=`<div class="qbody" style="justify-content:center;text-align:center">
-      <div style="font-size:64px;animation:pop .55s cubic-bezier(.34,1.5,.64,1)">${score===total?'🏆':score>=total-1?'🌟':'💪'}</div>
-      <div class="star-row" style="font-size:30px;margin:10px 0 2px">
-        ${Array.from({length:total},(_,i)=>`<span style="filter:${i<score?'none':'grayscale(1) opacity(.3)'}">⭐</span>`).join('')}
-      </div>
-      <h3 style="font-size:24px;font-weight:900;margin:8px 0 2px">${score}/${total} · ${pct} %</h3>
-      <p class="sub" style="margin:4px 0 22px">${score===total?'Parfait, activité complètement maîtrisée !':score>=total-1?'Très bien ! Passe à la suite.':'Tes erreurs sont enregistrées : refais-les dans Progression.'}</p>
-      <button class="btn" onclick="closeQuiz()">Continuer le parcours →</button></div>`;
+    <div style="font-size:60px;animation:pop .55s cubic-bezier(.34,1.5,.64,1)">${pct>=80?'🏆':pct>=50?'🌟':'💪'}</div>
+    <span class="kicker">${esc(label)}</span>
+    <div class="star-row" style="font-size:28px;margin:8px 0 2px">${Array.from({length:5},(_,i)=>`<span style="filter:${i<Math.round(pct/20)?'none':'grayscale(1) opacity(.3)'}">⭐</span>`).join('')}</div>
+    <div class="grid2" style="margin:12px 0 4px;width:100%">
+      <div class="stat"><div class="v" style="color:var(--mint)">${score}</div><div class="l">Bonnes réponses</div></div>
+      <div class="stat"><div class="v" style="color:var(--rose)">${total-score}</div><div class="l">Mauvaises réponses</div></div>
+      <div class="stat"><div class="v">${mm}:${ss}</div><div class="l">Temps</div></div>
+      <div class="stat"><div class="v" style="color:var(--rose)">-${livesLost} ❤️</div><div class="l">Vies perdues</div></div>
+    </div>
+    <div style="font-weight:900;color:var(--gold);font-size:19px;margin:4px 0 12px">+${xpG} XP gagnés</div>
+    <p class="sub" style="margin-bottom:16px">${pct>=80?'Niveau maîtrisé, bravo !':pct>=50?'Solide ! Continue comme ça.':'Tes erreurs sont enregistrées : tu les retravailleras.'}</p>
+    ${nextBtn}
+    <button class="btn ghost" style="margin-top:8px" onclick="closeQuiz()">Retour au parcours</button></div>`;
 }
 
 /* ---------- générateur de questions ---------- */
@@ -837,6 +966,23 @@ function buildPool(e){
   return qs;
 }
 function buildQuestions(e){return shuffle(buildPool(e)).slice(0,5)}
+function pKinds(pi){
+  if(pi===0)return['recognition','recognition','vf','reverse'];
+  if(pi===1)return['reverse','reverse','recognition','cloze','vf'];
+  if(pi===2)return['cloze','cloze','reverse','open','vf'];
+  if(pi===3)return['open','open','recall','reverse','cloze'];
+  return['recognition','reverse','recall','cloze','open','vf'];
+}
+function buildNiveauQs(e,pi,ni){
+  const pool=buildPool(e);const kinds=pKinds(pi);
+  const count=ni===4?20:10;
+  const per=Math.ceil(count/kinds.length);
+  let mix=[];
+  kinds.forEach(k=>{mix=mix.concat(shuffle(pool.filter(q=>q.kind===k)).slice(0,per))});
+  let guard=0;
+  while(mix.length<count&&guard++<10)mix=mix.concat(shuffle(pool).slice(0,count-mix.length));
+  return shuffle(mix).slice(0,count);
+}
 function pickQs(e,li){
   const pool=buildPool(e);
   const by=k=>shuffle(pool.filter(q=>q.kind===k));
@@ -1066,28 +1212,11 @@ function notionQuiz(term){
 }
 function openQuizSheet(qs,kicker,color){
   const e=getCtrl(S.lastControl);
-  QZ={eid:e.id,li:null,ai:null,qs,i:0,score:0,sel:null,lock:false,err:true,combo:0};
+  QZ={eid:e.id,pi:null,ni:null,qs,i:0,score:0,sel:null,lock:false,err:true,combo:0,xp:0,lives:0,start:Date.now()};
+  window.LASTPV=null;
   quizShell(kicker,color,false);
   $('quizOverlay').classList.add('open','full');
   renderQ();
-}
-function openRead(eid,li,ai){
-  const e=getCtrl(eid);const a=e.levels[li].acts[ai];const c=getCourse(e.subjectId,e.courseId);
-  const lines=c?c.lesson:[];
-  $('formSheet').innerHTML=`
-    <div class="sheet-head"><h3>📖 ${esc(a.n)}</h3><button class="close" onclick="closeOv('formOverlay')">✕</button></div>
-    <p class="sub">Lis bien chaque point : tu les retrouveras dans les QCM.</p>
-    ${lines.map(l=>{const ci=l.indexOf(':');const head=ci>0?l.slice(0,ci):'';const rest=ci>0?l.slice(ci+1).trim():l;
-      return `<div class="err" style="background:rgba(139,92,246,.07);border-color:rgba(139,92,246,.25);color:#d5d9ea"><b style="color:#c4b5fd">${esc(head)}</b> ${esc(rest)}</div>`}).join('')}
-    <button class="btn" onclick="finishRead('${eid}',${li},${ai})">✅ J ai lu et compris (+${a.xp} XP)</button>
-    <button class="btn ghost" style="margin-top:8px" onclick="closeOv('formOverlay')">Plus tard</button>`;
-  $('formOverlay').classList.add('open');
-}
-function finishRead(eid,li,ai){
-  closeOv('formOverlay');
-  const lv=markDone(eid,li,ai);addXP(getCtrl(eid).levels[li].acts[ai].xp);
-  renderParcours();toast('✅ Lecture terminée !');
-  if(lv)setTimeout(()=>unlockFx(lv),450);
 }
 function openHearts(){
   if(S.hearts>=5){toast('❤️ Tes vies sont au maximum !');return}
@@ -1308,17 +1437,9 @@ function finishGen(){
       'Exemple : exemple type vu en classe.']};
     s.courses.push(c);
   }else if(W.docs.length){c.docs=c.docs.concat(W.docs)}
-  const lvl=(n,ic,acts)=>({name:n,icon:ic,acts});
   const e={id:uid(),name:`Contrôle de ${s.name}`,subjectId:s.id,courseId:c.id,date:W.date,
     target:W.target,minutes:W.minutes,difficulties:W.difficulties,mastery:{},errors:[],done:0,
-    levels:[
-      lvl('Comprendre la leçon','📖',[{n:'Lire les définitions',i:'📖',xp:6},{n:'Découvrir les notions',i:'🎬',xp:6},{n:'QCM de compréhension',i:'🧠',xp:8},{n:'Compléter les phrases',i:'✏️',xp:8},{n:'Mini-résumé',i:'📝',xp:8}]),
-      lvl('Apprendre par cœur','🧠',[{n:'Retrouver les définitions',i:'🔍',xp:8},{n:'Flash-cards',i:'⚡',xp:8},{n:'Texte à trous',i:'✏️',xp:10},{n:'Vrai ou faux',i:'⚖️',xp:10},{n:'Répéter la leçon',i:'🗣️',xp:10}]),
-      lvl('S entraîner','⚔️',[{n:'QCM d application',i:'🧠',xp:10},{n:'Exercices d application',i:'📐',xp:10},{n:'Associer les notions',i:'🔗',xp:12},{n:'Problème guidé',i:'🧩',xp:12},{n:'Défis éclair',i:'⚡',xp:12}]),
-      lvl('Maîtriser','💎',[{n:'Questions ouvertes',i:'💬',xp:12},{n:'Exercice chronométré',i:'⏱️',xp:14},{n:'Rédiger une réponse',i:'✍️',xp:14},{n:'Cas pièges',i:'🌀',xp:14},{n:'Test de maîtrise',i:'🏅',xp:16}]),
-      lvl('Contrôle final','🏆',[{n:'Simulation 20 questions',i:'🏁',xp:20},{n:'Points faibles ciblés',i:'🎯',xp:20},{n:'Chrono exam',i:'⏱️',xp:25},{n:'Grand oral',i:'🗣️',xp:25},{n:'Examen blanc',i:'🏆',xp:30}])
-    ]};
-  e.levels[0].acts[0].st='avail';
+    levels:LEVELS_DEF.map(L=>({name:L.name,icon:L.icon,desc:L.desc,niv:mkNiv()}))};
   S.controls.unshift(e);S.lastControl=e.id;save();
   W=null;confetti(24);
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='parcours'));
