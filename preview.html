@@ -3,474 +3,722 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Scolazio — Aperçu interactif</title>
+<title>Scolazio — Aperçu interactif v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --primary: #6d28d9; --primary-dark: #5b21b6; --primary-light: #8b5cf6;
-    --sky: #3b82f6; --cream: #faf9f6; --success: #22c55e; --xp: #f59e0b; --danger: #ef4444;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
-    background: linear-gradient(135deg, #ede9fe 0%, #dbeafe 100%);
-    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-    padding: 16px; color: #1e293b;
-  }
-  .banner {
-    max-width: 420px; width: 100%; background: #1e293b; color: #e2e8f0; border-radius: 12px;
-    padding: 10px 14px; font-size: 12.5px; margin-bottom: 14px; text-align: center;
-  }
-  .banner b { color: #a78bfa; }
-  .phone {
-    width: 100%; max-width: 400px; height: 780px; max-height: 88vh;
-    background: var(--cream); border-radius: 40px; border: 8px solid #1e293b;
-    box-shadow: 0 30px 60px rgba(30,27,75,.35); overflow: hidden;
-    display: flex; flex-direction: column; position: relative;
-  }
-  /* Barre supérieure */
-  .topbar {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 16px; border-bottom: 1px solid #e2e8f0; background: rgba(250,249,246,.95);
-  }
-  .logo { display: flex; align-items: center; gap: 6px; font-weight: 900; color: var(--primary); font-size: 17px; }
-  .logo-badge { width: 30px; height: 30px; background: var(--primary); color: #fff; border-radius: 10px;
-    display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; }
-  .stats { display: flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 800; }
-  .chip { padding: 4px 10px; border-radius: 999px; }
-  .chip.xp { background: #fef3c7; color: #d97706; }
-  .chip.hp { background: #ffe4e6; color: #e11d48; }
-  .chip.streak { background: #ffedd5; color: #ea580c; }
-  .avatar { width: 30px; height: 30px; border-radius: 50%; background: #e2e8f0; color: #64748b;
-    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
-  /* Contenu */
-  .screen { flex: 1; overflow-y: auto; padding: 16px; padding-bottom: 84px; }
-  .screen::-webkit-scrollbar { width: 0; }
-  h1.title { font-size: 22px; font-weight: 900; margin-bottom: 14px; }
-  .card { background: #fff; border: 1px solid #f1f5f9; border-radius: 18px; padding: 14px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.05); margin-bottom: 12px; }
-  /* Hero parcours */
-  .hero { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff;
-    border-radius: 20px; padding: 18px; box-shadow: 0 10px 25px rgba(109,40,217,.3); margin-bottom: 16px; }
-  .hero .eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .12em; opacity: .75; text-transform: uppercase; }
-  .hero h2 { font-size: 21px; font-weight: 900; margin: 4px 0 10px; }
-  .hero .tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
-  .hero .tag { background: rgba(255,255,255,.16); padding: 4px 10px; border-radius: 999px; }
-  .track { height: 12px; background: rgba(255,255,255,.2); border-radius: 999px; overflow: hidden; }
-  .track > div { height: 100%; width: 35%; background: linear-gradient(90deg,#fcd34d,#f59e0b); border-radius: 999px; }
-  .hero .lbl { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; opacity: .85; margin-bottom: 4px; }
-  .btn { display: block; width: 100%; border: none; cursor: pointer; text-align: center;
-    background: var(--primary); color: #fff; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
-    padding: 15px; border-radius: 16px; font-size: 14px; box-shadow: 0 4px 0 var(--primary-dark);
-    transition: transform .05s; }
-  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--primary-dark); }
-  /* Chemin Duolingo */
-  .path { display: flex; flex-direction: column; align-items: center; padding: 8px 0 20px; }
-  .link { height: 26px; border-left: 4px dotted #cbd5e1; }
-  .node { width: 104px; height: 104px; border-radius: 50%; border: none; cursor: pointer; color: #fff;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-    font-weight: 900; box-shadow: 0 6px 14px rgba(0,0,0,.18); transition: transform .1s; padding: 6px; }
-  .node:active { transform: scale(.94); }
-  .node .em { font-size: 24px; }
-  .node .nm { font-size: 9.5px; text-transform: uppercase; line-height: 1.15; margin-top: 2px; }
-  .node .xt { font-size: 9px; opacity: .85; font-weight: 700; }
-  .node.locked { filter: grayscale(1); opacity: .55; }
-  .node.done { background: var(--success) !important; }
-  .node.current { animation: ring 2s infinite; }
-  @keyframes ring { 0%{box-shadow:0 0 0 0 rgba(139,92,246,.5),0 6px 14px rgba(0,0,0,.18)} 70%{box-shadow:0 0 0 16px rgba(139,92,246,0),0 6px 14px rgba(0,0,0,.18)} 100%{box-shadow:0 0 0 0 rgba(139,92,246,0),0 6px 14px rgba(0,0,0,.18)} }
-  /* Panneau niveau */
-  .overlay { position: absolute; inset: 0; background: rgba(15,23,42,.45); display: none;
-    align-items: flex-end; z-index: 50; }
-  .overlay.open { display: flex; }
-  .sheet { background: #fff; width: 100%; border-radius: 26px 26px 0 0; padding: 20px;
-    max-height: 78%; overflow-y: auto; animation: up .25s ease-out; }
-  @keyframes up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
-  .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-  .sheet h3 { font-size: 19px; font-weight: 900; }
-  .close { background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 50%;
-    font-weight: 800; color: #64748b; cursor: pointer; }
-  .act { display: flex; align-items: center; gap: 12px; border: 2px solid #f1f5f9; border-radius: 16px;
-    padding: 12px; margin-bottom: 8px; cursor: pointer; width: 100%; background: #fff; text-align: left; font-family: inherit; }
-  .act.avail { border-color: #ddd6fe; background: #f5f3ff; }
-  .act.done { border-color: #bbf7d0; background: #f0fdf4; }
-  .act.locked { opacity: .55; cursor: not-allowed; }
-  .act .ic { font-size: 22px; }
-  .act .tt { font-size: 13.5px; font-weight: 800; }
-  .act .mt { font-size: 11.5px; color: #64748b; font-weight: 600; }
-  /* Quiz */
-  .quiz-top { display: flex; align-items: center; gap: 10px; }
-  .qtrack { flex: 1; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-  .qtrack > div { height: 100%; background: linear-gradient(90deg,var(--primary-light),var(--sky)); width: 33%; transition: width .4s; }
-  .qprompt { font-size: 17px; font-weight: 900; line-height: 1.35; margin: 14px 0 18px; }
-  .choice { display: block; width: 100%; border: 2px solid #e2e8f0; background: #fff; border-radius: 16px;
-    padding: 15px; font-size: 14.5px; font-weight: 700; cursor: pointer; text-align: left; font-family: inherit; margin-bottom: 10px; }
-  .choice.sel { border-color: var(--primary); background: #f5f3ff; }
-  .choice.ok { border-color: var(--success); background: #f0fdf4; }
-  .choice.ko { border-color: #fca5a5; background: #fef2f2; }
-  .choice.dim { opacity: .55; }
-  .fb { border-radius: 16px; padding: 14px; margin-top: 6px; animation: up .25s ease-out; }
-  .fb.ok { background: #f0fdf4; } .fb.ko { background: #fef2f2; }
-  .fb b.ok { color: #16a34a; } .fb b.ko { color: #dc2626; }
-  .fb p { font-size: 13px; margin-top: 4px; color: #475569; line-height: 1.4; }
-  .shake { animation: shk .4s; }
-  @keyframes shk { 0%,100%{transform:none} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
-  /* Matières */
-  .subj { display: flex; align-items: center; gap: 12px; }
-  .subj .sw { width: 46px; height: 46px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 21px; color: #fff; }
-  .subj .nm { font-weight: 800; font-size: 15px; }
-  .subj .ct { font-size: 12px; color: #64748b; font-weight: 600; }
-  .plus { background: var(--primary); color: #fff; border: none; padding: 9px 15px; border-radius: 12px;
-    font-weight: 800; font-size: 13px; cursor: pointer; }
-  /* Progression */
-  .big { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff;
-    border-radius: 20px; padding: 18px; margin-bottom: 14px; }
-  .big .pct { font-size: 34px; font-weight: 900; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-  .stat { background: #fff; border: 1px solid #f1f5f9; border-radius: 16px; padding: 12px; text-align: center; }
-  .stat .v { font-size: 21px; font-weight: 900; } .stat .l { font-size: 11px; color: #64748b; font-weight: 700; }
-  .mrow { margin-bottom: 10px; } .mrow .t { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
-  .mbar { height: 8px; background: #e2e8f0; border-radius: 999px; margin-top: 4px; overflow: hidden; }
-  .mbar > div { height: 100%; border-radius: 999px; }
-  .badges { display: flex; gap: 8px; flex-wrap: wrap; }
-  .badge { width: 74px; background: #fef9c3; border-radius: 12px; padding: 8px 4px; text-align: center; font-size: 10px; font-weight: 800; }
-  .badge span { display: block; font-size: 21px; }
-  .badge.off { background: #f1f5f9; filter: grayscale(1); opacity: .5; }
-  /* Contrôles */
-  .exam .hd { display: flex; justify-content: space-between; }
-  .exam .sb { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-  .exam .tt2 { font-size: 17px; font-weight: 900; margin: 2px 0 6px; }
-  .exam .mt { font-size: 12px; font-weight: 700; color: #64748b; display: flex; gap: 10px; flex-wrap: wrap; }
-  /* Navigation */
-  .nav { position: absolute; bottom: 0; left: 0; right: 0; display: flex; background: rgba(255,255,255,.97);
-    border-top: 1px solid #e2e8f0; }
-  .nav button { flex: 1; background: none; border: none; cursor: pointer; padding: 8px 0 6px;
-    display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 10.5px;
-    font-weight: 800; color: #94a3b8; font-family: inherit; }
-  .nav button .ic { font-size: 21px; }
-  .nav button.on { color: var(--primary); }
-  .nav .bar { width: 22px; height: 4px; border-radius: 999px; background: transparent; margin-top: 2px; }
-  .nav button.on .bar { background: var(--primary); }
-  .screen { display: none; } .screen.on { display: block; animation: fade .25s; }
-  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  .note { font-size: 11px; color: #94a3b8; text-align: center; margin: 10px 0; font-weight: 600; }
+  :root{--primary:#7c3aed;--primary-dark:#5b21b6;--primary-light:#a78bfa;--primary-soft:#f3efff;
+    --sky:#3b82f6;--cream:#f8f7fb;--success:#22c55e;--success-dark:#15803d;
+    --xp:#f59e0b;--danger:#ef4444;--danger-dark:#b91c1c;--ink:#1e293b;--mut:#64748b;--line:#eceef3}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Inter',-apple-system,"Segoe UI",system-ui,sans-serif;background:#efeaf7;
+    background-image:radial-gradient(600px 300px at 15% 0%,#e4dcf5 0%,transparent 60%),radial-gradient(600px 300px at 90% 100%,#dce9fb 0%,transparent 60%);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:18px;color:var(--ink)}
+  .banner{max-width:420px;width:100%;background:#171a2b;color:#c7cbe0;border-radius:14px;padding:11px 16px;
+    font-size:12.5px;margin-bottom:14px;text-align:center;line-height:1.45}
+  .banner b{color:#c4b5fd}
+  .phone{width:100%;max-width:400px;height:800px;max-height:90vh;background:var(--cream);border-radius:44px;
+    border:9px solid #171a2b;box-shadow:0 34px 70px rgba(23,20,60,.4),0 4px 14px rgba(23,20,60,.2);
+    overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;
+    border-bottom:1px solid var(--line);background:rgba(248,247,251,.9);backdrop-filter:blur(8px);z-index:5}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:900;color:var(--primary);font-size:17px;letter-spacing:-.02em}
+  .logo-badge{width:32px;height:32px;background:linear-gradient(135deg,var(--primary-light),var(--primary));
+    color:#fff;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;
+    box-shadow:0 3px 8px rgba(124,58,237,.35)}
+  .stats{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:800}
+  .chip{padding:5px 11px;border-radius:999px;transition:transform .15s}
+  .chip.bump{animation:bump .5s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes bump{40%{transform:scale(1.25)}}
+  .chip.xp{background:#fef3c7;color:#b45309}.chip.hp{background:#ffe4e6;color:#e11d48}.chip.streak{background:#ffedd5;color:#ea580c}
+  .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#e0e7ff,#ede9fe);color:#6d28d9;
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;border:1.5px solid #ddd6fe}
+  .screen{flex:1;overflow-y:auto;padding:18px 16px 96px;display:none}
+  .screen::-webkit-scrollbar{width:0}
+  .screen.on{display:block;animation:slidein .3s cubic-bezier(.22,1,.36,1)}
+  @keyframes slidein{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+  h1.title{font-size:24px;font-weight:900;letter-spacing:-.03em;margin-bottom:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;
+    box-shadow:0 1px 2px rgba(16,24,40,.04),0 4px 14px rgba(16,24,40,.04);margin-bottom:12px;transition:transform .15s}
+  .card.tap:active{transform:scale(.985)}
+  .stagger>*{animation:pop .4s cubic-bezier(.34,1.4,.64,1) both}
+  .stagger>*:nth-child(1){animation-delay:.02s}.stagger>*:nth-child(2){animation-delay:.06s}
+  .stagger>*:nth-child(3){animation-delay:.1s}.stagger>*:nth-child(4){animation-delay:.14s}
+  .stagger>*:nth-child(5){animation-delay:.18s}.stagger>*:nth-child(6){animation-delay:.22s}
+  @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+  .back{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:var(--mut);
+    margin-bottom:10px;cursor:pointer;background:none;border:none;font-family:inherit;padding:4px 8px;border-radius:10px}
+  .back:active{background:#eef0f6}
+  .btn{display:block;width:100%;border:none;cursor:pointer;text-align:center;
+    background:linear-gradient(180deg,#8b5cf6,#7c3aed);color:#fff;font-weight:800;text-transform:uppercase;
+    letter-spacing:.05em;padding:16px;border-radius:18px;font-size:14px;font-family:inherit;
+    box-shadow:0 5px 0 var(--primary-dark),0 10px 20px rgba(124,58,237,.25);transition:all .06s}
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--primary-dark)}
+  .btn.green{background:linear-gradient(180deg,#34d399,#22c55e);box-shadow:0 5px 0 var(--success-dark),0 10px 20px rgba(34,197,94,.25)}
+  .btn.green:active{box-shadow:0 1px 0 var(--success-dark)}
+  .btn.ghost{background:#fff;color:#475569;border:2px solid var(--line);box-shadow:0 3px 0 #e5e8ef;text-transform:uppercase}
+  .btn.ghost:active{box-shadow:0 1px 0 #e5e8ef}
+  .btn.sm{width:auto;padding:10px 16px;font-size:12.5px;border-radius:13px;display:inline-block}
+  .fab{background:linear-gradient(180deg,#8b5cf6,#7c3aed);color:#fff;border:none;padding:10px 16px;
+    border-radius:14px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;
+    box-shadow:0 4px 0 var(--primary-dark),0 8px 16px rgba(124,58,237,.25);transition:all .06s}
+  .fab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--primary-dark)}
+  .hero{background:linear-gradient(140deg,#7c3aed 0%,#5b21b6 55%,#4c1d95 100%);color:#fff;
+    border-radius:24px;padding:20px;box-shadow:0 14px 30px rgba(91,33,182,.35);margin-bottom:16px;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%);top:-90px;right:-60px}
+  .hero .eyebrow{font-size:10px;font-weight:800;letter-spacing:.14em;opacity:.7;text-transform:uppercase}
+  .hero h2{font-size:22px;font-weight:900;margin:5px 0 12px;letter-spacing:-.02em}
+  .hero .tags{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;font-weight:700;margin-bottom:14px}
+  .hero .tag{background:rgba(255,255,255,.15);padding:5px 11px;border-radius:999px}
+  .track{height:12px;background:rgba(255,255,255,.18);border-radius:999px;overflow:hidden}
+  .track>div{height:100%;background:linear-gradient(90deg,#fde68a,#f59e0b);border-radius:999px;transition:width 1s cubic-bezier(.22,1,.36,1)}
+  .hero .lbl{display:flex;justify-content:space-between;font-size:11px;font-weight:700;opacity:.85;margin-bottom:5px}
+  .switcher{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);
+    border-radius:16px;padding:10px 14px;margin-bottom:16px;box-shadow:0 1px 3px rgba(16,24,40,.05)}
+  .switcher select{flex:1;border:none;background:none;font-family:inherit;font-weight:800;font-size:13.5px;color:var(--ink);outline:none}
+  .switcher .lbl2{font-size:10px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;line-height:1.3}
+  .path{display:flex;flex-direction:column;align-items:center;padding:6px 0 8px}
+  .link{height:30px;border-left:4px dashed #d9dde7}
+  .node{width:106px;height:106px;border-radius:50%;border:none;cursor:pointer;color:#fff;position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    font-weight:900;font-family:inherit;transition:transform .1s;padding:6px}
+  .node::after{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid rgba(255,255,255,.22)}
+  .node:active{transform:scale(.93)}
+  .node .em{font-size:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+  .node .nm{font-size:9.5px;text-transform:uppercase;line-height:1.15;margin-top:2px}
+  .node .xt{font-size:9px;opacity:.9;font-weight:800}
+  .node.locked{filter:grayscale(.9);opacity:.55;cursor:default}
+  .node.done{background:linear-gradient(180deg,#4ade80,#22c55e)!important;box-shadow:0 6px 0 #15803d,0 12px 20px rgba(34,197,94,.3)}
+  .node.th0{background:linear-gradient(180deg,#60a5fa,#3b82f6);box-shadow:0 6px 0 #1d4ed8,0 12px 20px rgba(59,130,246,.3)}
+  .node.th1{background:linear-gradient(180deg,#a78bfa,#8b5cf6);box-shadow:0 6px 0 #6d28d9,0 12px 20px rgba(139,92,246,.3)}
+  .node.th2{background:linear-gradient(180deg,#fbbf24,#f59e0b);box-shadow:0 6px 0 #b45309,0 12px 20px rgba(245,158,11,.3)}
+  .node.th3{background:linear-gradient(180deg,#f87171,#ef4444);box-shadow:0 6px 0 #b91c1c,0 12px 20px rgba(239,68,68,.3)}
+  .node.th4{background:linear-gradient(180deg,#34d399,#10b981);box-shadow:0 6px 0 #047857,0 12px 20px rgba(16,185,129,.3)}
+  .node.current{animation:ring 2.2s infinite}
+  @keyframes ring{0%{box-shadow:0 6px 0 rgba(0,0,0,.18),0 0 0 0 rgba(139,92,246,.5)}
+    70%{box-shadow:0 6px 0 rgba(0,0,0,.18),0 0 0 18px rgba(139,92,246,0)}
+    100%{box-shadow:0 6px 0 rgba(0,0,0,.18),0 0 0 0 rgba(139,92,246,0)}}
+  .start-cap{width:64px;height:26px;border-radius:999px;background:#fff;border:1.5px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#94a3b8;
+    text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+  .overlay{position:absolute;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(3px);display:none;
+    align-items:flex-end;z-index:60}
+  .overlay.open{display:flex;animation:fadein .2s}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  .sheet{background:#fff;width:100%;border-radius:28px 28px 0 0;padding:22px;max-height:82%;overflow-y:auto;
+    animation:sheetup .35s cubic-bezier(.34,1.3,.64,1)}
+  @keyframes sheetup{from{transform:translateY(80px);opacity:.5}to{transform:none;opacity:1}}
+  .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .sheet h3{font-size:20px;font-weight:900;letter-spacing:-.02em}
+  .close{background:#f1f5f9;border:none;width:32px;height:32px;border-radius:50%;font-weight:800;color:#64748b;cursor:pointer}
+  .sub{font-size:13px;color:var(--mut);font-weight:600;margin-bottom:16px;line-height:1.45}
+  .act{display:flex;align-items:center;gap:13px;border:2px solid var(--line);border-radius:18px;
+    padding:13px;margin-bottom:9px;cursor:pointer;width:100%;background:#fff;text-align:left;font-family:inherit;transition:transform .08s}
+  .act:active{transform:scale(.98)}
+  .act.avail{border-color:#ddd6fe;background:linear-gradient(0deg,#faf8ff,#fff)}
+  .act.done{border-color:#bbf7d0;background:#f6fef9}
+  .act.locked{opacity:.55;cursor:not-allowed}
+  .act .ic{font-size:23px}.act .tt{font-size:14px;font-weight:800}.act .mt{font-size:11.5px;color:var(--mut);font-weight:600;margin-top:2px}
+  .quiz-top{display:flex;align-items:center;gap:10px}
+  .qtrack{flex:1;height:11px;background:#e7e9f0;border-radius:999px;overflow:hidden}
+  .qtrack>div{height:100%;background:linear-gradient(90deg,#a78bfa,#3b82f6);width:0%;transition:width .5s cubic-bezier(.22,1,.36,1)}
+  .qprompt{font-size:17.5px;font-weight:900;line-height:1.4;margin:16px 0 20px;letter-spacing:-.01em;animation:pop .35s cubic-bezier(.34,1.4,.64,1)}
+  .choice{display:block;width:100%;border:2px solid #e6e9f0;background:#fff;border-radius:18px;
+    padding:16px;font-size:14.5px;font-weight:700;cursor:pointer;text-align:left;font-family:inherit;
+    margin-bottom:10px;transition:all .12s;animation:pop .35s cubic-bezier(.34,1.4,.64,1) both}
+  .choice:nth-child(2){animation-delay:.04s}.choice:nth-child(3){animation-delay:.08s}.choice:nth-child(4){animation-delay:.12s}
+  .choice:active{transform:scale(.98)}
+  .choice.sel{border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 3px #ede9fe}
+  .choice.ok{border-color:var(--success);background:#f0fdf4}
+  .choice.ko{border-color:#fca5a5;background:#fef2f2;animation:shake .4s}
+  .choice.dim{opacity:.5}
+  .fb{border-radius:18px;padding:15px;margin-top:8px;animation:pop .3s cubic-bezier(.34,1.4,.64,1)}
+  .fb.ok{background:#f0fdf4;border:1.5px solid #bbf7d0}.fb.ko{background:#fef2f2;border:1.5px solid #fecaca}
+  .fb b.ok{color:#16a34a}.fb b.ko{color:#dc2626}
+  .fb p{font-size:13px;margin-top:5px;color:#475569;line-height:1.5}
+  .shake{animation:shake .45s}
+  @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  .subj{display:flex;align-items:center;gap:13px}
+  .subj .sw{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+    font-size:22px;color:#fff;box-shadow:0 4px 10px rgba(16,24,40,.15);flex-shrink:0}
+  .subj .nm{font-weight:800;font-size:15px}.subj .ct{font-size:12px;color:var(--mut);font-weight:600}
+  .arrow{color:#cbd5e1;font-weight:900}
+  .lesson-box{background:var(--primary-soft);border:1.5px solid #e4d9fb;border-radius:16px;padding:14px;
+    font-size:13.5px;line-height:1.6;white-space:pre-wrap;max-height:180px;overflow-y:auto}
+  .doc{display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;border-radius:11px;padding:6px 10px;
+    font-size:12px;font-weight:700;color:#475569;margin:0 6px 6px 0}
+  .doc .x{color:#94a3b8;cursor:pointer;font-weight:900}
+  .big{background:linear-gradient(140deg,#7c3aed,#4c1d95);color:#fff;border-radius:24px;padding:20px;
+    margin-bottom:14px;box-shadow:0 14px 30px rgba(91,33,182,.3);position:relative;overflow:hidden}
+  .big::before{content:"";position:absolute;width:200px;height:200px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.15),transparent 70%);top:-80px;right:-50px}
+  .big .pct{font-size:38px;font-weight:900;letter-spacing:-.03em}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center;box-shadow:0 1px 3px rgba(16,24,40,.05)}
+  .stat .v{font-size:22px;font-weight:900;letter-spacing:-.02em}.stat .l{font-size:11px;color:var(--mut);font-weight:700}
+  .mrow{margin-bottom:12px}.mrow .t{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+  .mbar{height:9px;background:#e7e9f0;border-radius:999px;margin-top:5px;overflow:hidden}
+  .mbar>div{height:100%;border-radius:999px;transition:width 1s cubic-bezier(.22,1,.36,1)}
+  .badges{display:flex;gap:9px;flex-wrap:wrap}
+  .badge{width:76px;background:linear-gradient(160deg,#fef9c3,#fde68a);border:1px solid #fde68a;border-radius:16px;
+    padding:10px 4px;text-align:center;font-size:10px;font-weight:800;color:#92400e;box-shadow:0 3px 8px rgba(245,158,11,.2)}
+  .badge span{display:block;font-size:23px}
+  .badge.off{background:#f1f5f9;border-color:#e2e8f0;filter:grayscale(1);opacity:.5;color:#94a3b8;box-shadow:none}
+  .err{background:#fff5f5;border:1.5px solid #fecaca;border-radius:16px;padding:12px;font-size:13px;margin-bottom:8px}
+  .exam .sb{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+  .exam .tt2{font-size:17.5px;font-weight:900;margin:3px 0 8px;letter-spacing:-.02em}
+  .exam .mt{font-size:12px;font-weight:700;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:12.5px;font-weight:800;color:#475569;margin-bottom:7px}
+  .input{width:100%;border:2px solid #e6e9f0;border-radius:14px;padding:13px 15px;font-size:15px;
+    font-family:inherit;outline:none;transition:border .15s;background:#fff}
+  .input:focus{border-color:var(--primary-light);box-shadow:0 0 0 3px #ede9fe}
+  textarea.input{min-height:90px;resize:vertical;line-height:1.5}
+  .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .chipbtn{border:2px solid #e6e9f0;background:#fff;border-radius:14px;padding:13px 6px;font-size:13.5px;
+    font-weight:900;cursor:pointer;font-family:inherit;color:#475569;transition:all .12s}
+  .chipbtn.sel{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);transform:scale(1.03)}
+  .colors{display:flex;gap:9px;flex-wrap:wrap}
+  .cdot{width:36px;height:36px;border-radius:50%;border:none;cursor:pointer;transition:transform .12s;box-shadow:0 3px 8px rgba(16,24,40,.2)}
+  .cdot.sel{transform:scale(1.18);outline:3px solid #c4b5fd;outline-offset:2px}
+  .steps{display:flex;gap:6px;margin-bottom:18px}
+  .steps div{height:6px;flex:1;border-radius:999px;background:#e7e9f0;transition:background .3s}
+  .steps div.on{background:var(--primary)}
+  .note{font-size:11.5px;color:#a5aec0;text-align:center;margin:12px 0;font-weight:600;line-height:1.5}
+  .toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#171a2b;
+    color:#fff;padding:12px 18px;border-radius:14px;font-size:13px;font-weight:700;opacity:0;z-index:80;
+    transition:all .3s cubic-bezier(.34,1.3,.64,1);pointer-events:none;max-width:85%;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .confetti{position:absolute;width:9px;height:14px;top:-20px;z-index:90;pointer-events:none;animation:fall 1.6s ease-in forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+  .gen{position:absolute;inset:0;background:var(--cream);z-index:70;display:none;flex-direction:column;
+    align-items:center;justify-content:center;padding:30px;text-align:center}
+  .gen.open{display:flex;animation:fadein .25s}
+  .spinner{width:96px;height:96px;border-radius:50%;border:9px solid #ede9fe;border-top-color:var(--primary);
+    animation:spin 1s linear infinite;display:flex;align-items:center;justify-content:center;font-size:36px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .genstep{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;padding:9px 14px;
+    border-radius:12px;margin-top:6px;transition:all .3s;color:#94a3b8;background:#fff;border:1px solid var(--line)}
+  .genstep.on{color:var(--primary);background:var(--primary-soft);border-color:#ddd6fe}
+  .genstep.done{color:var(--success-dark);background:#f0fdf4;border-color:#bbf7d0}
+  .nav{position:absolute;bottom:0;left:0;right:0;display:flex;background:rgba(255,255,255,.97);
+    backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:10}
+  .nav button{flex:1;background:none;border:none;cursor:pointer;padding:9px 0 7px;
+    display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10.5px;
+    font-weight:800;color:#94a3b8;font-family:inherit;transition:color .15s}
+  .nav button .ic{font-size:22px;transition:transform .2s}
+  .nav button.on{color:var(--primary)}
+  .nav button.on .ic{transform:translateY(-2px) scale(1.12)}
+  .nav .bar{width:22px;height:4px;border-radius:999px;background:transparent;margin-top:2px;transition:background .2s}
+  .nav button.on .bar{background:var(--primary)}
 </style>
 </head>
 <body>
 
-<div class="banner">👁️ <b>Aperçu de démonstration</b> de Scolazio — les données sont un exemple ; l'application réelle (dans la pull request) génère tout cela à partir de <b>ton</b> cours.</div>
+<div class="banner">👁️ <b>Aperçu interactif de démonstration</b> — les données d'exemple sont sauvegardées sur ton appareil. L'application réelle (pull request #1) génère tout cela à partir de <b>ton</b> cours.</div>
 
-<div class="phone">
+<div class="phone" id="phone">
   <div class="topbar">
     <div class="logo"><span class="logo-badge">S</span>Scolazio</div>
     <div class="stats">
-      <span class="chip xp">⭐ <span id="xp">245</span></span>
-      <span class="chip hp">❤️ <span id="hp">5</span></span>
-      <span class="chip streak">🔥 4</span>
+      <span class="chip xp" id="xpChip">⭐ <span id="xp">245</span></span>
+      <span class="chip hp" id="hpChip">❤️ <span id="hp">5</span></span>
+      <span class="chip streak">🔥 <span id="streak">4</span></span>
       <span class="avatar">É</span>
     </div>
   </div>
 
-  <!-- ============ ONGLET PARCOURS ============ -->
-  <div class="screen on" id="scr-parcours">
-    <div class="hero">
-      <div class="eyebrow">Contrôle de Mathématiques</div>
-      <h2>Le théorème de Pythagore</h2>
-      <div class="tags">
-        <span class="tag">📅 22 décembre · J-6</span>
-        <span class="tag">🎯 20/20</span>
-        <span class="tag">⏱️ 20 min/jour</span>
-      </div>
-      <div class="lbl"><span>Progression</span><span>35 %</span></div>
-      <div class="track"><div></div></div>
-    </div>
-    <button class="btn" onclick="openQuiz()">▶ Continuer la révision</button>
+  <div class="screen on" id="scr-parcours"><div id="parcoursContent"></div></div>
+  <div class="screen" id="scr-matieres"><div id="matieresContent"></div></div>
+  <div class="screen" id="scr-subject"><div id="subjectContent"></div></div>
+  <div class="screen" id="scr-course"><div id="courseContent"></div></div>
+  <div class="screen" id="scr-progression"><div id="progressContent"></div></div>
+  <div class="screen" id="scr-controles"><div id="controlesContent"></div></div>
+  <div class="screen" id="scr-wizard"><div id="wizardContent"></div></div>
 
-    <div class="path" style="margin-top:18px">
-      <button class="node done" style="background:#22c55e" onclick="openLevel(0)">
-        <span class="em">✓</span><span class="nm">Comprendre la leçon</span><span class="xt">5/5 · 30 XP</span>
-      </button>
-      <div class="link"></div>
-      <button class="node current" style="background:#8b5cf6" onclick="openLevel(1)">
-        <span class="em">🧠</span><span class="nm">Apprendre par cœur</span><span class="xt">2/5 · 40 XP</span>
-      </button>
-      <div class="link"></div>
-      <button class="node" style="background:#f59e0b" onclick="openLevel(2)">
-        <span class="em">🔒</span><span class="nm">S'entraîner</span><span class="xt">0/5 · 50 XP</span>
-      </button>
-      <div class="link"></div>
-      <button class="node locked" style="background:#ef4444" onclick="openLevel(3)">
-        <span class="em">🔒</span><span class="nm">Maîtriser</span><span class="xt">0/5 · 60 XP</span>
-      </button>
-      <div class="link"></div>
-      <button class="node locked" style="background:#10b981" onclick="openLevel(4)">
-        <span class="em">🔒</span><span class="nm">Contrôle final</span><span class="xt">0/5 · 100 XP</span>
-      </button>
-    </div>
-    <p class="note">Clique sur un cercle pour voir ses activités 👆</p>
-  </div>
-
-  <!-- ============ ONGLET MATIÈRES ============ -->
-  <div class="screen" id="scr-matieres">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-      <h1 class="title" style="margin:0">Matières</h1>
-      <button class="plus">+ Ajouter</button>
-    </div>
-    <div class="card subj"><span class="sw" style="background:#6d28d9">🔢</span>
-      <div style="flex:1"><div class="nm">Mathématiques</div><div class="ct">2 cours · 1 contrôle</div></div><span>✏️</span><span>🗑️</span></div>
-    <div class="card subj"><span class="sw" style="background:#0ea5e9">🌍</span>
-      <div style="flex:1"><div class="nm">Histoire-Géographie</div><div class="ct">3 cours · 2 contrôles</div></div><span>✏️</span><span>🗑️</span></div>
-    <div class="card subj"><span class="sw" style="background:#3b82f6">🗣️</span>
-      <div style="flex:1"><div class="nm">Anglais</div><div class="ct">1 cours · 0 contrôle</div></div><span>✏️</span><span>🗑️</span></div>
-    <div class="card subj"><span class="sw" style="background:#10b981">🧪</span>
-      <div style="flex:1"><div class="nm">Physique-Chimie</div><div class="ct">1 cours · 1 contrôle</div></div><span>✏️</span><span>🗑️</span></div>
-    <div class="card subj"><span class="sw" style="background:#f59e0b">🧬</span>
-      <div style="flex:1"><div class="nm">SVT</div><div class="ct">0 cours · 0 contrôle</div></div><span>✏️</span><span>🗑️</span></div>
-    <p class="note">Chaque matière s'ouvre sur ses cours, ses documents (photos / PDF) et ses contrôles.</p>
-  </div>
-
-  <!-- ============ ONGLET PROGRESSION ============ -->
-  <div class="screen" id="scr-progression">
-    <h1 class="title">Progression</h1>
-    <div class="big">
-      <div style="font-size:10px;font-weight:800;letter-spacing:.12em;opacity:.75;text-transform:uppercase">Maîtrise globale</div>
-      <div class="pct">78 %</div>
-      <div class="track" style="background:rgba(255,255,255,.2)"><div style="width:78%;background:linear-gradient(90deg,#6ee7b7,#22c55e)"></div></div>
-      <div style="display:flex;gap:8px;margin-top:12px;text-align:center;font-size:12px;font-weight:800">
-        <div style="flex:1;background:rgba(255,255,255,.12);border-radius:12px;padding:8px">⭐ 245<div style="font-size:9px;opacity:.7;font-weight:700">XP</div></div>
-        <div style="flex:1;background:rgba(255,255,255,.12);border-radius:12px;padding:8px">🔥 4<div style="font-size:9px;opacity:.7;font-weight:700">jours de série</div></div>
-        <div style="flex:1;background:rgba(255,255,255,.12);border-radius:12px;padding:8px">⏱️ 96<div style="font-size:9px;opacity:.7;font-weight:700">min révisées</div></div>
-      </div>
-    </div>
-    <div class="grid2">
-      <div class="stat"><div class="v" style="color:#6d28d9">112</div><div class="l">questions répondues</div></div>
-      <div class="stat"><div class="v" style="color:#16a34a">86 %</div><div class="l">de bonnes réponses</div></div>
-      <div class="stat"><div class="v" style="color:#ef4444">16</div><div class="l">erreurs enregistrées</div></div>
-      <div class="stat"><div class="v" style="color:#f59e0b">3</div><div class="l">badges obtenus</div></div>
-    </div>
-    <div class="card">
-      <b style="font-size:14px">Notions</b>
-      <div class="mrow" style="margin-top:10px"><div class="t"><span>Hypoténuse</span><span style="color:#22c55e">Parfaitement maîtrisée</span></div>
-        <div class="mbar"><div style="width:95%;background:#22c55e"></div></div></div>
-      <div class="mrow"><div class="t"><span>Réciproque du théorème</span><span style="color:#fbbf24">En cours d'acquisition</span></div>
-        <div class="mbar"><div style="width:55%;background:#fbbf24"></div></div></div>
-      <div class="mrow"><div class="t"><span>Trigonométrie (cosinus)</span><span style="color:#fca5a5">À apprendre</span></div>
-        <div class="mbar"><div style="width:20%;background:#fca5a5"></div></div></div>
-    </div>
-    <div class="card">
-      <b style="font-size:14px">🎯 Mes erreurs</b>
-      <div style="background:#fef2f2;border-radius:12px;padding:10px;margin-top:8px;font-size:12.5px">
-        <b>« Dans un triangle rectangle, le cosinus d'un angle est… »</b>
-        <div style="color:#dc2626;font-weight:800;font-size:11px;margin-top:3px">Trigonométrie · ratée 3 fois — bouton « Refaire » pour un entraînement ciblé</div>
-      </div>
-    </div>
-    <div class="card">
-      <b style="font-size:14px">Badges</b>
-      <div class="badges" style="margin-top:10px">
-        <div class="badge"><span>🚀</span>Premier pas</div>
-        <div class="badge"><span>🎯</span>Sans faute</div>
-        <div class="badge"><span>🏅</span>Niveau franchi</div>
-        <div class="badge off"><span>🔒</span>Série de 7</div>
-        <div class="badge off"><span>🔒</span>Prêt contrôle</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ============ ONGLET CONTRÔLES ============ -->
-  <div class="screen" id="scr-controles">
-    <h1 class="title">Contrôles</h1>
-    <button class="btn" style="margin-bottom:16px" onclick="alert('Dans la vraie app : assistant en 4 étapes (cours → objectifs → temps → génération du parcours).')">+ Ajouter un contrôle</button>
-    <div class="card exam">
-      <div class="hd"><div style="flex:1">
-        <div class="sb" style="color:#6d28d9">Mathématiques</div>
-        <div class="tt2">Le théorème de Pythagore</div>
-        <div class="mt"><span>📅 22 déc. · J-6</span><span>🎯 20/20</span><span>⏱️ 20 min/jour</span></div>
-        <div class="mbar" style="margin-top:10px"><div style="width:35%;background:linear-gradient(90deg,#8b5cf6,#3b82f6)"></div></div>
-        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#64748b;margin-top:4px"><span>Progression : 35 %</span><span>6 jours restants</span></div>
-      </div><span>✏️</span><span>🗑️</span></div>
-      <button class="btn" style="padding:11px;font-size:12.5px;margin-top:12px" onclick="switchTab('parcours')">Ouvrir le parcours</button>
-    </div>
-    <div class="card exam">
-      <div class="hd"><div style="flex:1">
-        <div class="sb" style="color:#0ea5e9">Histoire-Géographie</div>
-        <div class="tt2">La Révolution française</div>
-        <div class="mt"><span>📅 8 janv. · J-23</span><span>🎯 19/20</span><span>⏱️ 20 min/jour</span></div>
-        <div class="mbar" style="margin-top:10px"><div style="width:12%;background:linear-gradient(90deg,#8b5cf6,#3b82f6)"></div></div>
-        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#64748b;margin-top:4px"><span>Progression : 12 %</span><span>23 jours restants</span></div>
-      </div><span>✏️</span><span>🗑️</span></div>
-      <button class="btn" style="padding:11px;font-size:12.5px;margin-top:12px">Ouvrir le parcours</button>
-    </div>
-  </div>
-
-  <!-- ============ PANNEAU NIVEAU ============ -->
   <div class="overlay" id="levelOverlay">
     <div class="sheet">
-      <div class="sheet-head"><h3 id="lvTitle">Niveau 2 — Apprendre par cœur</h3>
-        <button class="close" onclick="closeLevel()">✕</button></div>
-      <p style="font-size:13px;color:#64748b;font-weight:600;margin-bottom:14px" id="lvMeta">5 activités · ≈ 24 min · 40 XP à gagner</p>
-      <div id="lvActs"></div>
+      <div class="sheet-head"><h3 id="lvTitle"></h3><button class="close" onclick="closeOv('levelOverlay')">✕</button></div>
+      <p class="sub" id="lvMeta"></p><div id="lvActs"></div>
     </div>
   </div>
 
-  <!-- ============ QUIZ ============ -->
   <div class="overlay" id="quizOverlay" style="align-items:stretch;background:var(--cream)">
     <div style="display:flex;flex-direction:column;height:100%;padding:14px" id="quizBody">
       <div class="quiz-top">
-        <button class="close" onclick="closeQuiz()">✕</button>
+        <button class="close" onclick="closeOv('quizOverlay')">✕</button>
         <div class="qtrack"><div id="qFill"></div></div>
         <span class="chip hp" style="font-weight:900">❤️ <span id="quizHp">5</span></span>
       </div>
-      <div id="quizContent" style="flex:1;margin-top:10px"></div>
+      <div id="quizContent" style="flex:1;margin-top:8px;display:flex;flex-direction:column"></div>
     </div>
   </div>
 
-  <!-- ============ NAVIGATION ============ -->
+  <div class="gen" id="genOverlay">
+    <div class="spinner">🧠</div>
+    <h3 style="margin-top:18px;font-size:19px;font-weight:900">Scolazio prépare ton parcours…</h3>
+    <div style="margin-top:14px" id="genSteps"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <div class="nav">
-    <button onclick="switchTab('matieres')"><span class="ic">📚</span>Matières<span class="bar"></span></button>
-    <button class="on" onclick="switchTab('parcours')"><span class="ic">🧭</span>Parcours<span class="bar"></span></button>
-    <button onclick="switchTab('progression')"><span class="ic">📈</span>Progression<span class="bar"></span></button>
-    <button onclick="switchTab('controles')"><span class="ic">📝</span>Contrôles<span class="bar"></span></button>
+    <button data-tab="matieres" onclick="switchTab('matieres')"><span class="ic">📚</span>Matières<span class="bar"></span></button>
+    <button data-tab="parcours" class="on" onclick="switchTab('parcours')"><span class="ic">🧭</span>Parcours<span class="bar"></span></button>
+    <button data-tab="progression" onclick="switchTab('progression')"><span class="ic">📈</span>Progression<span class="bar"></span></button>
+    <button data-tab="controles" onclick="switchTab('controles')"><span class="ic">📝</span>Contrôles<span class="bar"></span></button>
   </div>
 </div>
 
 <script>
-function switchTab(name) {
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
-  document.getElementById("scr-" + name).classList.add("on");
-  document.querySelectorAll(".nav button").forEach((b, i) =>
-    b.classList.toggle("on", ["matieres","parcours","progression","controles"][i] === name));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const DEFAULT_STATE=()=>({
+  xp:245,hp:5,streak:4,answered:112,correct:96,
+  subjects:[
+    {id:uid(),name:"Mathématiques",color:"#7c3aed",icon:"🔢",courses:[
+      {id:uid(),title:"Le théorème de Pythagore",lesson:"Chapitre : Le théorème de Pythagore\nDéfinition : l'hypoténuse est le côté opposé à l'angle droit dans un triangle rectangle.\nThéorème : si un triangle est rectangle, alors le carré de l'hypoténuse est égal à la somme des carrés des deux autres côtés.\nFormule : BC² = AB² + AC² (triangle ABC rectangle en A)\nDéfinition : la réciproque du théorème de Pythagore permet de prouver qu'un triangle est rectangle.\nExemple : un triangle de côtés 3, 4 et 5 est rectangle car 3² + 4² = 5².",
+        docs:[{n:"cours-pythagore.pdf"},{n:"exercices-page-12.jpg"}]},
+      {id:uid(),title:"Trigonométrie : le cosinus",lesson:"Chapitre : Trigonométrie\nDéfinition : le cosinus d'un angle aigu est le quotient du côté adjacent par l'hypoténuse.\nFormule : cos(x) = adjacent / hypoténuse\nExemple : dans un triangle rectangle, si cos(x) = 0.5 alors x = 60°.",docs:[]}]},
+    {id:uid(),name:"Histoire-Géographie",color:"#0ea5e9",icon:"🌍",courses:[
+      {id:uid(),title:"La Révolution française",lesson:"Chapitre : La Révolution française\nDéfinition : la Révolution française est la période de bouleversement politique et social qui commence en 1789.\nEn 1789 : la prise de la Bastille marque le début de la Révolution.\nEn 1792 : la monarchie est abolie et la Première République est proclamée.\nDéfinition : la Terreur est la période de 1793 à 1794 pendant laquelle Robespierre dirige le Comité de salut public.",
+        docs:[{n:"frise-chronologique.jpg"}]}]},
+    {id:uid(),name:"Anglais",color:"#3b82f6",icon:"🗣️",courses:[
+      {id:uid(),title:"Present perfect",lesson:"Chapitre : Present perfect\nDéfinition : le present perfect exprime une action passée qui a un lien avec le présent.\nFormule : have / has + participe passé\nExemple : I have finished my homework.",docs:[]}]},
+  ],
+  controls:[]});
+function seedControls(s){
+  const names=[["Comprendre la leçon","💡",30],["Apprendre par cœur","🧠",40],["S'entraîner","🏋️",50],["Maîtriser","⚔️",60],["Contrôle final","🏆",100]];
+  const titles=[["Comprendre : la notion clé","Comprendre : les définitions","Quiz de compréhension","Mémorisation du vocabulaire","Relis et résume"],
+    ["Définitions : les mots-clés","Texte à trous : la formule","Associations terme ↔ définition","Définitions avancées","Mémorisation des étapes"],
+    ["Quiz : application directe","Vrai ou faux","Réponses courtes","Texte à trous avancé","Quiz mixte"],
+    ["Résolution de problèmes","Exercices chronométrés","Questions ouvertes","Calcul : cas complexes","Mini-test difficulté +"],
+    ["Test chronométré","Mini-test complet","Questions pièges","Simulation d'examen","Dernière vérification"]];
+  const mk=done=>names.map(([n,ic,xp],li)=>{
+    const d=Math.max(0,Math.min(5,done-li*5));
+    return {name:"Niveau "+(li+1)+" — "+n,icon:ic,xp,acts:titles[li].map((t,ai)=>({
+      title:t,status:ai<d?"done":(ai===d&&li*5===d?"avail":"locked"),
+      meta:"≈ "+(4+ai%3)+" min · "+Math.round(xp/5)+" XP"+(ai<d?" · 100 %":"")}))}});
+  const maths=s.subjects[0],hist=s.subjects[1];
+  s.controls=[
+    {id:uid(),title:maths.courses[0].title,subjectId:maths.id,courseId:maths.courses[0].id,
+     date:Date.now()+6*864e5,target:20,minutes:20,progress:35,levels:mk(7)},
+    {id:uid(),title:hist.courses[0].title,subjectId:hist.id,courseId:hist.courses[0].id,
+     date:Date.now()+23*864e5,target:19,minutes:20,progress:12,levels:mk(1)}];
 }
+let S;
+try{S=JSON.parse(localStorage.getItem("scolazio_v2"))}catch(e){S=null}
+if(!S||!S.subjects){S=DEFAULT_STATE();seedControls(S)}
+const save=()=>localStorage.setItem("scolazio_v2",JSON.stringify(S));
+const $=id=>document.getElementById(id);
+let toastTimer;
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400)}
+function bump(id){const c=$(id).parentElement;c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump")}
+function addXp(n){S.xp+=n;$("xp").textContent=S.xp;bump("xp");save()}
+function loseHp(){if(S.hp>0)S.hp--;$("hp").textContent=S.hp;bump("hp");save();
+  if(S.hp===0)toast("💔 Plus de vies ! Elles se régénèrent avec le temps.")}
+function switchTab(name){
+  ["matieres","parcours","progression","controles"].forEach(t=>{
+    $("scr-"+t).classList.toggle("on",t===name);
+    document.querySelector('.nav button[data-tab="'+t+'"]').classList.toggle("on",t===name)});
+  if(name==="matieres")renderMatieres();
+  if(name==="parcours")renderParcours();
+  if(name==="progression")renderProgression();
+  if(name==="controles")renderControles()}
+function closeOv(id){$(id).classList.remove("open")}
+const fmtDate=ts=>new Date(ts).toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
+const daysTo=ts=>Math.max(0,Math.ceil((ts-Date.now())/864e5));
+const subjOf=id=>S.subjects.find(s=>s.id===id);
 
-const LEVELS = [
-  { title: "Niveau 1 — Comprendre la leçon", meta: "5 activités · ≈ 24 min · 30 XP",
-    acts: [["✅","done","Comprendre : le triangle rectangle","≈ 5 min · 6 XP"],
-           ["✅","done","Comprendre : l'hypoténuse","≈ 5 min · 6 XP"],
-           ["✅","done","Comprendre : a² + b² = c²","≈ 5 min · 6 XP"],
-           ["✅","done","Quiz de compréhension","≈ 4 min · 6 XP · 100 %"],
-           ["✅","done","Mémorisation du vocabulaire","≈ 5 min · 6 XP"]] },
-  { title: "Niveau 2 — Apprendre par cœur", meta: "5 activités · ≈ 24 min · 40 XP",
-    acts: [["✅","done","Définitions : les mots-clés","≈ 5 min · 8 XP"],
-           ["✅","done","Texte à trous : la formule","≈ 5 min · 8 XP"],
-           ["▶","avail","Associations : terme ↔ définition","≈ 4 min · 8 XP · à faire !"],
-           ["🔒","locked","Définitions : réciproque","≈ 5 min · 8 XP"],
-           ["🔒","locked","Mémorisation : les étapes","≈ 5 min · 8 XP"]] },
-  { title: "Niveau 3 — S'entraîner", meta: "5 activités · ≈ 25 min · 50 XP",
-    acts: [["🔒","locked","Quiz : calcul de l'hypoténuse","≈ 5 min · 10 XP"],["🔒","locked","Vrai ou faux","≈ 4 min · 10 XP"],
-           ["🔒","locked","Réponses courtes","≈ 5 min · 10 XP"],["🔒","locked","Texte à trous avancé","≈ 5 min · 10 XP"],
-           ["🔒","locked","Quiz mixte","≈ 6 min · 10 XP"]] },
-  { title: "Niveau 4 — Maîtriser", meta: "5 activités · ≈ 28 min · 60 XP",
-    acts: [["🔒","locked","Résolution de problèmes","≈ 7 min · 14 XP"],["🔒","locked","Exercices chronométrés","≈ 6 min · 12 XP"],
-           ["🔒","locked","Questions ouvertes","≈ 6 min · 14 XP"],["🔒","locked","Calcul : réciproque","≈ 5 min · 10 XP"],
-           ["🔒","locked","Mini-test difficulté +","≈ 6 min · 14 XP"]] },
-  { title: "Niveau 5 — Contrôle final", meta: "5 activités · ≈ 30 min · 100 XP",
-    acts: [["🔒","locked","Test chronométré","≈ 8 min · 20 XP"],["🔒","locked","Mini-test complet","≈ 8 min · 20 XP"],
-           ["🔒","locked","Questions pièges","≈ 5 min · 20 XP"],["🔒","locked","Simulation d'examen","≈ 8 min · 20 XP"],
-           ["🔒","locked","Dernière vérification","≈ 5 min · 20 XP"]] },
-];
+/* ---------- PARCOURS ---------- */
+let currentControlId=null;
+function renderParcours(){
+  if(S.controls.length===0){
+    $("parcoursContent").innerHTML='<div class="card" style="text-align:center;padding:34px 20px"><div style="font-size:52px">🧭</div><h1 style="font-size:20px;font-weight:900;margin:10px 0 6px">Aucun parcours</h1><p class="note">Crée ton premier contrôle à partir d\'un cours.</p><button class="btn" onclick="openWizard()">+ Créer un contrôle</button></div>';
+    return}
+  const ctrl=S.controls.find(c=>c.id===(currentControlId||S.controls[0].id))||S.controls[0];
+  currentControlId=ctrl.id;
+  const subj=subjOf(ctrl.subjectId),d=daysTo(ctrl.date);
+  const lvHtml=ctrl.levels.map((lv,i)=>{
+    const done=lv.acts.filter(a=>a.status==="done").length;
+    const isDone=done===lv.acts.length,isCur=!isDone&&lv.acts.some(a=>a.status==="avail");
+    const cls="node th"+i+(isDone?" done":"")+(isCur?" current":"")+(!isDone&&!isCur?" locked":"");
+    return (i>0?'<div class="link"></div>':'<div class="start-cap">Départ</div>')+
+      '<button class="'+cls+'" onclick="openLevel(\''+ctrl.id+'\','+i+')">'+
+      '<span class="em">'+(isDone?"✓":isCur?lv.icon:"🔒")+'</span><span class="nm">'+lv.name.split("— ")[1]+'</span>'+
+      '<span class="xt">'+done+"/"+lv.acts.length+" · "+lv.xp+" XP</span></button>"}).join("");
+  const avail=ctrl.levels.flatMap(l=>l.acts).find(a=>a.status==="avail");
+  $("parcoursContent").innerHTML=
+    '<div class="hero"><div class="eyebrow">Contrôle de '+subj.name+'</div><h2>'+ctrl.title+'</h2>'+
+    '<div class="tags"><span class="tag">📅 '+fmtDate(ctrl.date)+" · "+(d===0?"Aujourd'hui !":"J-"+d)+'</span>'+
+    '<span class="tag">🎯 '+(ctrl.target===21?"20++":ctrl.target+"/20")+'</span><span class="tag">⏱️ '+ctrl.minutes+' min/jour</span></div>'+
+    '<div class="lbl"><span>Progression</span><span>'+ctrl.progress+' %</span></div>'+
+    '<div class="track"><div style="width:'+ctrl.progress+'%"></div></div></div>'+
+    '<div class="switcher"><span class="lbl2">Changer de<br>contrôle</span><select onchange="currentControlId=this.value;renderParcours()">'+
+    S.controls.map(c=>'<option value="'+c.id+'"'+(c.id===ctrl.id?" selected":"")+">"+subjOf(c.subjectId).name+" · "+c.title+"</option>").join("")+
+    '</select></div>'+
+    (avail?'<button class="btn" onclick="startActivity()">▶ Continuer la révision</button>'
+      :'<button class="btn green">🏆 Parcours terminé, bravo !</button>')+
+    '<div class="path" style="margin-top:16px">'+lvHtml+'</div>'+
+    '<p class="note">Clique sur un cercle pour voir ses activités 👆</p>'}
+function openLevel(ctrlId,li){
+  const ctrl=S.controls.find(c=>c.id===ctrlId),lv=ctrl.levels[li];
+  const done=lv.acts.filter(a=>a.status==="done").length;
+  $("lvTitle").textContent=lv.name;
+  $("lvMeta").textContent=lv.acts.length+" activités · ≈ "+lv.acts.length*5+" min · "+lv.xp+" XP à gagner · "+done+" terminée"+(done>1?"s":"");
+  $("lvActs").innerHTML=lv.acts.map((a,ai)=>{
+    const ok=a.status==="avail",ic=a.status==="done"?"✅":ok?"🎯":"🔒";
+    return '<button class="act '+a.status+'"'+(ok?' onclick="startActivity('+li+","+ai+')"':'')+
+      '><span class="ic">'+ic+'</span><span style="flex:1"><span class="tt" style="display:block">'+a.title+
+      '</span><span class="mt" style="display:block">'+a.meta+'</span></span>'+(ok?'<span style="font-weight:900;color:var(--primary)">▶</span>':"")+"</button>"}).join("");
+  $("levelOverlay").classList.add("open")}
 
-function openLevel(i) {
-  const lv = LEVELS[i];
-  document.getElementById("lvTitle").textContent = lv.title;
-  document.getElementById("lvMeta").textContent = lv.meta;
-  document.getElementById("lvActs").innerHTML = lv.acts.map(([ic, st, tt, mt]) => {
-    const clickable = st === "avail";
-    return `<button class="act ${st}" ${clickable ? 'onclick="closeLevel();openQuiz()"' : ""}>
-      <span class="ic">${ic}</span><span style="flex:1"><span class="tt" style="display:block">${tt}</span>
-      <span class="mt" style="display:block">${mt}</span></span>${clickable ? '<span style="font-weight:900;color:#6d28d9">▶</span>' : ""}</button>`;
-  }).join("");
-  document.getElementById("levelOverlay").classList.add("open");
-}
-function closeLevel() { document.getElementById("levelOverlay").classList.remove("open"); }
+/* ---------- QUIZ ---------- */
+function buildQuestions(course){
+  const bank=[],defs=[];
+  (course.lesson||"").split(/\r?\n/).forEach(line=>{
+    const m=line.match(/^(?:•|\*|-)?\s*(.{2,60}?)\s*(?::|=|—)\s*(.{15,})$/);
+    if(m)defs.push({term:m[1].trim(),def:m[2].trim()})});
+  defs.forEach((d,i)=>{
+    if(/^d[ée]finitions?$/i.test(d.term)){
+      const inner=d.def.match(/^(?:l[ae']?s?\s+|un[e]?\s+)?(.{2,60}?)\s+est\s+(.{10,})$/i);
+      if(inner){d.term=inner[1].trim();d.def=d.def.replace(/^(?:l[ae']?s?\s+|un[e]?\s+)?/,"")}
+      else d.term=d.def.split(/\s+/).slice(0,3).join(" ")}
+    if(/^en\s+\d/i.test(d.term))return;
+    const others=defs.filter((_,j)=>j!==i&&/^en\s/i.test(_.term)===false).map(x=>x.term).filter(t=>t!==d.term);
+    if(others.length>=2){
+      const ch=[d.term,...others.slice(0,3)].sort(()=>Math.random()-.5);
+      bank.push({type:"QCM",prompt:'Quelle notion correspond à cette définition : « '+d.def+' » ?',choices:ch,answer:d.term,expl:d.term+" : "+d.def})}});
+  defs.forEach((d,i)=>{
+    if(/^en\s/i.test(d.term))return;
+    bank.push({type:"DEFINITION",prompt:"Définis : "+d.term,choices:[],answer:d.def,expl:"Réponse attendue : "+d.def});
+    const words=d.def.split(/\s+/).filter(w=>w.length>5);
+    if(words.length){const w=words[(i*7)%words.length].replace(/[.,;:!?]/g,"");
+      bank.push({type:"CLOZE",prompt:"Complète : « "+d.def.replace(w,"______")+' »',choices:[],answer:w,expl:'Le mot manquant est « '+w+' ».'})}});
+  if(bank.length<3)bank.push({type:"QCM",prompt:"Es-tu prêt pour ton contrôle ?",choices:["Oui !","Presque"],answer:"Oui !",expl:"Continue tes révisions avec Scolazio 💪"});
+  return bank.slice(0,6)}
+let quiz=null;
+function startActivity(li,ai){
+  closeOv("levelOverlay");
+  const ctrl=S.controls.find(c=>c.id===currentControlId);
+  const course=subjOf(ctrl.subjectId).courses.find(c=>c.id===ctrl.courseId);
+  if(li===undefined){outer:for(let l=0;l<ctrl.levels.length;l++)for(let a=0;a<ctrl.levels[l].acts.length;a++)
+    if(ctrl.levels[l].acts[a].status==="avail"){li=l;ai=a;break outer}}
+  quiz={ctrl,li,ai,questions:buildQuestions(course),qi:0,ok:0,given:null,answered:false};
+  $("quizHp").textContent=S.hp;
+  $("quizOverlay").classList.add("open");renderQ()}
+function renderQ(){
+  const q=quiz.questions[quiz.qi];
+  $("qFill").style.width=(quiz.qi/quiz.questions.length*100)+"%";
+  const label=q.type==="QCM"?"Quiz":q.type==="TRUE_FALSE"?"Vrai ou faux":q.type==="CLOZE"?"Texte à trous":"Définition";
+  let choices;
+  if(q.choices.length){
+    choices=q.choices.map(c=>'<button class="choice" onclick="pick(this,\''+c.replace(/'/g,"\\'")+'\')">'+c+"</button>").join("")}
+  else choices='<input id="txtIn" class="input" style="font-size:16px;margin-bottom:10px" placeholder="Ta réponse…" onkeydown="if(event.key===\'Enter\')validate()">';
+  $("quizContent").innerHTML=
+    '<p style="font-size:10.5px;font-weight:800;letter-spacing:.12em;color:#94a3b8;text-transform:uppercase">'+label+" · question "+(quiz.qi+1)+"/"+quiz.questions.length+"</p>"+
+    '<div class="qprompt">'+q.prompt+'</div><div style="flex:1">'+choices+'<div id="fbZone"></div></div>'+
+    '<button class="btn" id="valBtn"'+(q.choices.length?" style='display:none'":"")+' onclick="validate()">Valider</button>'}
+function pick(btn,val){
+  if(quiz.answered)return;
+  quiz.given=val;
+  document.querySelectorAll(".choice").forEach(c=>c.classList.remove("sel"));
+  btn.classList.add("sel");validate()}
+function validate(){
+  if(quiz.answered)return;
+  const q=quiz.questions[quiz.qi];
+  if(!quiz.given){const t=$("txtIn");if(t&&t.value.trim())quiz.given=t.value.trim();else return}
+  quiz.answered=true;
+  const norm=s=>(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w²\s/]/g,"").replace(/\s+/g," ").trim();
+  const ok=norm(quiz.given)===norm(q.answer);
+  document.querySelectorAll(".choice").forEach(c=>{
+    if(c.textContent.trim()===q.answer)c.classList.add("ok");
+    else if(c.classList.contains("sel"))c.classList.add("ko");
+    else c.classList.add("dim")});
+  S.answered++;
+  if(ok){quiz.ok++;addXp(4)}else loseHp();
+  const b=$("valBtn");b.textContent="Continuer →";b.style.display="block";b.onclick=nextQ;
+  $("fbZone").innerHTML='<div class="fb '+(ok?"ok":"ko")+'"><b class="'+(ok?"ok":"ko")+'">'+(ok?"✓ Bravo, c'est correct !":"✕ Pas tout à fait…")+"</b>"+
+    (!ok?"<p><b>Bonne réponse :</b> "+q.answer+"</p>":"")+"<p>"+q.expl+"</p></div>";
+  if(!ok){$("quizBody").classList.add("shake");setTimeout(()=>$("quizBody").classList.remove("shake"),500)}}
+function nextQ(){
+  quiz.answered=false;quiz.given=null;quiz.qi++;
+  if(quiz.qi<quiz.questions.length)renderQ();else finishQuiz()}
+function confetti(){
+  const colors=["#7c3aed","#3b82f6","#f59e0b","#22c55e","#ef4444","#ec4899"];
+  for(let i=0;i<30;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.style.cssText="left:"+Math.random()*100+"%;background:"+colors[i%colors.length]+";animation-delay:"+Math.random()*.5+"s;border-radius:"+(Math.random()>.5?"50%":"2px");
+    $("phone").appendChild(c);setTimeout(()=>c.remove(),2400)}}
+function finishQuiz(){
+  $("qFill").style.width="100%";
+  const score=Math.round(quiz.ok/quiz.questions.length*100),xpGain=quiz.ok*4;
+  S.correct+=quiz.ok;
+  const lv=quiz.ctrl.levels[quiz.li];
+  lv.acts[quiz.ai].status="done";
+  const nx=lv.acts[quiz.ai+1];
+  if(nx)nx.status="avail";
+  else{const ln=quiz.ctrl.levels[quiz.li+1];
+    if(ln&&ln.acts[0].status==="locked")ln.acts[0].status="avail"}
+  const all=quiz.ctrl.levels.flatMap(l=>l.acts);
+  quiz.ctrl.progress=Math.round(all.filter(a=>a.status==="done").length/all.length*100);
+  save();
+  const perfect=score===100;
+  $("quizContent").innerHTML=
+    '<div style="text-align:center;padding-top:34px;animation:pop .4s cubic-bezier(.34,1.4,.64,1)">'+
+    '<div style="font-size:66px">'+(perfect?"🌟":score>=60?"🎉":"💪")+"</div>"+
+    '<h2 style="font-size:25px;font-weight:900;margin-top:8px;letter-spacing:-.02em">'+(perfect?"Parfait !":score>=60?"Bien joué !":"Continue tes efforts !")+"</h2>"+
+    '<div class="card" style="margin:20px 30px 12px"><div style="font-size:11px;color:var(--mut);font-weight:800;text-transform:uppercase;letter-spacing:.08em">Score</div><div style="font-size:27px;font-weight:900;color:var(--primary)">'+score+' %</div></div>'+
+    '<div class="card" style="margin:0 30px 12px"><div style="font-size:11px;color:var(--mut);font-weight:800;text-transform:uppercase;letter-spacing:.08em">XP gagnés</div><div style="font-size:27px;font-weight:900;color:var(--xp)">+'+xpGain+' XP</div></div>'+
+    '<div class="card" style="margin:0 30px"><div style="font-size:11px;color:var(--mut);font-weight:800;text-transform:uppercase;letter-spacing:.08em">Progression du parcours</div><div class="mbar" style="margin-top:8px"><div style="width:'+quiz.ctrl.progress+'%;background:linear-gradient(90deg,#8b5cf6,#3b82f6)"></div></div><div style="font-size:11px;font-weight:700;color:var(--mut);margin-top:5px">'+quiz.ctrl.progress+' %</div></div>'+
+    '<button class="btn" style="margin:20px 30px;width:auto;padding:15px 30px" onclick="closeOv(\'quizOverlay\');renderParcours();switchTab(\'parcours\')">'+(perfect?"Continuer →":"Retour au parcours")+"</button></div>";
+  if(perfect)confetti()}
 
-const QUESTIONS = [
-  { type: "QCM", prompt: "Quelle notion correspond à cette définition : « Côté opposé à l'angle droit dans un triangle rectangle » ?",
-    choices: ["L'hypoténuse", "La médiane", "La bissectrice", "La hauteur"], answer: "L'hypoténuse",
-    ok: "✓ Bravo, c'est correct !", expl: "L'hypoténuse est le côté opposé à l'angle droit ; c'est aussi le plus long côté du triangle rectangle." },
-  { type: "TRUE_FALSE", prompt: "Vrai ou faux : « Le théorème de Pythagore permet de calculer la longueur d'un côté d'un triangle rectangle connaissant les deux autres. »",
-    choices: ["✔️ Vrai", "✖️ Faux"], answer: "✔️ Vrai",
-    ok: "✓ Bravo, c'est correct !", expl: "Si le triangle est rectangle en A : BC² = AB² + AC² — on peut donc déduire une longueur des deux autres." },
-  { type: "CLOZE", prompt: "Complète : « Si ABC est rectangle en A, alors BC² = AB² + ______ »",
-    choices: [], answer: "AC²",
-    ok: "✓ Bravo, c'est correct !", expl: "Le théorème : BC² = AB² + AC², où BC est l'hypoténuse." },
-  { type: "QCM", prompt: "Un triangle a pour côtés 5 cm, 12 cm et 13 cm. Est-il rectangle ?",
-    choices: ["Oui, car 5² + 12² = 13²", "Non, car 5 + 12 ≠ 13", "On ne peut pas savoir"], answer: "Oui, car 5² + 12² = 13²",
-    ok: "✓ Bravo, c'est correct !", expl: "Réciproque du théorème : 25 + 144 = 169 = 13², donc le triangle est rectangle." },
-];
+/* ---------- MATIÈRES ---------- */
+let pendingSubject=null;
+function renderMatieres(){
+  $("matieresContent").innerHTML=
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h1 class="title" style="margin:0">Matières</h1><button class="fab" onclick="openSubjectForm()">+ Ajouter</button></div>'+
+    '<div class="stagger">'+S.subjects.map(s=>{
+      const nc=S.controls.filter(c=>c.subjectId===s.id).length;
+      return '<div class="card tap subj" onclick="openSubject(\''+s.id+'\')">'+
+        '<span class="sw" style="background:linear-gradient(135deg,'+s.color+","+s.color+'cc)">'+s.icon+"</span>"+
+        '<div style="flex:1"><div class="nm">'+s.name+'</div><div class="ct">'+s.courses.length+" cours · "+nc+" contrôle"+(nc>1?"s":"")+"</div></div>"+
+        '<button class="fab" style="box-shadow:0 3px 0 var(--primary-dark);padding:8px 13px;font-size:15px" onclick="event.stopPropagation();openCourseForm(\''+s.id+'\')">＋</button><span class="arrow">›</span></div>'}).join("")+"</div>"+
+    '<p class="note">Touche une matière pour voir ses cours, ses leçons et ses documents.<br>Le bouton ＋ ajoute directement un cours.</p>'}
+function openSubject(id){
+  pendingSubject=id;
+  const s=subjOf(id);
+  $("subjectContent").innerHTML=
+    '<button class="back" onclick="switchTab(\'matieres\')">← Matières</button>'+
+    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px"><span style="width:52px;height:52px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:25px;color:#fff;background:linear-gradient(135deg,'+s.color+","+s.color+'cc);box-shadow:0 5px 12px rgba(16,24,40,.2)">'+s.icon+'</span><h1 class="title" style="margin:0">'+s.name+"</h1></div>"+
+    '<div style="display:flex;gap:8px;margin-bottom:16px"><button class="btn ghost sm" style="flex:1" onclick="openSubjectForm(\''+id+'\')">✏️ Modifier</button><button class="btn ghost sm" style="flex:1;color:var(--danger)" onclick="deleteSubject(\''+id+'\')">🗑️ Supprimer</button></div>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:15px">Cours</b><button class="fab" onclick="openCourseForm(\''+id+'\')">+ Ajouter un cours</button></div>'+
+    '<div class="stagger">'+(s.courses.length?s.courses.map(c=>{
+      const nc=S.controls.filter(x=>x.courseId===c.id).length;
+      return '<div class="card tap" onclick="openCourse(\''+s.id+"','"+c.id+'\')"><div style="display:flex;align-items:center"><div style="flex:1"><div style="font-weight:800;font-size:15px">'+c.title+"</div><div style=\"font-size:12px;color:var(--mut);font-weight:600;margin-top:2px\">"+c.docs.length+" document"+(c.docs.length>1?"s":"")+" · "+(nc?nc+" contrôle"+(nc>1?"s":""):"pas encore de contrôle")+"</div></div><span class='arrow'>›</span></div></div>"}).join("")
+      :'<div class="card" style="text-align:center;color:var(--mut);font-weight:600;font-size:13px">Aucun cours. Ajoute ton premier cours avec le bouton ci-dessus.</div>')+"</div>";
+  switchTab("subject")}
+function openCourse(subjectId,courseId){
+  const s=subjOf(subjectId),c=s.courses.find(x=>x.id===courseId);
+  const ctrl=S.controls.find(x=>x.courseId===courseId);
+  $("courseContent").innerHTML=
+    '<button class="back" onclick="openSubject(\''+subjectId+'\')">← '+s.name+"</button>"+
+    '<h1 class="title">'+c.title+"</h1>"+
+    '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:14.5px">📄 Leçon</b><button class="fab" style="box-shadow:0 3px 0 var(--primary-dark);padding:7px 13px;font-size:12px" onclick="editLesson(\''+subjectId+"','"+courseId+'\')">✏️ Modifier</button></div>'+
+    '<div class="lesson-box">'+(c.lesson||"Aucun texte de leçon pour l'instant. Touche « Modifier » pour coller ou écrire le contenu de ton cours.")+"</div></div>"+
+    '<div class="card"><b style="font-size:14.5px">📎 Documents (photos / PDF)</b><div style="margin-top:10px">'+
+    (c.docs.length?c.docs.map((d,i)=>'<span class="doc">📄 '+d.n+' <span class="x" onclick="removeDoc(\''+subjectId+"','"+courseId+"',"+i+')">✕</span></span>').join(""):'<span style="font-size:13px;color:var(--mut);font-weight:600">Aucun document.</span>')+"</div>"+
+    '<button class="btn ghost sm" style="margin-top:8px" onclick="addDoc(\''+subjectId+"','"+courseId+'\')">+ Ajouter un document</button></div>'+
+    (ctrl?'<div class="card" style="background:linear-gradient(135deg,#f5f3ff,#eff6ff);border-color:#ddd6fe"><b style="font-size:14.5px">🧭 Parcours de révision</b><div style="font-size:12.5px;color:var(--mut);font-weight:600;margin:6px 0 12px">Progression : '+ctrl.progress+" % · objectif "+(ctrl.target===21?"20++":ctrl.target+"/20")+" · "+fmtDate(ctrl.date)+'</div><button class="btn sm" onclick="currentControlId=\''+ctrl.id+'\';switchTab(\'parcours\')">Ouvrir le parcours →</button></div>'
+      :'<div class="card" style="border:2px dashed #c4b5fd;background:var(--primary-soft)"><b style="font-size:14.5px;color:var(--primary)">🧭 Pas encore de contrôle</b><p style="font-size:12.5px;color:var(--mut);font-weight:600;margin:6px 0 12px">Génère un parcours de révision à partir de cette leçon.</p><button class="btn sm" onclick="openWizard(\''+subjectId+"','"+courseId+'\')">🚀 Créer un contrôle</button></div>')+
+    '<button class="btn ghost" style="color:var(--danger);margin-top:6px" onclick="deleteCourse(\''+subjectId+"','"+courseId+'\')">Supprimer ce cours</button>';
+  switchTab("course")}
+function editLesson(subjectId,courseId){
+  const s=subjOf(subjectId),c=s.courses.find(x=>x.id===courseId);
+  const v=prompt("Texte de la leçon (le format « Définition : … », « Formule : … », « En 1789 : … » permet de générer des exercices) :",c.lesson||"");
+  if(v===null)return;
+  c.lesson=v.trim();save();openCourse(subjectId,courseId);
+  toast("✏️ Leçon mise à jour — les exercices se génèrent à partir de ce texte.")}
+function addDoc(subjectId,courseId){
+  const n=prompt("Nom du document à simuler (ex. photo-du-cours.jpg) :");
+  if(!n)return;
+  subjOf(subjectId).courses.find(x=>x.id===courseId).docs.push({n});
+  save();openCourse(subjectId,courseId);toast("📎 Document ajouté (simulation d'import).")}
+function removeDoc(subjectId,courseId,i){
+  subjOf(subjectId).courses.find(x=>x.id===courseId).docs.splice(i,1);
+  save();openCourse(subjectId,courseId)}
+function deleteCourse(subjectId,courseId){
+  if(!confirm("Supprimer ce cours ? Son parcours sera également supprimé."))return;
+  const s=subjOf(subjectId);
+  s.courses=s.courses.filter(c=>c.id!==courseId);
+  S.controls=S.controls.filter(c=>c.courseId!==courseId);
+  save();openSubject(subjectId);toast("🗑️ Cours supprimé.")}
 
-let qi = 0, given = null, answered = false;
-function openQuiz() {
-  qi = 0;
-  document.getElementById("quizHp").textContent = document.getElementById("hp").textContent;
-  document.getElementById("quizOverlay").classList.add("open");
-  renderQ();
-}
-function closeQuiz() { document.getElementById("quizOverlay").classList.remove("open"); }
+/* ---------- FORMULAIRES ---------- */
+const COLORS=["#7c3aed","#3b82f6","#0ea5e9","#10b981","#f59e0b","#ef4444","#ec4899","#64748b"];
+const ICONS=["🔢","🌍","🗣️","🧪","🧬","✏️","⚙️","🎨","📖","🏛️"];
+function openSubjectForm(editId){
+  const s=editId?subjOf(editId):null;
+  let color=s?s.color:COLORS[0],icon=s?s.icon:ICONS[0];
+  const ov=document.createElement("div");
+  ov.className="overlay open";ov.style.alignItems="center";ov.style.padding="16px";ov.style.zIndex="90";
+  ov.innerHTML='<div class="sheet" style="border-radius:24px"><div class="sheet-head"><h3>'+(s?"Modifier la matière":"Nouvelle matière")+'</h3><button class="close">✕</button></div>'+
+    '<div class="field" style="margin-top:10px"><label>Nom de la matière</label><input class="input" id="fSubjName" value="'+(s?s.name:"")+'" placeholder="Ex. Mathématiques"></div>'+
+    '<div class="field"><label>Couleur</label><div class="colors" id="fColors"></div></div>'+
+    '<div class="field"><label>Icône</label><div class="colors" id="fIcons"></div></div>'+
+    '<button class="btn" id="fSubjSave">'+(s?"Enregistrer":"Créer la matière")+"</button></div>";
+  $("phone").appendChild(ov);
+  const paint=()=>{
+    $("fColors").innerHTML=COLORS.map(c=>'<button class="cdot'+(c===color?" sel":"")+'" style="background:'+c+'" data-c="'+c+'"></button>').join("");
+    $("fIcons").innerHTML=ICONS.map(i=>'<button class="cdot'+(i===icon?" sel":"")+'" style="background:#f1f5f9;font-size:18px" data-i="'+i+'">'+i+"</button>").join("");
+    ov.querySelectorAll(".cdot").forEach(b=>b.onclick=()=>{if(b.dataset.c)color=b.dataset.c;if(b.dataset.i)icon=b.dataset.i;paint()})};
+  paint();
+  ov.querySelector(".close").onclick=()=>ov.remove();
+  ov.querySelector("#fSubjSave").onclick=()=>{
+    const name=$("fSubjName").value.trim();
+    if(!name){toast("Donne un nom à la matière.");return}
+    if(s){s.name=name;s.color=color;s.icon=icon;toast("✏️ Matière modifiée.")}
+    else{S.subjects.push({id:uid(),name,color,icon,courses:[]});toast("📚 Matière créée !")}
+    save();ov.remove();renderMatieres();if(pendingSubject)openSubject(pendingSubject)}}
+function deleteSubject(id){
+  if(!confirm("Supprimer cette matière et tous ses cours / contrôles ?"))return;
+  S.subjects=S.subjects.filter(s=>s.id!==id);
+  S.controls=S.controls.filter(c=>c.subjectId!==id);
+  save();switchTab("matieres");toast("🗑️ Matière supprimée.")}
+function openCourseForm(subjectId){
+  const ov=document.createElement("div");
+  ov.className="overlay open";ov.style.alignItems="center";ov.style.padding="16px";ov.style.zIndex="90";
+  ov.innerHTML='<div class="sheet" style="border-radius:24px"><div class="sheet-head"><h3>Nouveau cours</h3><button class="close">✕</button></div>'+
+    '<p class="sub" style="margin-top:6px">Dans la vraie app, tu peux aussi importer des photos et des PDF : l\'IA en extrait la leçon.</p>'+
+    '<div class="field"><label>Titre du cours</label><input class="input" id="fCourseTitle" placeholder="Ex. Le théorème de Pythagore"></div>'+
+    '<div class="field"><label>Texte de la leçon (facultatif ici)</label><textarea class="input" id="fCourseLesson" placeholder="Définition : …&#10;Formule : …&#10;En 1789 : …"></textarea></div>'+
+    '<button class="btn" id="fCourseSave">Créer le cours</button></div>';
+  $("phone").appendChild(ov);
+  ov.querySelector(".close").onclick=()=>ov.remove();
+  ov.querySelector("#fCourseSave").onclick=()=>{
+    const title=$("fCourseTitle").value.trim();
+    if(!title){toast("Donne un titre au cours.");return}
+    subjOf(subjectId).courses.push({id:uid(),title,lesson:$("fCourseLesson").value.trim(),docs:[]});
+    save();ov.remove();openSubject(subjectId);toast("📚 Cours créé ! Ouvre-le pour écrire la leçon.")}}
 
-function renderQ() {
-  answered = false; given = null;
-  const q = QUESTIONS[qi];
-  document.getElementById("qFill").style.width = (qi / QUESTIONS.length * 100) + "%";
-  let choices = "";
-  if (q.choices.length) {
-    choices = q.choices.map(c => `<button class="choice" onclick="pick(this,'${c.replace(/'/g, "\\'")}')">${c}</button>`).join("");
-  } else {
-    choices = `<input id="txtIn" class="choice" style="font-size:15px" placeholder="Ta réponse…" onkeydown="if(event.key==='Enter')validate()">`;
-  }
-  document.getElementById("quizContent").innerHTML =
-    `<p style="font-size:10.5px;font-weight:800;letter-spacing:.1em;color:#94a3b8;text-transform:uppercase">${q.type === "QCM" ? "Quiz · question " + (qi+1) + "/" + QUESTIONS.length : q.type === "TRUE_FALSE" ? "Vrai ou faux · question " + (qi+1) + "/" + QUESTIONS.length : "Texte à trous · question " + (qi+1) + "/" + QUESTIONS.length}</p>
-     <div class="qprompt">${q.prompt}</div>${choices}<div id="fbZone"></div>
-     <div style="margin-top:auto"><button class="btn" id="valBtn" onclick="validate()" ${q.choices.length ? "style='display:none'" : ""}>Valider</button></div>`;
-}
-function pick(btn, val) {
-  if (answered) return;
-  given = val;
-  document.querySelectorAll(".choice").forEach(c => c.classList.remove("sel"));
-  btn.classList.add("sel");
-  validate();
-}
-function validate() {
-  if (answered) return;
-  const q = QUESTIONS[qi];
-  if (!given) { const t = document.getElementById("txtIn"); if (t && t.value.trim()) given = t.value.trim(); else return; }
-  answered = true;
-  const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w²\s/]/g, "").replace(/\s+/g, " ").trim();
-  const ok = norm(given) === norm(q.answer);
-  document.querySelectorAll(".choice").forEach(c => {
-    if (c.textContent.trim() === q.answer) c.classList.add("ok");
-    else if (c.classList.contains("sel")) c.classList.add("ko");
-    else c.classList.add("dim");
-  });
-  if (!ok) {
-    document.getElementById("phone-shake")?.remove;
-    document.getElementById("quizBody").classList.add("shake");
-    setTimeout(() => document.getElementById("quizBody").classList.remove("shake"), 450);
-    const hp = document.getElementById("hp"); hp.textContent = Math.max(0, +hp.textContent - 1);
-    document.getElementById("quizHp").textContent = hp.textContent;
-  } else {
-    const xp = document.getElementById("xp"); xp.textContent = +xp.textContent + 4;
-  }
-  document.getElementById("fbZone").innerHTML =
-    `<div class="fb ${ok ? "ok" : "ko"}"><b class="${ok ? "ok" : "ko"}">${ok ? q.ok : "✕ Pas tout à fait…"}</b>
-     ${!ok ? `<p><b>Bonne réponse :</b> ${q.answer}</p>` : ""}<p>${q.expl}</p></div>`;
-  document.getElementById("valBtn").textContent = "Continuer →";
-  document.getElementById("valBtn").style.display = "block";
-  document.getElementById("valBtn").onclick = nextQ;
-}
-function nextQ() {
-  if (qi + 1 < QUESTIONS.length) { qi++; renderQ(); }
-  else {
-    document.getElementById("qFill").style.width = "100%";
-    document.getElementById("quizContent").innerHTML =
-      `<div style="text-align:center;padding-top:60px">
-        <div style="font-size:64px">🎉</div>
-        <h2 style="font-size:24px;font-weight:900;margin-top:10px">Bien joué !</h2>
-        <div class="card" style="margin:18px 24px"><div style="font-size:12px;color:#64748b;font-weight:800">XP gagnés</div>
-          <div style="font-size:26px;font-weight:900;color:#f59e0b">+12 XP</div></div>
-        <div class="card" style="margin:0 24px"><div style="font-size:12px;color:#64748b;font-weight:800">Progression du parcours</div>
-          <div class="mbar" style="margin-top:8px"><div style="width:38%;background:linear-gradient(90deg,#8b5cf6,#3b82f6)"></div></div>
-          <div style="font-size:11px;font-weight:700;color:#64748b;margin-top:4px">38 %</div></div>
-        <button class="btn" style="margin:18px 24px;width:auto;padding:14px 28px" onclick="closeQuiz()">Retour au parcours</button>
-      </div>`;
-  }
-}
+/* ---------- PROGRESSION ---------- */
+function renderProgression(){
+  const acc=S.answered?Math.round(S.correct/S.answered*100):0;
+  const masteries=[
+    {n:"Hypoténuse",sc:95,c:"#22c55e",l:"Parfaitement maîtrisée"},
+    {n:"Théorème de Pythagore",sc:80,c:"#93c5fd",l:"Bien maîtrisée"},
+    {n:"Réciproque du théorème",sc:55,c:"#fbbf24",l:"En cours d'acquisition"},
+    {n:"Trigonométrie (cosinus)",sc:20,c:"#fca5a5",l:"À apprendre"}];
+  $("progressContent").innerHTML=
+    '<h1 class="title">Progression</h1>'+
+    '<div class="big"><div style="font-size:10px;font-weight:800;letter-spacing:.14em;opacity:.75;text-transform:uppercase">Maîtrise globale</div>'+
+    '<div class="pct">'+acc+' %</div><div class="track" style="background:rgba(255,255,255,.2)"><div style="width:'+acc+'%;background:linear-gradient(90deg,#6ee7b7,#22c55e)"></div></div>'+
+    '<div style="display:flex;gap:8px;margin-top:14px;text-align:center;font-size:13px;font-weight:900">'+
+    '<div style="flex:1;background:rgba(255,255,255,.13);border-radius:13px;padding:9px">⭐ '+S.xp+'<div style="font-size:9px;opacity:.7;font-weight:700">XP</div></div>'+
+    '<div style="flex:1;background:rgba(255,255,255,.13);border-radius:13px;padding:9px">🔥 '+S.streak+'<div style="font-size:9px;opacity:.7;font-weight:700">jours de série</div></div>'+
+    '<div style="flex:1;background:rgba(255,255,255,.13);border-radius:13px;padding:9px">⏱️ 96<div style="font-size:9px;opacity:.7;font-weight:700">min révisées</div></div></div></div>'+
+    '<div class="grid2 stagger">'+
+    '<div class="stat"><div class="v" style="color:var(--primary)">'+S.answered+'</div><div class="l">questions répondues</div></div>'+
+    '<div class="stat"><div class="v" style="color:var(--success)">'+acc+' %</div><div class="l">de bonnes réponses</div></div>'+
+    '<div class="stat"><div class="v" style="color:var(--danger)">'+(S.answered-S.correct)+'</div><div class="l">erreurs enregistrées</div></div>'+
+    '<div class="stat"><div class="v" style="color:var(--xp)">3</div><div class="l">badges obtenus</div></div></div>'+
+    '<div class="card"><b style="font-size:14.5px">Notions</b>'+
+    masteries.map(m=>'<div class="mrow" style="margin-top:11px"><div class="t"><span>'+m.n+'</span><span style="color:'+m.c+';font-size:11.5px">'+m.l+"</span></div>"+
+      '<div class="mbar"><div style="width:'+m.sc+"%;background:"+m.c+'"></div></div></div>').join("")+"</div>"+
+    '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14.5px">🎯 Mes erreurs</b>'+
+    '<button class="fab" style="background:linear-gradient(180deg,#f87171,#ef4444);box-shadow:0 3px 0 var(--danger-dark);padding:8px 13px;font-size:12px" onclick="toast(\'Dans la vraie app : entraînement ciblé qui rejoue tes erreurs jusqu\\\'à ce qu\\\'elles soient résolues.\')">Refaire (2)</button></div>'+
+    '<div class="err" style="margin-top:10px"><b>« Le cosinus d\'un angle aigu est… »</b><div style="color:var(--danger);font-weight:800;font-size:11px;margin-top:3px">Trigonométrie · ratée 3 fois</div></div>'+
+    '<div class="err"><b>« La réciproque du théorème sert à… »</b><div style="color:var(--danger);font-weight:800;font-size:11px;margin-top:3px">Réciproque · ratée 2 fois</div></div></div>'+
+    '<div class="card"><b style="font-size:14.5px">Badges</b><div class="badges" style="margin-top:11px">'+
+    '<div class="badge"><span>🚀</span>Premier pas</div><div class="badge"><span>🎯</span>Sans faute</div><div class="badge"><span>🏅</span>Niveau franchi</div>'+
+    '<div class="badge off"><span>🔒</span>Série de 7</div><div class="badge off"><span>🔒</span>Prêt contrôle</div></div></div>'}
+
+/* ---------- CONTRÔLES ---------- */
+function renderControles(){
+  $("controlesContent").innerHTML=
+    '<h1 class="title">Contrôles</h1><button class="btn" style="margin-bottom:16px" onclick="openWizard()">+ Ajouter un contrôle</button>'+
+    (S.controls.length?S.controls.map(c=>{
+      const s=subjOf(c.subjectId),d=daysTo(c.date);
+      return '<div class="card exam stagger"><div style="display:flex;align-items:flex-start"><div style="flex:1">'+
+        '<div class="sb" style="color:'+s.color+'">'+s.name+'</div><div class="tt2">'+c.title+"</div>"+
+        '<div class="mt"><span>📅 '+fmtDate(c.date)+" · J-"+d+'</span><span>🎯 '+(c.target===21?"20++":c.target+"/20")+"</span><span>⏱️ "+c.minutes+" min/jour</span></div>"+
+        '<div class="mbar" style="margin-top:11px"><div style="width:'+c.progress+'%;background:linear-gradient(90deg,#8b5cf6,#3b82f6)"></div></div>'+
+        '<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--mut);margin-top:5px"><span>Progression : '+c.progress+" %</span><span>"+(d===0?"C'est aujourd'hui !":d+" jour"+(d>1?"s":"")+" restants")+"</span></div></div></div>"+
+        '<div style="display:flex;gap:8px;margin-top:13px"><button class="btn" style="flex:1;padding:12px;font-size:12.5px" onclick="currentControlId=\''+c.id+'\';switchTab(\'parcours\')">Ouvrir le parcours</button>'+
+        '<button class="btn ghost" style="width:auto;padding:12px 14px;font-size:14px" onclick="restartControl(\''+c.id+'\')">↻</button>'+
+        '<button class="btn ghost" style="width:auto;padding:12px 14px;font-size:14px;color:var(--danger)" onclick="deleteControl(\''+c.id+'\')">🗑️</button></div></div>'}).join("")
+      :'<div class="card" style="text-align:center;padding:30px 18px"><div style="font-size:50px">📝</div><h2 style="font-size:18px;font-weight:900;margin:10px 0 6px">Aucun contrôle</h2><p class="note">Crée ton premier contrôle : Scolazio transforme ton cours en parcours de révision.</p></div>')}
+function restartControl(id){
+  const c=S.controls.find(x=>x.id===id);
+  if(!confirm("Recommencer le parcours « "+c.title+" » depuis le début ?"))return;
+  c.levels.forEach((lv,i)=>lv.acts.forEach((a,ai)=>a.status=(i===0&&ai===0)?"avail":"locked"));
+  c.progress=0;save();renderControles();toast("↻ Parcours réinitialisé.")}
+function deleteControl(id){
+  const c=S.controls.find(x=>x.id===id);
+  if(!confirm("Supprimer « "+c.title+" » ?"))return;
+  S.controls=S.controls.filter(x=>x.id!==id);
+  if(currentControlId===id)currentControlId=S.controls[0]&&S.controls[0].id;
+  save();renderControles();toast("🗑️ Contrôle supprimé.")}
+
+/* ---------- WIZARD ---------- */
+let wiz=null;
+function openWizard(subjectId,courseId){
+  wiz={step:1,subjectId:subjectId||null,courseId:courseId||null,target:17,minutes:20,date:""};
+  renderWizard()}
+function renderWizard(){
+  const steps='<div class="steps">'+[1,2,3,4].map(i=>'<div class="'+(i<=wiz.step?"on":"")+'"></div>').join("")+"</div>";
+  let body="";
+  if(wiz.step===1){
+    const course=wiz.courseId?subjOf(wiz.subjectId).courses.find(c=>c.id===wiz.courseId):null;
+    body='<h1 class="title">Le cours</h1>'+steps+
+      (course?'<div class="card" style="background:var(--primary-soft);border-color:#ddd6fe"><b>'+course.title+"</b><div style=\"font-size:12.5px;color:var(--mut);font-weight:600;margin-top:4px\">"+subjOf(wiz.subjectId).name+" · leçon "+(course.lesson?"✅ enregistrée":"à compléter")+"</div></div>"
+        :'<div class="field"><label>Matière</label><select class="input" id="wSubj">'+S.subjects.map(s=>'<option value="'+s.id+'">'+s.icon+" "+s.name+"</option>").join("")+"</select></div>"+
+         '<div class="field"><label>Cours</label><select class="input" id="wCourse">'+subjOf(wiz.subjectId||S.subjects[0].id).courses.map(c=>'<option value="'+c.id+'">'+c.title+"</option>").join("")+"</select></div>"+
+         '<p class="note">Le parcours se génère à partir de la leçon du cours choisi.</p>')+
+      '<button class="btn" onclick="wizNext1()">Continuer →</button>'}
+  else if(wiz.step===2){
+    body='<h1 class="title">Les objectifs</h1>'+steps+
+      '<div class="field"><label>Date du contrôle</label><input type="date" class="input" id="wDate" value="'+wiz.date+'"></div>'+
+      '<div class="field"><label>Note souhaitée</label><div class="chips">'+[15,16,17,18,19,20,21].map(g=>
+        '<button class="chipbtn'+(wiz.target===g?" sel":"")+'" onclick="wiz.target='+g+';renderWizard()">'+(g===21?"20++":g+"/20")+"</button>").join("")+"</div></div>"+
+      '<p class="note">'+(wiz.target<=17?"Parcours solide : l'essentiel bien maîtrisé.":wiz.target<=19?"Parcours exigeant : exercices plus difficiles.":"Parcours intense : maîtrise complète et questions difficiles.")+"</p>"+
+      '<button class="btn" onclick="wiz.date=document.getElementById(\'wDate\').value;wiz.step=3;renderWizard()">Continuer →</button>'+
+      '<button class="btn ghost" style="margin-top:10px" onclick="wiz.step=1;renderWizard()">← Retour</button>'}
+  else if(wiz.step===3){
+    body='<h1 class="title">Le temps de révision</h1>'+steps+
+      '<div class="field"><label>Temps de travail par jour</label><div class="chips">'+[10,15,20,30,45,60].map(m=>
+        '<button class="chipbtn'+(wiz.minutes===m?" sel":"")+'" onclick="wiz.minutes='+m+';renderWizard()">'+m+" min</button>").join("")+"</div></div>"+
+      '<div class="field"><label>Notions difficiles pour toi ? (facultatif)</label><input class="input" placeholder="Ex. la réciproque, la Terreur…"></div>'+
+      '<button class="btn" onclick="wiz.step=4;renderWizard()">Continuer →</button>'+
+      '<button class="btn ghost" style="margin-top:10px" onclick="wiz.step=2;renderWizard()">← Retour</button>'}
+  else{
+    const course=subjOf(wiz.subjectId).courses.find(c=>c.id===wiz.courseId);
+    body='<h1 class="title">Générer le parcours</h1>'+steps+
+      '<div class="card"><b>'+course.title+"</b><div style=\"font-size:12.5px;color:var(--mut);font-weight:600;margin-top:6px\">Objectif "+(wiz.target===21?"20++":wiz.target+"/20")+" · "+wiz.minutes+" min/jour"+(wiz.date?" · contrôle le "+fmtDate(new Date(wiz.date).getTime()):"")+"<br>Leçon : "+(course.lesson?"✅ enregistrée — les exercices en seront extraits":"⚠️ à compléter")+"</div></div>"+
+      '<button class="btn green" onclick="wizGenerate()">🚀 Générer mon parcours</button>'+
+      '<button class="btn ghost" style="margin-top:10px" onclick="wiz.step=3;renderWizard()">← Retour</button>'}
+  $("wizardContent").innerHTML=body;
+  if(wiz.step===1&&!wiz.courseId){
+    wiz.subjectId=wiz.subjectId||S.subjects[0].id;
+    wiz.courseId=subjOf(wiz.subjectId).courses[0]&&subjOf(wiz.subjectId).courses[0].id;
+    $("wSubj").onchange=e=>{wiz.subjectId=e.target.value;wiz.courseId=subjOf(e.target.value).courses[0]&&subjOf(e.target.value).courses[0].id;
+      $("wCourse").innerHTML=subjOf(e.target.value).courses.map(c=>'<option value="'+c.id+'">'+c.title+"</option>").join("")}}}
+function wizNext1(){
+  if(!wiz.courseId){toast("Choisis un cours (ou crée-en un dans Matières).");return}
+  wiz.step=2;renderWizard()}
+function wizGenerate(){
+  const course=subjOf(wiz.subjectId).courses.find(c=>c.id===wiz.courseId);
+  const ctrl={id:uid(),title:course.title,subjectId:wiz.subjectId,courseId:course.id,
+    date:wiz.date?new Date(wiz.date).getTime():Date.now()+7*864e5,
+    target:wiz.target,minutes:wiz.minutes,progress:0,levels:buildLevels()};
+  S.controls.push(ctrl);
+  const names=["Analyse de la leçon…","Identification des notions…","Création des exercices…","Construction du parcours…","Personnalisation finale…"];
+  $("genSteps").innerHTML=names.map((n,i)=>'<div class="genstep" id="gs'+i+'">○ '+n+"</div>").join("");
+  $("genOverlay").classList.add("open");
+  names.forEach((_,i)=>setTimeout(()=>{
+    const el=$("gs"+i);if(!el)return;
+    el.className="genstep done";el.innerHTML="✓ "+names[i];
+    if(i+1<names.length&&$("gs"+(i+1)))$("gs"+(i+1)).className="genstep on"},450+i*520));
+  setTimeout(()=>{
+    $("genOverlay").classList.remove("open");
+    currentControlId=ctrl.id;save();switchTab("parcours");
+    toast("🚀 Parcours généré ! "+buildQuestions(course).length+" exercices créés à partir de ta leçon.")},450+names.length*520+400)}
+function buildLevels(){
+  const names=[["Comprendre la leçon","💡",30],["Apprendre par cœur","🧠",40],["S'entraîner","🏋️",50],["Maîtriser","⚔️",60],["Contrôle final","🏆",100]];
+  const base=["Quiz : les notions clés","Définitions à retrouver","Texte à trous","Associations","Vrai ou faux","Réponses courtes","Résolution de problème","Questions ouvertes","Test chronométré","Mini-test complet"];
+  let k=0;
+  return names.map(([n,ic,xp],li)=>({
+    name:"Niveau "+(li+1)+" — "+n,icon:ic,xp,
+    acts:Array.from({length:5},(_,ai)=>({
+      title:base[k++%base.length],status:(li===0&&ai===0)?"avail":"locked",
+      meta:"≈ "+(4+ai%3)+" min · "+Math.round(xp/5)+" XP"}))}))}
+
+/* ---------- INIT ---------- */
+$("xp").textContent=S.xp;$("hp").textContent=S.hp;$("streak").textContent=S.streak;
+renderParcours();
 </script>
 </body>
 </html>
