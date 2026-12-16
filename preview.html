@@ -350,6 +350,10 @@
   .pcircle-wrap{position:relative;width:310px;height:310px;margin:10px auto 16px}
   .pcircle-wrap svg{position:absolute;inset:0;width:100%;height:100%}
   .pcenter{position:absolute;left:50%;top:150px;transform:translate(-50%,-50%);text-align:center;z-index:1}
+  .pvx{position:absolute;top:10px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+    background:var(--card);color:var(--mut);font-size:16px;font-weight:900;cursor:pointer;z-index:5;
+    transition:all .15s;box-shadow:0 4px 14px rgba(10,8,40,.35)}
+  .pvx:active{transform:scale(.88);color:#fff;background:var(--violet)}
   .pniv-w{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;width:84px;z-index:2}
   .pniv{width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;color:#fff;font-weight:900;font-size:16px;
     font-family:inherit;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:transform .12s}
@@ -437,30 +441,57 @@ function seed(){
          lesson:['Définition : Triangle rectangle — un triangle qui possède un angle droit.',
                  'Définition : Hypoténuse — le côté opposé à l angle droit, toujours le plus long du triangle.',
                  'Définition : Théorème de Pythagore — dans un triangle rectangle, le carré de l hypoténuse est égal à la somme des carrés des deux autres côtés.',
-                 'Propriété : Si BC² = AB² + AC², alors le triangle ABC est rectangle en A.',
-                 'Exemple : Un triangle avec AB = 3 cm et AC = 4 cm a une hypoténuse BC de 5 cm.']},
+                 'Formule : BC² = AB² + AC² — pour un triangle ABC rectangle en A.',
+                 'Définition : Réciproque de Pythagore — si BC² = AB² + AC², alors le triangle ABC est rectangle en A.',
+                 'Vocabulaire : Somme des carrés — l addition des carrés des deux côtés de l angle droit.',
+                 'Propriété : Côté le plus long — l hypoténuse est toujours le plus grand côté du triangle.',
+                 'Méthode : Calculer l hypoténuse — on additionne les carrés des deux côtés connus, puis on prend la racine carrée.',
+                 'Méthode : Calculer un côté manquant — on soustrait le carré du côté connu au carré de l hypoténuse.',
+                 'Exemple : Triangle 3-4-5 — AB = 3 cm et AC = 4 cm donnent une hypoténuse BC de 5 cm.',
+                 'Exemple : Triangle 5-12-13 — une hypoténuse de 13 cm et un côté de 5 cm donnent un côté de 12 cm.',
+                 'Vocabulaire : Triplet pythagoricien — trois nombres entiers qui vérifient le théorème, comme (3, 4, 5).',
+                 'Attention : Triangle quelconque — le théorème ne s applique pas si le triangle n est pas rectangle.',
+                 'Attention : Confusion classique — ne pas confondre l hypoténuse avec un côté de l angle droit.',
+                 'Personnage : Pythagore — mathématicien grec de l Antiquité, VIe siècle av. J.-C.']},
         {id:'c2',title:'Trigonométrie',docs:['lecon_trigo.pdf'],
          lesson:['Définition : Cosinus — cos = côté adjacent divisé par hypoténuse.',
                  'Définition : Sinus — sin = côté opposé divisé par hypoténuse.',
                  'Définition : Tangente — tan = côté opposé divisé par côté adjacent.',
-                 'Formule : sin² + cos² = 1 pour tout angle.',
-                 'Exemple : Dans un triangle rectangle, cos(60°) = 0,5.']}
+                 'Formule : sin² + cos² = 1 — pour tout angle.',
+                 'Formule : tan = sin divisé par cos — pour tout angle.',
+                 'Définition : Côté adjacent — le côté qui touche l angle et qui n est pas l hypoténuse.',
+                 'Définition : Côté opposé — le côté qui fait face à l angle considéré.',
+                 'Exemple : cos(60°) = 0,5 — valeur à connaître par cœur.',
+                 'Exemple : sin(30°) = 0,5 — valeur à connaître par cœur.',
+                 'Méthode : Calculer un angle — on utilise les touches inverses cos⁻¹, sin⁻¹ ou tan⁻¹ de la calculatrice.',
+                 'Attention : CAH SOH TOA — moyen mnémotechnique : Cosinus Adjacent Hypoténuse, Sinus Opposé Hypoténuse, Tangente Opposé Adjacent.']}
       ]},
       {id:'s2',name:'Histoire-Géographie',icon:'🌍',color:'#22d3ee',courses:[
         {id:'c3',title:'La Révolution française',docs:['chrono.pdf','carte_1789.png'],
          lesson:['Définition : Révolution française — période de bouleversement politique de 1789 à 1799.',
-                 'Date : 14 juillet 1789 — prise de la Bastille.',
+                 'Date : 14 juillet 1789 — prise de la Bastille, symbole de la révolte du peuple.',
                  'Date : 26 août 1789 — Déclaration des droits de l homme et du citoyen.',
+                 'Date : 21 janvier 1793 — exécution de Louis XVI.',
                  'Personnage : Louis XVI — roi de France guillotiné en 1793.',
-                 'Définition : La Terreur — période de 1793 à 1794 dirigée par Robespierre.']}
+                 'Personnage : Robespierre — chef des Montagnards, figure principale de la Terreur.',
+                 'Définition : La Terreur — période de 1793 à 1794 dirigée par Robespierre.',
+                 'Définition : États généraux — assemblée convoquée par le roi en 1789 pour voter de nouveaux impôts.',
+                 'Définition : Serment du Jeu de Paume — les députés jurent de ne pas se séparer avant d avoir donné une constitution à la France.',
+                 'Cause : Crise financière — la France est très endettée après les guerres et les dépenses de la cour.',
+                 'Conséquence : Fin de la monarchie absolue — en 1791 la France devient une monarchie constitutionnelle.']}
       ]},
       {id:'s3',name:'Anglais',icon:'🇬🇧',color:'#34d399',courses:[
         {id:'c4',title:'Present perfect',docs:['grammar_sheet.pdf'],
          lesson:['Définition : Present perfect — action passée qui a un lien avec le présent.',
-                 'Règle : have ou has suivi du participe passé.',
-                 'Exemple : I have finished my homework.',
+                 'Règle : Auxiliaire — have ou has suivi du participe passé.',
+                 'Exemple : I have finished my homework — j ai fini mes devoirs.',
                  'Définition : Participe passé régulier — le verbe prend la terminaison ed.',
-                 'Exception : go donne gone, see donne seen, do donne done.']}
+                 'Exception : Verbes irréguliers — go donne gone, see donne seen, do donne done.',
+                 'Définition : Has — auxiliaire utilisé aux 3e personnes du singulier (he, she, it).',
+                 'Règle : Ever et never — ever dans les questions, never pour dire jamais.',
+                 'Expression : Just, already, yet — les marqueurs typiques du present perfect.',
+                 'Exemple : Have you ever been to London ? — question avec ever.',
+                 'Attention : Past simple — on l utilise pour une action passée sans lien avec le présent.']}
       ]}
     ],
     controls:[
@@ -500,7 +531,7 @@ function seed(){
   return sd;
 }
 let S;
-try{const raw=localStorage.getItem('scolazio_v3');S=raw?JSON.parse(raw):seed();}catch(e){S=seed()}
+try{const raw=localStorage.getItem('scolazio_v4');S=raw?JSON.parse(raw):seed();}catch(e){S=seed()}
 const LEVELS_DEF=[
  {name:'Comprendre',icon:'📖',desc:'Découvre et comprends les notions essentielles de ta leçon.'},
  {name:'Approfondir',icon:'🔎',desc:'Concentre-toi sur chaque partie précise, avec des exercices plus réfléchis.'},
@@ -528,7 +559,7 @@ S.controls.forEach(c=>{
   const all=c.levels.flatMap(l=>l.niv);
   if(!all.some(n=>n.st==='avail'||n.st==='done'))c.levels[0].niv[0].st='avail';
 });
-function save(){try{localStorage.setItem('scolazio_v3',JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem('scolazio_v4',JSON.stringify(S))}catch(e){}}
 
 let toastT;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
@@ -590,9 +621,9 @@ const TABS={parcours:'renderParcours',matieres:'renderMatieres',progress:'render
 function switchTab(tab){
   window.LASTPV=null;
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   ['parcours','matieres','progress','controles'].forEach(t=>{
-    const sc=$('scr-'+t);const on=t===tab;sc.classList.toggle('on',on);
-    sc.classList.remove('on');void sc.offsetWidth;if(on)sc.classList.add('on');
+    const sc=$('scr-'+t);const on=t===tab;void sc.offsetWidth;if(on)sc.classList.add('on');
   });
   window[TABS[tab]]();
 }
@@ -694,7 +725,8 @@ function renderPview(eid,pi){
       <button class="pniv ${cls}" onclick="nivClick('${eid}',${pi},${ni})">${n.st==='locked'?'🔒':n.st==='done'?'✓':ni+1}</button>
       <span class="pniv-l">${NIV_LABELS[ni]}</span></div>`;
   });
-  $('scr-pview').innerHTML=`<button class="back" onclick="closePview()">← Parcours</button>
+  $('scr-pview').innerHTML=`<button class="pvx" onclick="closePview()" aria-label="Fermer">✕</button>
+    <button class="back" onclick="closePview()">← Parcours</button>
     <span class="kicker">Parcours ${pi+1}/5 · ${done}/5 niveaux terminés</span>
     <h1 class="title" style="margin:4px 0 2px">${P.icon} ${esc(P.name)}</h1>
     <div class="pcircle-wrap">
@@ -758,19 +790,19 @@ function qHearts(){const qh=$('qhearts');if(qh)qh.textContent='❤️'.repeat(S.
 function startNiveau(eid,pi,ni){
   const e=getCtrl(eid);const n=e.levels[pi].niv[ni];
   if(n.st==='locked')return;
-  QZ={eid,pi,ni,qs:buildNiveauQs(e,pi,ni),i:0,score:0,combo:0,xp:0,lives:0,start:Date.now(),sel:null,lock:false,intro:pi<=1};
+  const qs=buildNiveauQs(e,pi,ni);
+  QZ={eid,pi,ni,qs,i:0,score:0,combo:0,xp:0,lives:0,start:Date.now(),sel:null,lock:false,intro:qs.cards&&qs.cards.length>0,cards:qs.cards||[]};
   quizShell(`P${pi+1} · ${e.levels[pi].name} · ${NIV_LABELS[ni]}`,'#8b5cf6',ni===4);
   $('quizOverlay').classList.add('open','full');
   if(QZ.intro){$('qv').textContent='📖';renderIntro()}else renderQ();
 }
 function renderIntro(){
-  const e=getCtrl(QZ.eid);const c=getCourse(e.subjectId,e.courseId);
-  const lines=(c?c.lesson:[]).slice(0,4);
+  const e=getCtrl(QZ.eid);
+  const cards=QZ.cards&&QZ.cards.length?QZ.cards:[];
   $('qcat').textContent='Courtes explications';
   $('qzone').innerHTML=`<span class="kicker" style="color:#c4b5fd">📖 À retenir avant de commencer</span>
-    <div class="qprompt" style="font-size:16px;margin:12px 0 16px">Voici les points clés de ta leçon. Lis-les bien : les questions arrivent juste après.</div>
-    ${lines.map(l=>{const ci=l.indexOf(':');const head=ci>0?l.slice(0,ci):'';const rest=ci>0?l.slice(ci+1).trim():l;
-      return `<div class="err" style="background:rgba(139,92,246,.07);border-color:rgba(139,92,246,.25);color:#d5d9ea;text-align:left"><b style="color:#c4b5fd">${esc(head)}</b> ${esc(rest)}</div>`}).join('')}
+    <div class="qprompt" style="font-size:16px;margin:12px 0 16px">${QZ.pi===0?'Voici les points clés de cette partie de ta leçon. Lis-les bien : les questions arrivent juste après.':'Petit rappel de cette partie de la leçon avant de continuer.'}</div>
+    ${cards.map(cd=>`<div class="err" style="background:rgba(139,92,246,.07);border-color:rgba(139,92,246,.25);color:#d5d9ea;text-align:left"><b style="color:#c4b5fd">${esc(cd.term)}</b> — ${esc(cd.def)}</div>`).join('')}
     <button class="btn" style="margin-top:18px" onclick="QZ.intro=false;renderQ()">C est parti →</button>`;
 }
 function unlockFx(nextName){
@@ -926,40 +958,62 @@ function finishQuiz(){
 }
 
 /* ---------- générateur de questions ---------- */
+const TPL={
+  recognition:['Que signifie « {T} » ?','Choisis la bonne définition de « {T} ».','« {T} », c est quoi exactement ?'],
+  reverse:['Quel terme correspond à : « {D} » ?','De quelle notion parle-t-on ici : « {D} » ?','Comment s appelle le concept qui désigne : « {D} » ?'],
+  recall:['Rédige la définition de « {T} ».','Explique « {T} » en une phrase précise.','Donne la définition exacte de « {T} » vue en cours.'],
+  cloze:['{C} — quel mot manque ?','Complète : {C}','Recopie la définition avec le mot caché : {C}'],
+  open:['Explique avec tes mots ce qu est « {T} ». (utilise les mots-clés)','À quoi sert « {T} » ? Réponds avec tes mots.','Présente « {T} » comme si tu expliquais à un camarade.'],
+  vf:['Vrai ou faux : {Q}','{Q} — Vrai ou faux ?','Juge cet énoncé : {Q}'],
+  intrus:['Un de ces énoncés est FAUX. Lequel ?','Trouve l énoncé qui contient une erreur.','Quel énoncé ne correspond pas au cours ?']
+};
+function tpl(kind,i,extra){
+  const arr=TPL[kind];return arr[(i*7+(extra||0))%arr.length];
+}
+let POOLPAIRS=[];
 function buildPool(e){
   const c=getCourse(e.subjectId,e.courseId);
   const lines=c?c.lesson:[];
   const pairs=[];
-  lines.forEach(l=>{
+  lines.forEach((l,idx)=>{
     const ci=l.indexOf(':');if(ci<0)return;
     const tag=l.slice(0,ci).trim();const rest=l.slice(ci+1).trim();
     const di=rest.indexOf('—');
     const term=di>0?rest.slice(0,di).trim():tag;
     const def=di>0?rest.slice(di+1).trim():rest;
-    pairs.push({tag,term,def});
+    pairs.push({tag,term,def,idx});
   });
+  POOLPAIRS=pairs;
   const qs=[];
   pairs.forEach((p,i)=>{
     const others=shuffle(pairs.filter(x=>x!==p));
     const d2=others.slice(0,2);
-    qs.push({kind:'recognition',t:'qcm',cat:'QCM · Compréhension',q:`Que signifie « ${p.term} » ?`,
-      a:shuffle([p.def,...d2.map(x=>x.def)]),correct:-1,exp:`📌 ${p.term} — ${p.def}`,term:p.term});
-    qs.push({kind:'reverse',t:'qcm',cat:'Association · terme à retrouver',q:`Quel terme correspond à : « ${p.def} » ?`,
-      a:shuffle([p.term,...d2.map(x=>x.term)]),correct:-1,exp:`📌 La réponse était « ${p.term} » : ${p.def}`,term:p.term});
-    qs.push({kind:'recall',t:'input',cat:'Rappel · sans indice',q:`Rédige la définition de « ${p.term} ».`,
-      expect:p.def,exp:`📌 ${p.term} — ${p.def}`,term:p.term});
+    qs.push({kind:'recognition',t:'qcm',cat:'QCM · Compréhension',q:tpl('recognition',i).replace('{T}',p.term),
+      a:shuffle([p.def,...d2.map(x=>x.def)]),correct:-1,exp:`📌 ${p.term} — ${p.def}`,term:p.term,idx:p.idx});
+    qs.push({kind:'reverse',t:'qcm',cat:'Association · terme à retrouver',q:tpl('reverse',i).replace('{D}',p.def),
+      a:shuffle([p.term,...d2.map(x=>x.term)]),correct:-1,exp:`📌 La réponse était « ${p.term} » : ${p.def}`,term:p.term,idx:p.idx});
+    qs.push({kind:'recall',t:'input',cat:'Rappel · sans indice',q:tpl('recall',i).replace('{T}',p.term),
+      expect:p.def,exp:`📌 ${p.term} — ${p.def}`,term:p.term,idx:p.idx});
     const words=p.def.split(' ');
     const key=words.slice().sort((a,b)=>b.length-a.length).find(w=>w.length>4)||words[words.length-1];
-    qs.push({kind:'cloze',t:'input',cat:'Texte à trous',q:p.def.replace(key,'␣␣␣␣')+' — quel mot manque ?',
-      expect:key,exp:`📌 Le mot manquant était « ${key} ». ${p.term} — ${p.def}`,term:p.term});
-    qs.push({kind:'open',t:'input',cat:'Question ouverte · explication',q:`Explique avec tes mots ce qu est : « ${p.term} ». (utilise les mots-clés)`,
-      expect:p.def,open:true,exp:`💡 Réponse attendue : ${p.term} — ${p.def}. Tes mots-clés devaient revenir.`,term:p.term});
+    qs.push({kind:'cloze',t:'input',cat:'Texte à trous',q:tpl('cloze',i).replace('{C}',p.def.replace(key,'␣␣␣␣')),
+      expect:key,exp:`📌 Le mot manquant était « ${key} ». ${p.term} — ${p.def}`,term:p.term,idx:p.idx});
+    qs.push({kind:'open',t:'input',cat:'Question ouverte · explication',q:tpl('open',i).replace('{T}',p.term),
+      expect:p.def,open:true,exp:`💡 Réponse attendue : ${p.term} — ${p.def}. Tes mots-clés devaient revenir.`,term:p.term,idx:p.idx});
     if(pairs.length>1){
       const other=pairs[(i+1)%pairs.length];
       const falseDef=p.tag==='Date'?other.def:other.term+' : '+other.def;
       const truthy=i%2===0;
-      qs.push({kind:'vf',t:'vf',cat:'Vrai ou faux · vigilance',q:`${p.term} — ${truthy?p.def:falseDef}`,a:['Vrai','Faux'],correct:truthy?0:1,
-        exp:truthy?`✅ Exact : ${p.term} — ${p.def}`:`❌ Faux ! La vraie définition : ${p.term} — ${p.def}`,term:p.term});
+      qs.push({kind:'vf',t:'vf',cat:'Vrai ou faux · vigilance',q:tpl('vf',i).replace('{Q}',`${p.term} — ${truthy?p.def:falseDef}`),a:['Vrai','Faux'],correct:truthy?0:1,
+        exp:truthy?`✅ Exact : ${p.term} — ${p.def}`:`❌ Faux ! La vraie définition : ${p.term} — ${p.def}`,term:p.term,idx:p.idx});
+    }
+    if(pairs.length>3){
+      const w=others[0];
+      const wrong=`${p.term} — ${w.def}`;
+      const goods=others.slice(1,4).map(x=>`${x.term} — ${x.def}`);
+      const opts=shuffle([wrong,...goods]);
+      qs.push({kind:'intrus',t:'qcm',cat:'Trouve l intrus · réflexion',q:tpl('intrus',i),a:opts,correct:opts.indexOf(wrong),
+        exp:`❌ L intrus : « ${wrong} ». En réalité, ${w.term} — ${w.def}`,term:p.term,idx:p.idx});
     }
   });
   qs.forEach(q=>{
@@ -969,22 +1023,67 @@ function buildPool(e){
   return qs;
 }
 function buildQuestions(e){return shuffle(buildPool(e)).slice(0,5)}
-function pKinds(pi){
-  if(pi===0)return['recognition','recognition','vf','reverse'];
-  if(pi===1)return['reverse','reverse','recognition','cloze','vf'];
-  if(pi===2)return['cloze','cloze','reverse','open','vf'];
-  if(pi===3)return['open','open','recall','reverse','cloze'];
-  return['recognition','reverse','recall','cloze','open','vf'];
+function pKinds(pi,ni){
+  const all=['recognition','reverse','recall','cloze','open','vf','intrus'];
+  const T=[
+    [
+      {cards:3,kinds:['recognition','recognition','vf']},
+      {cards:2,kinds:['recognition','reverse','vf']},
+      {cards:1,kinds:['reverse','recognition','cloze']},
+      {cards:1,kinds:['cloze','reverse','intrus']},
+      {cards:0,kinds:all}
+    ],
+    [
+      {cards:1,kinds:['reverse','recognition','vf']},
+      {cards:0,kinds:['cloze','reverse','vf']},
+      {cards:0,kinds:['cloze','recall','intrus']},
+      {cards:0,kinds:['recall','reverse','cloze']},
+      {cards:0,kinds:all}
+    ],
+    [
+      {cards:0,kinds:['intrus','reverse','vf']},
+      {cards:0,kinds:['cloze','intrus','reverse']},
+      {cards:0,kinds:['open','recall','intrus']},
+      {cards:0,kinds:['intrus','open','vf']},
+      {cards:0,kinds:all}
+    ],
+    [
+      {cards:0,kinds:['open','recall','vf']},
+      {cards:0,kinds:['open','cloze','recall']},
+      {cards:0,kinds:['recall','open','intrus']},
+      {cards:0,kinds:['open','recall','reverse']},
+      {cards:0,kinds:all}
+    ],
+    [
+      {cards:1,kinds:['recognition','vf','reverse']},
+      {cards:0,kinds:['reverse','cloze','intrus']},
+      {cards:0,kinds:['cloze','open','recall']},
+      {cards:0,kinds:['recall','open','vf']},
+      {cards:0,kinds:all}
+    ]
+  ];
+  return T[pi][ni];
 }
 function buildNiveauQs(e,pi,ni){
-  const pool=buildPool(e);const kinds=pKinds(pi);
+  const pool=buildPool(e);
+  const prof=pKinds(pi,ni);
   const count=ni===4?20:10;
-  const per=Math.ceil(count/kinds.length);
+  const idxs=[...new Set(pool.map(q=>q.idx))].sort((a,b)=>a-b);
+  const step=Math.max(1,Math.ceil(idxs.length/5));
+  const focusSet=new Set(idxs.slice(ni*step,(ni+1)*step));
+  let focus=pool.filter(q=>focusSet.has(q.idx));
+  let rest=pool.filter(q=>!focusSet.has(q.idx));
+  if(focus.length<count){const f=focus;focus=focus.concat(rest.slice(0,count-focus.length));rest=pool.filter(q=>!f.includes(q)&&!focus.includes(q))}
   let mix=[];
-  kinds.forEach(k=>{mix=mix.concat(shuffle(pool.filter(q=>q.kind===k)).slice(0,per))});
+  const per=Math.ceil(count/prof.kinds.length);
+  prof.kinds.forEach(k=>{mix=mix.concat(shuffle(focus.filter(q=>q.kind===k)).slice(0,per))});
+  if(mix.length<count)prof.kinds.forEach(k=>{mix=mix.concat(shuffle(rest.filter(q=>q.kind===k)).slice(0,Math.ceil((count-mix.length)/prof.kinds.length)))});
   let guard=0;
-  while(mix.length<count&&guard++<10)mix=mix.concat(shuffle(pool).slice(0,count-mix.length));
-  return shuffle(mix).slice(0,count);
+  while(mix.length<count&&guard++<12)mix=mix.concat(shuffle(focus).slice(0,count-mix.length));
+  const qs=shuffle(mix).slice(0,count);
+  const fterms=[...new Set(focus.map(q=>q.term))].slice(0,Math.max(prof.cards,0));
+  qs.cards=fterms.map(t=>POOLPAIRS.find(p=>p.term===t)).filter(Boolean).map(p=>({term:p.term,def:p.def}));
+  return qs;
 }
 function pickQs(e,li){
   const pool=buildPool(e);
@@ -1251,7 +1350,7 @@ function openProfile(){
       <div class="stat"><div class="v">${S.subjects.length}</div><div class="l">Matières</div></div>
       <div class="stat"><div class="v">${S.controls.length}</div><div class="l">Contrôles</div></div>
     </div>
-    <button class="btn ghost danger" style="margin-top:4px" onclick="if(confirm('Réinitialiser tout l aperçu (matières, contrôles, progression) ?')){localStorage.removeItem('scolazio_v3');location.reload()}">🔄 Réinitialiser l aperçu</button>
+    <button class="btn ghost danger" style="margin-top:4px" onclick="if(confirm('Réinitialiser tout l aperçu (matières, contrôles, progression) ?')){localStorage.removeItem('scolazio_v4');location.reload()}">🔄 Réinitialiser l aperçu</button>
     <button class="btn ghost" style="margin-top:8px" onclick="closeOv('formOverlay')">Fermer</button>`;
   $('formOverlay').classList.add('open');
 }
