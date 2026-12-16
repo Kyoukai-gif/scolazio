@@ -380,7 +380,7 @@
       <div class="gchip xp" id="chip-xp" onclick="openProfile()">⭐ <b id="xpv">0</b></div>
       <div class="gchip hp" id="chip-hp" onclick="openHearts()">❤️ <b id="hpv">5</b></div>
       <div class="gchip st" id="chip-st" onclick="toast('🔥 Série de révision : '+S.streak+' jour(s). Reviens chaque jour pour la garder !')">🔥 <b id="stv">0</b></div>
-      <div class="avatar" onclick="openProfile()">K</div>
+      <div class="avatar" id="avtr" onclick="switchTab('compte')">${S.profiles[S.pIdx].emoji}</div>
     </div>
   </div>
 
@@ -391,6 +391,7 @@
   <div class="screen" id="scr-course"></div>
   <div class="screen" id="scr-progress"></div>
   <div class="screen" id="scr-controles"></div>
+  <div class="screen" id="scr-compte"></div>
   <div class="screen" id="scr-wizard"></div>
 
   <div class="overlay" id="levelOverlay"><div class="sheet" id="levelSheet"></div></div>
@@ -417,6 +418,7 @@
     <button data-tab="matieres"><span class="ic">📚</span>Matières</button>
     <button data-tab="progress"><span class="ic">📈</span>Progression</button>
     <button data-tab="controles"><span class="ic">🎯</span>Contrôles</button>
+    <button data-tab="compte"><span class="ic">👤</span>Compte</button>
   </div>
 </div>
 
@@ -432,6 +434,7 @@ function seed(){
   const inDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
   const sd={
     xp:120,hearts:5,streak:4,lastDay:'',
+    profiles:[{name:'Élève',emoji:'🦊'}],pIdx:0,session:null,premium:false,
     stats:{answered:14,correct:11,minutes:46},
     daily:{date:'',xp:0,bonus:false},
     badges:{first:false,streak3:true,perfect:false,explorer:false,mastered:false},
@@ -544,6 +547,10 @@ if(!S.badges)S.badges={first:false,streak3:true,perfect:false,explorer:false};
 if(S.badges.mastered===undefined)S.badges.mastered=false;
 if(!S.stats)S.stats={answered:0,correct:0,minutes:0};
 if(!S.daily)S.daily={date:'',xp:0,bonus:false};
+if(!S.profiles||!S.profiles.length)S.profiles=[{name:'Élève',emoji:'🦊'}];
+if(S.pIdx==null||S.pIdx>=S.profiles.length)S.pIdx=0;
+if(S.session===undefined)S.session=null;
+if(S.premium===undefined)S.premium=false;
 if(S.lastDay===undefined)S.lastDay='';
 S.controls.forEach(c=>{
   if(c.levels&&c.levels[0]&&c.levels[0].acts){
@@ -564,7 +571,7 @@ function save(){try{localStorage.setItem('scolazio_v4',JSON.stringify(S))}catch(
 let toastT;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
 function bump(id){const c=$(id);c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
-function updateTop(){$('xpv').textContent=S.xp;$('hpv').textContent=S.hearts;$('stv').textContent=S.streak}
+function updateTop(){$('xpv').textContent=S.xp;$('hpv').textContent=S.hearts;$('stv').textContent=S.streak;const av=$('avtr');if(av)av.textContent=S.profiles[S.pIdx].emoji}
 function todayStr(){return new Date().toISOString().slice(0,10)}
 function touchDay(){
   const today=todayStr();
@@ -617,12 +624,12 @@ function levelStatus(e,li){
 }
 
 /* ---------- navigation ---------- */
-const TABS={parcours:'renderParcours',matieres:'renderMatieres',progress:'renderProgress',controles:'renderControles'};
+const TABS={parcours:'renderParcours',matieres:'renderMatieres',progress:'renderProgress',controles:'renderControles',compte:'renderCompte'};
 function switchTab(tab){
   window.LASTPV=null;
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
-  ['parcours','matieres','progress','controles'].forEach(t=>{
+  ['parcours','matieres','progress','controles','compte'].forEach(t=>{
     const sc=$('scr-'+t);const on=t===tab;void sc.offsetWidth;if(on)sc.classList.add('on');
   });
   window[TABS[tab]]();
@@ -901,11 +908,13 @@ function feedback(ok,q){
     if(QZ.combo%5===0){addXP(5);QZ.xp=(QZ.xp||0)+5;fxBigCombo(QZ.combo)}
     else if(QZ.combo%3===0){addXP(3);QZ.xp=(QZ.xp||0)+3;fxCombo(QZ.combo)}
     else{addXP(4);QZ.xp=(QZ.xp||0)+4}
+    if(QZ.recup&&QZ.score%2===0&&S.hearts<5){S.hearts++;updateTop();save();bump('chip-hp');toast('💖 +1 vie ! ('+S.hearts+'/5)')}
     fxFlash('flash-ok');qHearts()}
-  else{QZ.combo=0;QZ.lives=(QZ.lives||0)+1;S.hearts=Math.max(0,S.hearts-1);save();updateTop();bump('chip-hp');
-    const qh=$('qhearts');if(qh){qHearts();qh.classList.remove('bump');void qh.offsetWidth;qh.classList.add('bump')}
+  else{QZ.combo=0;
+    if(!QZ.recup){QZ.lives=(QZ.lives||0)+1;S.hearts=Math.max(0,S.hearts-1);save();updateTop();bump('chip-hp');
+      const qh=$('qhearts');if(qh){qHearts();qh.classList.remove('bump');void qh.offsetWidth;qh.classList.add('bump')}}
     fxFlash('flash-ko');
-    if(S.hearts===0)toast('💔 Plus de vies ! Touche le cœur en haut pour les récupérer.')}
+    if(!QZ.recup&&S.hearts===0){endNoLives();return}}
   const e=getCtrl(QZ.eid);const term=q.term||'';
   if(term){const m=e.mastery[term]||{v:0,n:0};m.n++;m.v=Math.max(0,Math.min(100,m.v+(ok?22:-12)));e.mastery[term]=m}
   if(!ok&&!QZ.err){e.errors.push({q:q.q,a:Array.isArray(q.a)?q.a[q.correct]:q.expect,exp:q.exp,when:new Date().toISOString()});save()}
@@ -923,7 +932,9 @@ function finishQuiz(){
   const mm=Math.floor(secs/60),ss=String(secs%60).padStart(2,'0');
   const livesLost=QZ.lives||0;let xpG=QZ.xp||0;
   const eid=QZ.eid;
-  let next=null;let wasErr=!!QZ.err;let label='Session spéciale';
+  let next=null;let wasErr=!!QZ.err;
+  const wasRecup=!!QZ.recup;const heartsWon=wasRecup?Math.max(0,S.hearts-(QZ.hearts0||0)):0;
+  let label=wasRecup?'Séance de rattrapage':'Session spéciale';
   if(!wasErr&&QZ.pi!=null){
     const r=markNivDone(eid,QZ.pi,QZ.ni);
     if(r.pDone){xpG+=15;window.PEND_UNL=(QZ.pi<4)?LEVELS_DEF[QZ.pi+1].name:null}
@@ -949,8 +960,9 @@ function finishQuiz(){
       <div class="stat"><div class="v" style="color:var(--mint)">${score}</div><div class="l">Bonnes réponses</div></div>
       <div class="stat"><div class="v" style="color:var(--rose)">${total-score}</div><div class="l">Mauvaises réponses</div></div>
       <div class="stat"><div class="v">${mm}:${ss}</div><div class="l">Temps</div></div>
-      <div class="stat"><div class="v" style="color:var(--rose)">-${livesLost} ❤️</div><div class="l">Vies perdues</div></div>
+      <div class="stat"><div class="v" style="color:var(--rose)">-${wasRecup?0:livesLost} ❤️</div><div class="l">Vies perdues</div></div>
     </div>
+    ${wasRecup?`<div style="font-weight:900;color:#34d399;font-size:17px;margin:2px 0 10px">💖 +${heartsWon} vie(s) regagnée(s)</div>`:''}
     <div style="font-weight:900;color:var(--gold);font-size:19px;margin:4px 0 12px">+${xpG} XP gagnés</div>
     <p class="sub" style="margin-bottom:16px">${pct>=80?'Niveau maîtrisé, bravo !':pct>=50?'Solide ! Continue comme ça.':'Tes erreurs sont enregistrées : tu les retravailleras.'}</p>
     ${nextBtn}
@@ -1320,18 +1332,124 @@ function openQuizSheet(qs,kicker,color){
   $('quizOverlay').classList.add('open','full');
   renderQ();
 }
+/* ---------- vies : rattrapage sur anciennes leçons ---------- */
 function openHearts(){
   if(S.hearts>=5){toast('❤️ Tes vies sont au maximum !');return}
   const can=S.xp>=20;
   $('formSheet').innerHTML=`
     <div class="sheet-head"><h3>💖 Tes vies</h3><button class="close" onclick="closeOv('formOverlay')">✕</button></div>
     <div style="font-size:38px;text-align:center;margin:16px 0;letter-spacing:6px">${'❤️'.repeat(S.hearts)}${'🖤'.repeat(5-S.hearts)}</div>
-    <p class="sub" style="text-align:center">Les modes de compréhension ne coûtent pas de vies. Tu récupères 5 vies chaque jour.</p>
-    ${can?`<button class="btn" onclick="S.hearts=5;S.xp-=20;updateTop();save();closeOv('formOverlay');renderParcours();toast('💖 Vies restaurées !')">Utiliser 20 XP · restaurer toutes tes vies</button>`
-      :`<p class="note">Gagne ${20-S.xp} XP de plus pour pouvoir restaurer tes vies.</p>`}
-    <button class="btn ghost" style="margin-top:8px" onclick="closeOv('formOverlay')">Fermer</button>`;
+    <p class="sub" style="text-align:center">Plus de vies ? Pas de panique : révise tes anciennes leçons pour les regagner, une par 2 bonnes réponses.</p>
+    <button class="btn" onclick="closeOv('formOverlay');startRecup()">📚 Séance de rattrapage · 8 exercices d anciennes leçons</button>
+    <button class="btn ghost" style="margin-top:8px" ${can?'':'disabled style="opacity:.45"'} onclick="${can?`S.hearts=5;S.xp-=20;updateTop();save();closeOv('formOverlay');renderParcours();toast('💖 Vies restaurées !')`:'void 0'}">Utiliser 20 XP · restaurer toutes tes vies</button>
+    <p class="note" style="margin-top:10px">Tu récupères aussi 5 vies chaque jour.</p>`;
   $('formOverlay').classList.add('open');
 }
+function buildRecupQs(){
+  let qs=[];
+  S.controls.filter(c=>c.id!==S.lastControl).forEach(c=>{qs=qs.concat(buildPool(c))});
+  const cur=getCtrl(S.lastControl)||S.controls[0];
+  if(qs.length<8&&cur)qs=qs.concat(buildPool(cur));
+  if(!qs.length)qs=buildQuestions(cur);
+  return shuffle(qs).slice(0,8);
+}
+function startRecup(){
+  const qs=buildRecupQs();
+  QZ={eid:S.lastControl||S.controls[0].id,pi:null,ni:null,qs,i:0,score:0,combo:0,xp:0,lives:0,start:Date.now(),sel:null,lock:false,err:true,recup:true,hearts0:S.hearts,intro:false};
+  quizShell('Séance de rattrapage · gagne tes vies','#34d399',false);
+  $('quizOverlay').classList.add('open','full');
+  renderQ();
+}
+function endNoLives(){
+  const sc=QZ.score,xp=QZ.xp;QZ=null;save();
+  $('quizSheet').innerHTML=`<div class="qbody" style="justify-content:center;text-align:center">
+    <div style="font-size:58px;animation:pop .55s cubic-bezier(.34,1.5,.64,1)">💔</div>
+    <span class="kicker">Fin de session</span>
+    <h2 style="font-size:22px;font-weight:900;margin:8px 0 6px">Plus de vies !</h2>
+    <p class="sub" style="margin-bottom:14px">Tu as gagné +${xp} XP. Pour regagner des vies, révise tes anciennes leçons : 1 vie par 2 bonnes réponses.</p>
+    <button class="btn" onclick="startRecup()">📚 Séance de rattrapage · 8 exercices</button>
+    <button class="btn ghost" style="margin-top:8px" onclick="closeQuiz()">Retour au parcours</button></div>`;
+}
+
+/* ---------- onglet COMPTE ---------- */
+const AVATARS=['🦊','🐼','🐙','🦉','🐯','👾','🚀','⭐','🐢','🦁'];
+function pCur(){return S.profiles[S.pIdx]}
+function renderCompte(){
+  const sc=$('scr-compte');const p=pCur();
+  const lvl=1+Math.floor(S.xp/150),into=S.xp%150;
+  const titles=['Débutant','Apprenti','Étudiant','Érudit','Maître','Légende'];
+  const title=titles[Math.min(titles.length-1,lvl-1)];
+  sc.innerHTML=`<h1 class="title">Mon compte</h1>
+    <div class="card glow" style="display:flex;align-items:center;gap:14px">
+      <div style="width:58px;height:58px;border-radius:50%;background:rgba(139,92,246,.18);display:flex;align-items:center;justify-content:center;font-size:30px">${p.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:900;font-size:17px">${esc(p.name)}</div>
+        <div class="sub" style="margin:2px 0 0">Niveau ${lvl} · ${title} · ${S.xp} XP</div>
+        <div class="track" style="margin-top:8px"><div style="width:${Math.round(into/150*100)}%"></div></div>
+      </div>
+      <button class="btn ghost" style="padding:8px 12px" onclick="editProName()">✏️</button>
+    </div>
+    <span class="kicker" style="display:block;margin:18px 0 8px">Profils</span>
+    <div class="stagger">
+      ${S.profiles.map((pr,i)=>`<div class="card tap" style="display:flex;align-items:center;gap:12px;${i===S.pIdx?'border-color:rgba(139,92,246,.6)':''}" onclick="switchProfile(${i})">
+        <div style="width:40px;height:40px;border-radius:50%;background:rgba(139,92,246,.16);display:flex;align-items:center;justify-content:center;font-size:21px">${pr.emoji}</div>
+        <div style="flex:1;font-weight:800">${esc(pr.name)}${i===S.pIdx?' <span class="tag" style="margin-left:6px">actif</span>':''}</div>
+        ${i===S.pIdx?`<button class="btn ghost" style="padding:6px 10px" onclick="event.stopPropagation();editProAvatar()">🎨</button>`:''}
+      </div>`).join('')}
+      <button class="btn ghost" onclick="addProfile()">+ Ajouter un profil</button>
+    </div>
+    <span class="kicker" style="display:block;margin:18px 0 8px">Connexion</span>
+    <div class="card">
+      ${S.session?`<div style="display:flex;align-items:center;gap:10px">
+          <div style="font-size:22px">🔐</div>
+          <div style="flex:1;min-width:0"><div style="font-weight:800">Connecté</div><div class="sub" style="margin:0">${esc(S.session)}</div></div>
+          <button class="btn ghost" style="padding:8px 12px" onclick="logout()">Sortir</button>
+        </div>`
+      :`<div class="field"><label>E-mail</label><input class="input" id="acc-email" placeholder="exemple@mail.com"></div>
+        <div class="field"><label>Mot de passe</label><input class="input" id="acc-pass" type="password" placeholder="••••••••"></div>
+        <button class="btn" style="margin-top:12px" onclick="doLogin()">Se connecter</button>
+        <p class="note" style="margin-top:10px">Aperçu local : la connexion est simulée, rien n est envoyé sur Internet. Une vraie authentification (Auth.js / Supabase) sera branchée dans l application finale.</p>`}
+    </div>
+    <span class="kicker" style="display:block;margin:18px 0 8px">Abonnement</span>
+    <div class="card glow" style="border-color:rgba(251,191,36,.35)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="font-size:24px">👑</span>
+        <div><div style="font-weight:900;font-size:16px;color:var(--gold)">Scolazio Premium</div>
+        <div class="sub" style="margin:0">Vies illimitées · contrôles illimités · analyses IA avancées · statistiques détaillées</div></div></div>
+      <div class="grid2" style="margin:12px 0">
+        <button class="btn" style="background:linear-gradient(135deg,#fbbf24,#d97706);color:#1a1302" onclick="choosePlan('Mensuel · 4,99 €/mois')">Mensuel<br><small>4,99 €/mois</small></button>
+        <button class="btn" style="background:linear-gradient(135deg,#fbbf24,#d97706);color:#1a1302" onclick="choosePlan('Annuel · 39,99 €/an')">Annuel<br><small>39,99 €/an · -33 %</small></button>
+      </div>
+      <p class="note">Aperçu : le paiement n est pas activé. Dans l application finale, il sera branché sur un vrai service (ex. Stripe) avec validation serveur.</p>
+    </div>
+    <button class="btn ghost danger" style="margin-top:16px" onclick="if(confirm('Réinitialiser tout l aperçu (matières, contrôles, progression) ?')){localStorage.removeItem('scolazio_v4');location.reload()}">🔄 Réinitialiser l aperçu</button>`;
+}
+function editProName(){
+  const n=prompt('Nom du profil :',pCur().name);
+  if(n&&n.trim()){pCur().name=n.trim();save();updateTop();renderCompte();toast('✅ Profil renommé')}
+}
+function editProAvatar(){
+  const p=pCur();const i=(AVATARS.indexOf(p.emoji)+1)%AVATARS.length;p.emoji=AVATARS[i];
+  save();updateTop();renderCompte();
+}
+function addProfile(){
+  const n=prompt('Nom du nouveau profil :','Élève '+((S.profiles.length||0)+1));
+  if(!n||!n.trim())return;
+  S.profiles.push({name:n.trim(),emoji:AVATARS[S.profiles.length%AVATARS.length]});
+  S.pIdx=S.profiles.length-1;save();updateTop();renderCompte();toast('👋 Bienvenue, '+esc(n.trim())+' !');
+}
+function switchProfile(i){
+  if(i===S.pIdx)return;
+  S.pIdx=i;save();updateTop();renderCompte();toast('👤 Profil actif : '+esc(S.profiles[i].name));
+}
+function doLogin(){
+  const em=$('acc-email').value.trim(),pw=$('acc-pass').value;
+  if(!em.includes('@')||em.length<5){toast('⚠️ Entre un e-mail valide.');return}
+  if(pw.length<4){toast('⚠️ Mot de passe trop court (4 caractères min).');return}
+  S.session=em;save();renderCompte();toast('🔐 Connecté en tant que '+esc(em));
+}
+function logout(){S.session=null;save();renderCompte();toast('👋 Déconnecté')}
+function choosePlan(plan){toast('👑 '+plan+' — le paiement sera activé dans l application finale.')}
+
 function openProfile(){
   const lvl=1+Math.floor(S.xp/150),into=S.xp%150;
   const titles=['Débutant','Apprenti','Étudiant','Érudit','Maître','Légende'];
