@@ -597,7 +597,7 @@ function switchTab(tab){
   window[TABS[tab]]();
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));const sc=$('scr-'+name);void sc.offsetWidth;sc.classList.add('on')}
+function showScreen(name){const id=name.indexOf('scr-')===0?name:'scr-'+name;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));const sc=$(id);void sc.offsetWidth;sc.classList.add('on')}
 function stars(){const c=$('stars');for(let i=0;i<16;i++){const d=document.createElement('div');d.className='star';
   d.style.left=(Math.random()*100)+'%';d.style.top=(Math.random()*100)+'%';
   d.style.animationDelay=(Math.random()*3)+'s';c.appendChild(d)}}
