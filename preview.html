@@ -655,6 +655,7 @@ if(!S.profiles||!S.profiles.length)S.profiles=[{name:'Élève',emoji:'🦊'}];
 S.profiles.forEach(p=>{if(!p.klass)p.klass='3ème'});
 if(S.pIdx==null||S.pIdx>=S.profiles.length)S.pIdx=0;
 if(S.session===undefined)S.session=null;
+if(!S.ai)S.ai={key:'',model:'pixtral-12b-2409'};
 if(S.premium===undefined)S.premium=false;
 if(S.lastDay===undefined)S.lastDay='';
 S.controls.forEach(c=>{
@@ -809,6 +810,7 @@ function renderParcours(){
         <span class="tag">⏳ J-${dd}</span>
         <span class="tag">🎯 Objectif ${esc(e.target)}</span>
         <span class="tag">⏱️ ${e.minutes} min/jour</span>
+        ${e.aiDone?'<span class="tag" style="border-color:rgba(52,211,153,.5);color:#a7f3d0">🤖 Analysé par IA</span>':''}
       </div>
       <div class="lbl"><span>Progression</span><span>${p} %</span></div>
       <div class="track"><div style="width:${p}%"></div></div>
@@ -960,7 +962,7 @@ function startNiveau(eid,pi,ni){
   QZ={eid,pi,ni,qs,i:0,score:0,combo:0,xp:0,lives:0,start:Date.now(),sel:null,lock:false,wrong:[],resume,intro:!resume&&qs.cards&&qs.cards.length>0,cards:qs.cards||[]};
   quizShell(`P${pi+1} · ${e.levels[pi].name} · ${resume?'⏯ Reprendre':nivLabel(pi,ni)}`,pi===4?'#fbbf24':'#8b5cf6',ni===4);
   $('quizOverlay').classList.add('open','full');
-  if(pi===4){QZ.exam={part:ni+1,end:Date.now()+12*60*1000};startExamTimer()}
+  if(pi===4){const pm=Math.round((e.examMin||60)/5)*60*1000;QZ.exam={part:ni+1,dur:pm,end:Date.now()+pm};startExamTimer()}
   if(QZ.intro){$('qv').textContent='📖';renderIntro()}else renderQ();
 }
 function startExamTimer(){
@@ -1052,7 +1054,7 @@ function printSubject(eid){
   const d=document.createElement('div');d.id='printArea';
   d.innerHTML=`<div style="font-family:Georgia,serif;color:#000;background:#fff;padding:24px">
     <h1 style="font-size:18pt;margin:0 0 4pt">CONTRÔLE BLANC — ${esc(c?c.title:'Cours')}</h1>
-    <p style="font-size:10pt;margin:0 0 8pt">Durée : 1 heure · Objectif : ${esc(e.target)} · ${esc(e.name)}</p>
+    <p style="font-size:10pt;margin:0 0 8pt">Durée : ${EXAM_DURS.find(d=>d[0]===(e.examMin||60))?EXAM_DURS.find(d=>d[0]===(e.examMin||60))[1]:'1 h'} · Objectif : ${esc(e.target)} · ${esc(e.name)}</p>
     <p style="font-size:9pt;font-style:italic;margin:0 0 12pt">Consigne : réponds sur une copie. Barème : 20 points répartis sur les 5 parties.</p>
     ${secs}</div>`;
   document.body.appendChild(d);
@@ -1724,10 +1726,125 @@ function renderCompte(){
       <div class="mini-line" style="cursor:pointer" onclick="if(confirm('Réinitialiser tout l aperçu ?')){localStorage.removeItem('scolazio_v4');location.reload()}">
         <span>Réinitialiser</span><span class="mini-dim">›</span>
       </div>
+      <div class="mini-line" style="cursor:pointer" onclick="openAi()">
+        <span>🤖 Intelligence artificielle</span><span class="mini-dim">${S.ai.key?'connectée ›':'non configurée ›'}</span>
+      </div>
       <div class="mini-line" style="cursor:pointer" onclick="openHelp()">
         <span>❓ Aide · Comment ça marche ?</span><span class="mini-dim">›</span>
       </div>
     </div>`;
+}
+function openAi(){
+  const masked=S.ai.key?('••••••••'+S.ai.key.slice(-4)):'aucune';
+  $('formSheet').innerHTML=`
+    <div class="sheet-head"><h3 style="font-size:17px">🤖 Intelligence artificielle</h3><button class="close" onclick="closeOv('formOverlay')">✕</button></div>
+    <p class="sub" style="margin:10px 0 8px">Avec une clé API Mistral, tes photos de cours sont <b>vraiment analysées</b> (OCR vision) et le parcours est généré à partir de <b>ton contenu réel</b> : définitions, dates, formules, puis quiz.</p>
+    <div class="mini" style="margin:4px 0 10px">
+      <div class="mini-line"><span>Statut</span><span class="mini-dim">${S.ai.key?'✅ Connectée ('+masked+')':'Mode démo (aucune clé)'}</span></div>
+      <div class="mini-line" style="border:none"><span>Modèle</span><span class="mini-dim">${esc(S.ai.model)}</span></div>
+    </div>
+    <div class="field"><label>Clé API Mistral</label>
+      <input class="input" id="ai-key" type="password" placeholder="Colle ta clé (mistral.ai → API Keys)" value=""></div>
+    <div class="field"><label>Modèle</label>
+      <select class="input" id="ai-model">
+        <option value="pixtral-12b-2409" ${S.ai.model==='pixtral-12b-2409'?'selected':''}>pixtral-12b (vision · photos de cours)</option>
+        <option value="mistral-small-latest" ${S.ai.model==='mistral-small-latest'?'selected':''}>mistral-small (rapide)</option>
+        <option value="mistral-large-latest" ${S.ai.model==='mistral-large-latest'?'selected':''}>mistral-large (plus précis)</option>
+      </select></div>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <button class="btn" style="flex:1" onclick="aiSave()">Enregistrer</button>
+      <button class="btn ghost" style="flex:1" onclick="aiTest()">Tester la connexion</button>
+      ${S.ai.key?`<button class="btn ghost" style="flex:1" onclick="if(confirm('Supprimer la clé ?')){S.ai.key='';save();closeOv('formOverlay');renderCompte()}">Supprimer</button>`:''}
+    </div>
+    <p class="note" style="margin-top:10px">🔐 La clé reste dans ton navigateur (localStorage) et n est envoyée qu à api.mistral.ai. Sans clé, l app reste en mode démo et l analyse IA n est jamais simulée.</p>`;
+  $('formOverlay').classList.add('open');
+}
+function aiSave(){
+  const k=$('ai-key').value.trim();
+  if(k)S.ai.key=k;
+  S.ai.model=$('ai-model').value;
+  save();closeOv('formOverlay');renderCompte();
+  toast(S.ai.key?'✅ IA connectée : tes documents seront analysés':'🤖 Modèle enregistré');
+}
+function aiTest(){
+  if(!S.ai.key){toast('⚠️ Colle d abord ta clé API');return}
+  S.ai.model=$('ai-model').value;save();
+  toast('⏳ Test de connexion…');
+  aiCall([{role:'user',content:'Réponds uniquement : OK'}]).then(r=>{
+    toast('✅ IA connectée ! Réponse : '+(r||'').slice(0,30));
+    closeOv('formOverlay');renderCompte();
+  }).catch(err=>{
+    toast('❌ Échec : '+err.message);
+  });
+}
+function aiCall(messages,opts){
+  opts=opts||{};
+  const ctl=typeof AbortController!=='undefined'?new AbortController():null;
+  if(ctl)setTimeout(()=>ctl.abort(),opts.timeout||90000);
+  return fetch('https://api.mistral.ai/v1/chat/completions',{
+    method:'POST',
+    headers:{'Authorization':'Bearer '+S.ai.key,'Content-Type':'application/json'},
+    body:JSON.stringify({model:opts.model||S.ai.model||'pixtral-12b-2409',messages,max_tokens:opts.max||1600,temperature:opts.temp==null?0.2:opts.temp}),
+    signal:ctl?ctl.signal:undefined
+  }).then(r=>{
+    if(r.status===401)throw new Error('clé API invalide (401)');
+    if(r.status===429)throw new Error('limite de requêtes atteinte (429)');
+    if(!r.ok)throw new Error('erreur API '+r.status);
+    return r.json();
+  }).then(j=>{
+    const c=j&&j.choices&&j.choices[0]&&j.choices[0].message;
+    return c?(typeof c.content==='string'?c.content:(c.content||[]).map(x=>x.text||'').join('')):'';
+  });
+}
+function aiExtractImage(f){
+  const prompt='Transcris fidèlement le contenu scolaire de cette photo de cours ou de cahier. Rends UNIQUEMENT les lignes importantes, chacune au format exact "Tag : terme — détail", avec Tag parmi : Définition, Formule, Méthode, Exemple, Attention, Date, Personnage, Règle, Vocabulaire, Notion. N invente rien : si un passage est illisible, ignore-le. Pas de commentaire, pas de titre.';
+  return aiCall([{role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:{url:f.data}}]}],{max:1400});
+}
+function aiGenLesson(texts){
+  const src=texts.join('\n');
+  const prompt='Voici le contenu brut d un cours scolaire (transcriptions de photos, texte collé, notes) :\n\n'+src.slice(0,12000)+'\n\nÀ partir de CE CONTENU UNIQUEMENT (n invente aucune information absente), produis la leçon structurée en JSON. Réponds UNIQUEMENT avec un JSON de la forme {"lesson":["Tag : terme — détail", ...]} où Tag est parmi Définition, Formule, Méthode, Exemple, Attention, Date, Personnage, Règle, Vocabulaire, Notion. Donne entre 6 et 25 lignes couvrant tout le cours : chaque définition, date, formule, règle et exemple important. Conserve les chiffres, noms et formulations exacts du cours.';
+  return aiCall([{role:'user',content:prompt}],{max:2200,temp:0.1}).then(r=>{
+    const m=r.match(/\{[\s\S]*\}/);
+    if(!m)throw new Error('réponse IA non exploitable');
+    const j=JSON.parse(m[0]);
+    const lines=(j.lesson||[]).filter(l=>typeof l==='string'&&l.includes(':')&&l.trim().length>5).map(l=>l.trim().slice(0,300));
+    if(lines.length<3)throw new Error('leçon IA trop courte');
+    return lines.slice(0,40);
+  });
+}
+function runAiGen(eid,c){
+  const e=getCtrl(eid);
+  const files=(W&&W.files?W.files:[]).filter(f=>f.type&&f.type.indexOf('image')===0);
+  const hasText=W&&W.text&&W.text.trim().length>20;
+  if(!S.ai.key||(!files.length&&!hasText))return;
+  const sub=$('genSub');
+  const setSt=t=>{if(sub)sub.textContent=t};
+  setSt(files.length?'🤖 IA : lecture de la photo 1/'+files.length+'…':'🤖 IA : analyse de ton texte…');
+  let chain=Promise.resolve();
+  const trans=[];
+  files.forEach((f,i)=>{
+    chain=chain.then(()=>aiExtractImage(f)).then(r=>{
+      if(r&&r.trim())trans.push(r.trim());
+      setSt('🤖 IA : lecture de la photo '+(i+2)+'/'+files.length+'…');
+    }).catch(err=>{
+      setSt('⚠️ Photo '+(i+1)+' : '+err.message+' — on continue');
+    });
+  });
+  if(hasText)trans.push(W.text.trim());
+  chain.then(()=>aiGenLesson(trans)).then(lines=>{
+    const e2=getCtrl(eid);
+    if(!e2)return;
+    const c2=getCourse(e2.subjectId,e2.courseId);
+    if(c2){c2.lesson=lines;save()}
+    if(getCtrl(eid)){getCtrl(eid).aiDone=true;save()}
+    setSt('✅ IA : cours analysé, questions générées !');
+    if(e2.gen)e2.gen.end=Math.min(e2.gen.end,Date.now()+2500);
+    save();
+    toast('🤖 IA : ton cours a été analysé avec succès !');
+  }).catch(err=>{
+    setSt('⚠️ IA indisponible ('+err.message+') — mode démo');
+    toast('⚠️ IA : '+err.message+'. Parcours généré en mode démo.');
+  });
 }
 function openHelp(){
   const H=(t,b)=>`<details class="lrow" style="--lc:#818cf8;display:block;padding:10px 12px"><summary style="cursor:pointer;font-weight:800;font-size:13.5px">${t}</summary><div class="lbody" style="margin-top:8px;font-size:12.5px;line-height:1.55;color:var(--dim)">${b}</div></details>`;
@@ -1833,6 +1950,8 @@ function ctrlEdit(id){
       ${['15/20','16/20','17/20','18/20','19/20','20/20'].map(t=>`<button class="chipbtn ${e.target===t?'sel':''}" onclick="pickTarget(this)">${t}</button>`).join('')}</div></div>
     <div class="field"><label>Temps de révision / jour</label><div class="chips" id="e-mins">
       ${[10,15,20,30,45,60].map(m=>`<button class="chipbtn ${e.minutes===m?'sel':''}" data-m="${m}" onclick="document.querySelectorAll('#e-mins .chipbtn').forEach(b=>b.classList.remove('sel'));this.classList.add('sel')">${m} min</button>`).join('')}</div></div>
+    <div class="field"><label>Durée du contrôle blanc</label><div class="chips" id="e-exam">
+      ${EXAM_DURS.map(d=>`<button class="chipbtn ${(e.examMin||60)===d[0]?'sel':''}" data-m="${d[0]}" onclick="document.querySelectorAll('#e-exam .chipbtn').forEach(b=>b.classList.remove('sel'));this.classList.add('sel')">${d[1]}</button>`).join('')}</div></div>
     <button class="btn" onclick="saveCtrl('${id}')">Enregistrer</button>`;
   window.CTG=e.target;
   $('formOverlay').classList.add('open');
@@ -1843,6 +1962,7 @@ function saveCtrl(id){
   if(!name||!date){toast('⚠️ Nom et date obligatoires');return}
   e.name=name;e.date=date;e.target=window.CTG||e.target;
   const m=document.querySelector('#e-mins .chipbtn.sel');if(m)e.minutes=+m.dataset.m;
+  const xm=document.querySelector('#e-exam .chipbtn.sel');if(xm)e.examMin=+xm.dataset.m;
   save();closeOv('formOverlay');renderControles();toast('✅ Contrôle modifié');
 }
 function ctrlRestart(id){
@@ -1863,14 +1983,21 @@ function ctrlDelete(id){
 let W=null;
 function startWizard(sid,cid){
   W={step:1,sid:sid||'',newSub:false,subName:'',icon:'📐',color:'#8b5cf6',
-     title:'',docs:[],date:'',target:'18/20',minutes:20,difficulties:'',courseId:cid||''};
+     title:'',docs:[],date:'',target:'18/20',minutes:20,difficulties:'',courseId:cid||'',examMin:60,files:[],text:''};
   renderWizard();
 }
 function wDoc(t){W.docs.push((t==='p'?'Photo_':'PDF_')+(W.docs.length+1)+(t==='p'?'.jpg':'.pdf'));renderWizard()}
 function wFiles(inp){
   const fs=Array.from(inp.files||[]);
   if(!fs.length)return;
-  fs.forEach(f=>W.docs.push(f.name));
+  fs.forEach(f=>{
+    W.docs.push(f.name);
+    if(f.type&&f.type.indexOf('image')===0&&f.size<=5*1024*1024&&W.files.length<8){
+      const rd=new FileReader();
+      rd.onload=()=>{W.files.push({name:f.name,type:f.type,data:rd.result});};
+      rd.readAsDataURL(f);
+    }
+  });
   renderWizard();
   toast('📎 '+fs.length+' document'+(fs.length>1?'s':'')+' ajouté'+(fs.length>1?'s':''));
 }
@@ -1905,6 +2032,8 @@ function wPasteSave(){
 }
 function wTarget(t){W.target=t;renderWizard()}
 function wMin(m){W.minutes=m;renderWizard()}
+function wExam(m){W.examMin=m;renderWizard()}
+const EXAM_DURS=[[30,'30 min'],[45,'45 min'],[60,'1 h'],[90,'1 h 30'],[120,'2 h'],[180,'3 h']];
 function renderWizard(){
   showScreen('scr-wizard');
   const sc=$('scr-wizard');
@@ -1955,6 +2084,9 @@ function renderWizard(){
       <div class="card" style="margin-top:10px">
         <div class="field"><label>Temps par jour</label>
           <div class="chips">${[10,15,20,30,45,60].map(m=>`<button class="chipbtn ${W.minutes===m?'sel':''}" onclick="wMin(${m})">${m} min</button>`).join('')}</div></div>
+        <div class="field"><label>Durée du contrôle blanc (parcours 📝)</label>
+          <div class="chips">${EXAM_DURS.map(d=>`<button class="chipbtn ${W.examMin===d[0]?'sel':''}" onclick="wExam(${d[0]})">${d[1]}</button>`).join('')}</div>
+          <p class="note" style="text-align:left">L épreuve est découpée en 5 parties chronométrées de ${Math.round(W.examMin/5)} min chacune.</p></div>
         <div class="field"><label style="font-weight:700">Y a-t-il des notions particulièrement difficiles ? <span style="color:var(--dim);font-weight:600">(facultatif)</span></label>
           <textarea class="input" oninput="W.difficulties=this.value" placeholder="Ex : je confonds sinus et cosinus…">${esc(W.difficulties)}</textarea></div>
       </div>`;
@@ -2011,7 +2143,7 @@ function runGen(){
 function genWait(eid){
   $('gen').classList.add('open');
   $('genTitle').textContent='🛠️ Ton parcours se construit…';
-  $('genSub').textContent='Les 5 niveaux sont en préparation. Tu recevras une notification dès que c est prêt.';
+  $('genSub').textContent=S.ai.key?'Les 5 niveaux sont en préparation. Tu recevras une notification dès que c est prêt.':'Les 5 niveaux sont en préparation. Mode démo — configure ta clé IA dans Compte → Intelligence artificielle pour analyser tes vrais documents.';
   $('genSteps').style.display='none';
   const w=$('genWait');w.style.display='block';
   w.innerHTML=`<div class="pct" id="genCd" style="font-size:34px;color:var(--gold)">5:00</div>
@@ -2079,13 +2211,15 @@ function finishGen(){
     if(pasted.length)c.lesson=c.lesson.concat(pasted);
   }
   const e={id:uid(),name:`Contrôle de ${s.name}`,subjectId:s.id,courseId:c.id,date:W.date,
-    target:W.target,minutes:W.minutes,difficulties:W.difficulties,mastery:{},errors:[],done:0,
+    target:W.target,minutes:W.minutes,difficulties:W.difficulties,examMin:W.examMin||60,mastery:{},errors:[],done:0,
     levels:LEVELS_DEF.map(L=>({name:L.name,icon:L.icon,desc:L.desc,niv:mkNiv()})),
     gen:{end:Date.now()+300000,total:300000}};
   S.controls.unshift(e);S.lastControl=e.id;save();
+  const wref=W;
   W=null;
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='parcours'));
   genWait(e.id);
+  window.W=wref;runAiGen(e.id,c);window.W=null;
 }
 
 function nebulaFx(){
