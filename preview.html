@@ -46,7 +46,7 @@
     -webkit-background-clip:text;background-clip:text;color:transparent}
   .gradtx{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
   .stats{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:800}
-  .gchip{display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;
+  .gchip{display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;cursor:pointer;
     background:var(--card);border:1px solid var(--line);backdrop-filter:blur(6px)}
   .gchip.xp b{color:var(--gold)}.gchip.hp b{color:var(--rose)}.gchip.st b{color:#fb923c}
   .gchip.bump{animation:bump .55s cubic-bezier(.34,1.56,.64,1)}
@@ -298,10 +298,10 @@
   <div class="topbar">
     <div class="logo"><div class="logo-badge"><i>S</i></div><span class="gradtx">Scolazio</span></div>
     <div class="stats">
-      <div class="gchip xp" id="chip-xp">⭐ <b id="xpv">0</b></div>
-      <div class="gchip hp" id="chip-hp">❤️ <b id="hpv">5</b></div>
-      <div class="gchip st" id="chip-st">🔥 <b id="stv">0</b></div>
-      <div class="avatar">K</div>
+      <div class="gchip xp" id="chip-xp" onclick="openProfile()">⭐ <b id="xpv">0</b></div>
+      <div class="gchip hp" id="chip-hp" onclick="openHearts()">❤️ <b id="hpv">5</b></div>
+      <div class="gchip st" id="chip-st" onclick="toast('🔥 Série de révision : '+S.streak+' jour(s). Reviens chaque jour pour la garder !')">🔥 <b id="stv">0</b></div>
+      <div class="avatar" onclick="openProfile()">K</div>
     </div>
   </div>
 
@@ -345,9 +345,10 @@ const fmt=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
 function seed(){
   const inDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
   const sd={
-    xp:120,hearts:5,streak:4,
+    xp:120,hearts:5,streak:4,lastDay:'',
     stats:{answered:14,correct:11,minutes:46},
-    badges:{first:false,streak3:true,perfect:false,explorer:false},
+    daily:{date:'',xp:0,bonus:false},
+    badges:{first:false,streak3:true,perfect:false,explorer:false,mastered:false},
     subjects:[
       {id:'s1',name:'Mathématiques',icon:'📐',color:'#8b5cf6',courses:[
         {id:'c1',title:'Théorème de Pythagore',docs:['photo_cours.jpg','exercices.pdf'],
@@ -418,13 +419,42 @@ function seed(){
 }
 let S;
 try{const raw=localStorage.getItem('scolazio_v3');S=raw?JSON.parse(raw):seed();}catch(e){S=seed()}
+if(!S.badges)S.badges={first:false,streak3:true,perfect:false,explorer:false};
+if(S.badges.mastered===undefined)S.badges.mastered=false;
+if(!S.stats)S.stats={answered:0,correct:0,minutes:0};
+if(!S.daily)S.daily={date:'',xp:0,bonus:false};
+if(S.lastDay===undefined)S.lastDay='';
 S.controls.forEach(c=>{if(!ctrlActs(c).some(a=>a.st)){ctrlActs(c)[0].st='avail'}});
 function save(){try{localStorage.setItem('scolazio_v3',JSON.stringify(S))}catch(e){}}
 
 let toastT;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
 function bump(id){const c=$(id);c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
-function addXP(n){S.xp+=n;save();$('xpv').textContent=S.xp;bump('chip-xp')}
+function updateTop(){$('xpv').textContent=S.xp;$('hpv').textContent=S.hearts;$('stv').textContent=S.streak}
+function todayStr(){return new Date().toISOString().slice(0,10)}
+function touchDay(){
+  const today=todayStr();
+  if(S.lastDay===today)return;
+  const y=new Date();y.setDate(y.getDate()-1);
+  S.streak=(S.lastDay===y.toISOString().slice(0,10))?S.streak+1:1;
+  S.lastDay=today;S.hearts=5;
+  if(!S.daily||S.daily.date!==today)S.daily={date:today,xp:0,bonus:false};
+  updateTop();save();
+}
+function addXP(n){
+  touchDay();
+  const today=todayStr();
+  if(!S.daily||S.daily.date!==today)S.daily={date:today,xp:0,bonus:false};
+  S.xp+=n;S.daily.xp+=n;
+  if(!S.daily.bonus&&S.daily.xp>=30){S.daily.bonus=true;S.xp+=10;confetti(18);toast('🎯 Objectif du jour atteint ! Bonus +10 XP')}
+  updateTop();bump('chip-xp');save();
+}
+function dailyBar(){
+  const d=(S.daily&&S.daily.date===todayStr())?S.daily:{xp:0,bonus:false};
+  const p=Math.min(100,Math.round(d.xp/30*100));
+  return `<div class="lbl" style="margin-top:14px"><span>🎯 Objectif du jour</span><span>${d.xp}/30 XP ${d.bonus?'✅':''}</span></div>
+    <div class="track" style="height:8px"><div style="width:${p}%"></div></div>`;
+}
 function confetti(n){const p=$('phone');const cols=['#8b5cf6','#22d3ee','#34d399','#fbbf24','#fb7185','#a78bfa'];
   for(let i=0;i<n;i++){const d=document.createElement('div');d.className='cf';
   d.style.left=(10+Math.random()*80)+'%';d.style.background=cols[i%cols.length];
@@ -517,6 +547,7 @@ function renderParcours(){
       </div>
       <div class="lbl"><span>Progression</span><span>${p} %</span></div>
       <div class="track"><div style="width:${p}%"></div></div>
+      ${dailyBar()}
     </div>
     <div class="stagger">
       <div class="trail" style="height:${H}px">
@@ -545,11 +576,24 @@ function closeOv(id){$(id).classList.remove('open')}
 
 /* ---------- quiz ---------- */
 let QZ=null;
+function markDone(eid,li,ai){
+  const e=getCtrl(eid);const a=e.levels[li].acts[ai];
+  a.st='done';e.done=(e.done||0)+1;S.stats.minutes+=3;
+  const flat=ctrlActs(e);let idx=0;
+  for(let k=0;k<=li;k++)for(let j=0;j<e.levels[k].acts.length;j++){if(k===li&&j===ai)break;idx++}
+  if(flat[idx+1]&&flat[idx+1].st!=='done')flat[idx+1].st='avail';
+  const lv=e.levels[li];
+  if(lv.acts.every(x=>x.st==='done')){addXP(15);confetti(30);toast('🎖️ Niveau « '+lv.name+' » terminé ! Bonus +15 XP')}
+  if(ctrlActs(e).every(x=>x.st==='done')&&!S.badges.mastered){S.badges.mastered=true;confetti(40);toast('🎓 Parcours terminé intégralement, bravo !')}
+  save();
+}
+const READ_RE=/Lire|Découvrir|Frise|Répéter/;
 function startActivity(eid,li,ai){
   const e=getCtrl(eid);const a=e.levels[li].acts[ai];
   if(a.st==='locked')return;
   closeOv('levelOverlay');
-  QZ={eid,li,ai,qs:buildQuestions(e),i:0,score:0,sel:null,lock:false};
+  if(READ_RE.test(a.n)){openRead(eid,li,ai);return}
+  QZ={eid,li,ai,qs:buildQuestions(e),i:0,score:0,sel:null,lock:false,combo:0};
   $('quizSheet').innerHTML=`
     <div class="sheet-head"><span class="kicker">${esc(a.n)}</span><button class="close" onclick="quitQuiz()">✕</button></div>
     <div style="display:flex;align-items:center;gap:12px">
@@ -599,12 +643,15 @@ function validateInput(){
   feedback(ok,q);
 }
 function feedback(ok,q){
-  if(ok){QZ.score++;addXP(4);$('qscore').textContent='Score : '+QZ.score+' · ❤️ '+S.hearts}
-  else{S.hearts=Math.max(0,S.hearts-1);save();$('hpv').textContent=S.hearts;bump('chip-hp');
-    if(S.hearts===0)toast('💔 Plus de vies ! Elles reviennent demain — tu peux quand même continuer à réviser.')}
+  if(ok){QZ.score++;QZ.combo=(QZ.combo||0)+1;
+    if(QZ.combo%3===0){addXP(3);toast('🔥 Série de '+QZ.combo+' bonnes réponses ! +3 XP')}
+    else addXP(4);
+    $('qscore').textContent='Score : '+QZ.score+' · ❤️ '+S.hearts}
+  else{QZ.combo=0;S.hearts=Math.max(0,S.hearts-1);save();updateTop();bump('chip-hp');
+    if(S.hearts===0)toast('💔 Plus de vies ! Touche le cœur en haut pour les récupérer.')}
   const e=getCtrl(QZ.eid);const term=q.term||'';
   if(term){const m=e.mastery[term]||{v:0,n:0};m.n++;m.v=Math.max(0,Math.min(100,m.v+(ok?22:-12)));e.mastery[term]=m}
-  if(!ok){e.errors.push({q:q.q,a:Array.isArray(q.a)?q.a[q.correct]:q.expect,exp:q.exp,when:new Date().toISOString()});save()}
+  if(!ok&&!QZ.err){e.errors.push({q:q.q,a:Array.isArray(q.a)?q.a[q.correct]:q.expect,exp:q.exp,when:new Date().toISOString()});save()}
   $('fbzone').innerHTML=`<div class="fb ${ok?'ok':'ko'}">
       <b class="${ok?'ok':'ko'}">${ok?'✅ Bravo ! +4 XP':'❌ Pas tout à fait'}</b>
       <p>${esc(q.exp)}</p></div>
@@ -618,13 +665,7 @@ function nextQ(){
 function finishQuiz(){
   const total=QZ.qs.length;const score=QZ.score;
   const e=getCtrl(QZ.eid);
-  if(!QZ.err){
-    const a=e.levels[QZ.li].acts[QZ.ai];
-    a.st='done';e.done=(e.done||0)+1;
-    const flat=ctrlActs(e);let idx=0;
-    for(let k=0;k<=QZ.li;k++)for(let j=0;j<e.levels[k].acts.length;j++){if(k===QZ.li&&j===QZ.ai)break;idx++}
-    if(flat[idx+1]&&flat[idx+1].st!=='done')flat[idx+1].st='avail';
-  }
+  if(!QZ.err)markDone(QZ.eid,QZ.li,QZ.ai);
   S.stats.answered+=total;S.stats.correct+=score;
   let bonus=0;
   if(score===total){bonus=10;S.badges.perfect=true;confetti(26);toast('🏆 Sans faute ! Bonus +10 XP')}
@@ -641,7 +682,7 @@ function finishQuiz(){
 }
 
 /* ---------- générateur de questions ---------- */
-function buildQuestions(e){
+function buildPool(e){
   const c=getCourse(e.subjectId,e.courseId);
   const lines=c?c.lesson:[];
   const pairs=[];
@@ -668,8 +709,9 @@ function buildQuestions(e){
     }
   });
   qs.forEach(q=>{if(q.t==='qcm'&&q.correct<0)q.correct=q.a.indexOf(q.exp.replace('📌 ','').split(' — ')[1])});
-  return shuffle(qs).slice(0,5);
+  return qs;
 }
+function buildQuestions(e){return shuffle(buildPool(e)).slice(0,5)}
 
 /* ---------- écran MATIÈRES ---------- */
 const ICONS=['📐','🌍','🇬🇧','🇪🇸','🧪','🧬','💻','📖','🎨','🎵','⚖️','🧮'];
@@ -818,11 +860,14 @@ function saveLesson(sid,cid){
 /* ---------- écran PROGRESSION ---------- */
 const MLV=v=>v>=85?'Parfaitement maîtrisée':v>=60?'Bien maîtrisée':v>=35?'En cours d acquisition':v>0?'À apprendre':'Non découverte';
 const MCOL=v=>v>=85?'#34d399':v>=60?'#a3e635':v>=35?'#fbbf24':'#fb7185';
+function lowNotions(e){return Object.entries(e?e.mastery:{}).filter(([,m])=>m.v<60).sort((a,b)=>a[1].v-b[1].v).slice(0,3)}
+function notionQuizIdx(i){const e=getCtrl(S.lastControl)||S.controls[0];const low=lowNotions(e);if(low[i])notionQuiz(low[i][0])}
 function renderProgress(){
   const sc=$('scr-progress');
   const e=getCtrl(S.lastControl)||S.controls[0];
   const acc=S.stats.answered?Math.round(S.stats.correct/S.stats.answered*100):0;
   const nots=Object.entries(e?e.mastery:{}).sort((a,b)=>b[1].v-a[1].v);
+  const low=lowNotions(e);
   sc.innerHTML=`<h1 class="title">Progression</h1>
     <div class="big">
       <span class="kicker">Maîtrise globale</span>
@@ -835,6 +880,8 @@ function renderProgress(){
       <div class="stat"><div class="v" style="color:#fb923c">🔥 ${S.streak}</div><div class="l">Jours de série</div></div>
       <div class="stat"><div class="v">${S.stats.answered}</div><div class="l">Questions répondues</div></div>
       <div class="stat"><div class="v" style="color:var(--rose)">${S.stats.answered-S.stats.correct}</div><div class="l">Erreurs</div></div>
+      <div class="stat"><div class="v">${e?e.done||0:0}/25</div><div class="l">Activités faites</div></div>
+      <div class="stat"><div class="v">${S.stats.minutes} min</div><div class="l">Temps de révision</div></div>
     </div>
     <div class="card">
       <span class="kicker">Notions · ${esc(e?e.name:'')}</span>
@@ -843,6 +890,13 @@ function renderProgress(){
         <div class="mbar"><div style="width:${Math.max(4,m.v)}%;background:${MCOL(m.v)}"></div></div></div>`).join('')
         :'<p class="note">Réponds à des exercices pour voir apparaître tes notions maîtrisées.</p>'}</div>
     </div>
+    ${low.length?`<div class="card" style="border-color:rgba(251,191,36,.3)">
+      <span class="kicker" style="color:var(--gold)">À retravailler en priorité</span>
+      <div style="margin-top:12px">${low.map(([t,m],i)=>`
+        <div class="err" style="background:rgba(251,191,36,.06);border-color:rgba(251,191,36,.25);color:#e8e0cc">
+          <b>${esc(t)}</b> — ${MLV(m.v)} (${m.v} %)
+          <button class="fab" style="margin-top:8px;display:block;width:100%" onclick="notionQuizIdx(${i})">🎯 S entraîner sur cette notion</button>
+        </div>`).join('')}</div></div>`:''}
     <div class="card">
       <span class="kicker">Badges</span>
       <div class="badges" style="margin-top:12px">
@@ -850,6 +904,7 @@ function renderProgress(){
         <div class="badge ${S.badges.streak3?'':'off'}"><span>🔥</span>Série 3 jours</div>
         <div class="badge ${S.badges.perfect?'':'off'}"><span>🏆</span>Sans faute</div>
         <div class="badge ${S.badges.explorer?'':'off'}"><span>🧭</span>Explorateur</div>
+        <div class="badge ${S.badges.mastered?'':'off'}"><span>💎</span>Parcours fini</div>
       </div>
     </div>
     ${e&&e.errors.length?`<div class="card" style="border-color:rgba(251,113,133,.3)">
@@ -861,17 +916,80 @@ function renderProgress(){
 }
 function errorsQuiz(){
   const e=getCtrl(S.lastControl);if(!e||!e.errors.length)return;
-  const qs=shuffle(e.errors.slice(-8)).map(x=>({t:'qcm',cat:'Rattrapage',q:x.q,a:shuffle([x.a,'Aucune de ces réponses']),correct:0,exp:x.exp,term:''}));
-  QZ={eid:e.id,li:null,ai:null,qs,i:0,score:0,sel:null,lock:false,err:true};
+  const qs=shuffle(e.errors.slice(-8)).map(x=>{
+    const opts=shuffle([x.a,'Aucune de ces réponses']);
+    return {t:'qcm',cat:'Rattrapage',q:x.q,a:opts,correct:opts.indexOf(x.a),exp:x.exp,term:''};
+  });
+  openQuizSheet(qs,'Rattrapage ciblé','#fb7185');
+}
+function notionQuiz(term){
+  const e=getCtrl(S.lastControl);if(!e)return;
+  let qs=buildPool(e).filter(q=>q.term===term);
+  if(!qs.length)qs=buildQuestions(e);
+  openQuizSheet(qs.slice(0,5),'Notion : '+term,'#8b5cf6');
+}
+function openQuizSheet(qs,kicker,color){
+  const e=getCtrl(S.lastControl);
+  QZ={eid:e.id,li:null,ai:null,qs,i:0,score:0,sel:null,lock:false,err:true,combo:0};
   $('quizSheet').innerHTML=`
-    <div class="sheet-head"><span class="kicker">Rattrapage ciblé</span><button class="close" onclick="quitQuiz()">✕</button></div>
+    <div class="sheet-head"><span class="kicker">${esc(kicker)}</span><button class="close" onclick="quitQuiz()">✕</button></div>
     <div style="display:flex;align-items:center;gap:12px">
       <div class="qring"><svg width="46" height="46"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/>
-      <circle id="qarc" cx="23" cy="23" r="20" fill="none" stroke="#fb7185" stroke-width="4" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="125.6" style="transition:stroke-dashoffset .4s"/></svg>
+      <circle id="qarc" cx="23" cy="23" r="20" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="125.6" style="transition:stroke-dashoffset .4s"/></svg>
       <span class="v" id="qv">1/${qs.length}</span></div>
       <div><div style="font-size:12.5px;font-weight:800" id="qcat"></div><div style="font-size:11px;color:var(--mut);font-weight:600" id="qscore">Score : 0</div></div></div>
     <div id="qzone"></div>`;
   $('quizOverlay').classList.add('open');renderQ();
+}
+function openRead(eid,li,ai){
+  const e=getCtrl(eid);const a=e.levels[li].acts[ai];const c=getCourse(e.subjectId,e.courseId);
+  const lines=c?c.lesson:[];
+  $('formSheet').innerHTML=`
+    <div class="sheet-head"><h3>📖 ${esc(a.n)}</h3><button class="close" onclick="closeOv('formOverlay')">✕</button></div>
+    <p class="sub">Lis bien chaque point : tu les retrouveras dans les QCM.</p>
+    ${lines.map(l=>{const ci=l.indexOf(':');const head=ci>0?l.slice(0,ci):'';const rest=ci>0?l.slice(ci+1).trim():l;
+      return `<div class="err" style="background:rgba(139,92,246,.07);border-color:rgba(139,92,246,.25);color:#d5d9ea"><b style="color:#c4b5fd">${esc(head)}</b> ${esc(rest)}</div>`}).join('')}
+    <button class="btn" onclick="finishRead('${eid}',${li},${ai})">✅ J ai lu et compris (+${a.xp} XP)</button>
+    <button class="btn ghost" style="margin-top:8px" onclick="closeOv('formOverlay')">Plus tard</button>`;
+  $('formOverlay').classList.add('open');
+}
+function finishRead(eid,li,ai){
+  closeOv('formOverlay');markDone(eid,li,ai);addXP(getCtrl(eid).levels[li].acts[ai].xp);
+  renderParcours();toast('✅ Lecture terminée !');
+}
+function openHearts(){
+  if(S.hearts>=5){toast('❤️ Tes vies sont au maximum !');return}
+  const can=S.xp>=20;
+  $('formSheet').innerHTML=`
+    <div class="sheet-head"><h3>💖 Tes vies</h3><button class="close" onclick="closeOv('formOverlay')">✕</button></div>
+    <div style="font-size:38px;text-align:center;margin:16px 0;letter-spacing:6px">${'❤️'.repeat(S.hearts)}${'🖤'.repeat(5-S.hearts)}</div>
+    <p class="sub" style="text-align:center">Les modes de compréhension ne coûtent pas de vies. Tu récupères 5 vies chaque jour.</p>
+    ${can?`<button class="btn" onclick="S.hearts=5;S.xp-=20;updateTop();save();closeOv('formOverlay');renderParcours();toast('💖 Vies restaurées !')">Utiliser 20 XP · restaurer toutes tes vies</button>`
+      :`<p class="note">Gagne ${20-S.xp} XP de plus pour pouvoir restaurer tes vies.</p>`}
+    <button class="btn ghost" style="margin-top:8px" onclick="closeOv('formOverlay')">Fermer</button>`;
+  $('formOverlay').classList.add('open');
+}
+function openProfile(){
+  const lvl=1+Math.floor(S.xp/150),into=S.xp%150;
+  const titles=['Débutant','Apprenti','Étudiant','Érudit','Maître','Légende'];
+  const title=titles[Math.min(titles.length-1,lvl-1)];
+  $('formSheet').innerHTML=`
+    <div class="sheet-head"><h3>👤 Mon profil</h3><button class="close" onclick="closeOv('formOverlay')">✕</button></div>
+    <div class="big" style="margin:14px 0;padding:18px;text-align:center">
+      <div class="pct" style="font-size:34px">Niveau ${lvl}</div>
+      <p class="sub" style="margin:2px 0 12px">${title} · ${S.xp} XP au total</p>
+      <div class="track"><div style="width:${Math.round(into/150*100)}%"></div></div>
+      <p class="note" style="margin:6px 0 0">${150-into} XP avant le niveau ${lvl+1}</p>
+    </div>
+    <div class="grid2">
+      <div class="stat"><div class="v">🔥 ${S.streak}</div><div class="l">Jours de série</div></div>
+      <div class="stat"><div class="v">${S.stats.minutes} min</div><div class="l">Temps de révision</div></div>
+      <div class="stat"><div class="v">${S.subjects.length}</div><div class="l">Matières</div></div>
+      <div class="stat"><div class="v">${S.controls.length}</div><div class="l">Contrôles</div></div>
+    </div>
+    <button class="btn ghost danger" style="margin-top:4px" onclick="if(confirm('Réinitialiser tout l aperçu (matières, contrôles, progression) ?')){localStorage.removeItem('scolazio_v3');location.reload()}">🔄 Réinitialiser l aperçu</button>
+    <button class="btn ghost" style="margin-top:8px" onclick="closeOv('formOverlay')">Fermer</button>`;
+  $('formOverlay').classList.add('open');
 }
 
 /* ---------- écran CONTRÔLES ---------- */
@@ -939,7 +1057,7 @@ function ctrlDelete(id){
 /* ---------- assistant de création (4 étapes) ---------- */
 let W=null;
 function startWizard(sid,cid){
-  W={step:1,sid:sid||S.subjects[0]?sid:'',newSub:false,subName:'',icon:'📐',color:'#8b5cf6',
+  W={step:1,sid:sid||'',newSub:false,subName:'',icon:'📐',color:'#8b5cf6',
      title:'',docs:[],date:'',target:'18/20',minutes:20,difficulties:'',courseId:cid||''};
   renderWizard();
 }
@@ -957,16 +1075,22 @@ function renderWizard(){
     body=`<span class="kicker">Étape 1 · Le cours</span>
       <div class="card" style="margin-top:10px">
         <div class="field"><label>Matière</label>
-          <select class="input" onchange="W.sid=this.value;W.newSub=this.value==='__new';renderWizard()">
+          <select class="input" onchange="W.sid=this.value;W.newSub=this.value==='__new';W.courseId='';renderWizard()">
             <option value="__new" ${W.newSub||!S.subjects.length?'selected':''}>➕ Nouvelle matière…</option>
             ${S.subjects.map(s=>`<option value="${s.id}" ${W.sid===s.id?'selected':''}>${s.icon} ${esc(s.name)}</option>`).join('')}
           </select></div>
         ${W.newSub||!S.subjects.length?`
         <div class="field"><label>Nom de la nouvelle matière</label>
           <input class="input" value="${esc(W.subName)}" oninput="W.subName=this.value" placeholder="Ex : Physique-Chimie"></div>
-        <div class="field"><label>Icône</label><div class="colors">${ICONS.slice(0,6).map(i=>`<button class="cdot ${W.icon===i?'sel':''}" style="background:rgba(255,255,255,.08);font-size:16px" onclick="W.icon='${i}';renderWizard()">${i}</button>`).join('')}</div></div>`:''}
-        <div class="field"><label>Titre du cours</label>
-          <input class="input" value="${esc(W.title)}" oninput="W.title=this.value" placeholder="Ex : Le théorème de Thalès"></div>
+        <div class="field"><label>Icône</label><div class="colors">${ICONS.slice(0,6).map(i=>`<button class="cdot ${W.icon===i?'sel':''}" style="background:rgba(255,255,255,.08);font-size:16px" onclick="W.icon='${i}';renderWizard()">${i}</button>`).join('')}</div></div>`
+        :(getSub(W.sid)?`
+        <div class="field"><label>Cours existant ou nouveau</label>
+          <select class="input" onchange="W.courseId=this.value">
+            <option value="">➕ Nouveau cours…</option>
+            ${getSub(W.sid).courses.map(c=>`<option value="${c.id}" ${W.courseId===c.id?'selected':''}>${esc(c.title)}</option>`).join('')}
+          </select></div>`:'')}
+        <div class="field"><label>Titre du cours${W.courseId?' (déjà choisi ci-dessus)':''}</label>
+          <input class="input" value="${esc(W.title)}" oninput="W.title=this.value" placeholder="Ex : Le théorème de Thalès" ${W.courseId?'disabled':''}></div>
         <div class="field"><label>Documents du cours</label>
           <div style="margin-bottom:10px">${W.docs.map(d=>`<span class="doc">📎 ${esc(d)}</span>`).join('')||'<span class="note" style="margin:0">Aucun document importé</span>'}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1015,8 +1139,9 @@ function renderWizard(){
 function wNext(){
   if(W.step===1){
     if((W.newSub||!S.subjects.length)&&!W.subName.trim()){toast('⚠️ Donne un nom à la nouvelle matière');return}
-    if(!W.newSub&&!W.sid){W.sid=S.subjects[0].id}
-    if(!W.title.trim()){toast('⚠️ Donne un titre au cours');return}
+    if(!W.newSub&&W.sid&&W.courseId){W.title=getCourse(W.sid,W.courseId).title}
+    else if(!W.newSub&&!W.sid){W.sid=S.subjects[0].id}
+    if(!W.title.trim()&&!W.courseId){toast('⚠️ Donne un titre au cours');return}
   }
   if(W.step===2&&!W.date){toast('⚠️ Choisis la date du contrôle');return}
   W.step++;renderWizard();
@@ -1071,7 +1196,7 @@ function finishGen(){
 
 /* ---------- init ---------- */
 stars();
-$('xpv').textContent=S.xp;$('hpv').textContent=S.hearts;$('stv').textContent=S.streak;
+updateTop();
 renderParcours();
 </script>
 </body>
