@@ -445,6 +445,27 @@ h1.title{background:linear-gradient(90deg,#ece7ff,#c3b2ff,#8be0ff,#ece7ff);backg
 details.lrow summary::-webkit-details-marker{display:none}
 details.lrow summary::before{content:'▸ ';color:#a78bfa}
 details.lrow[open] summary::before{content:'▾ '}
+.input,select.input,textarea.input{box-sizing:border-box}
+select.input{max-width:100%}
+.qtop{flex-wrap:wrap}
+.qhearts{flex-shrink:0}
+.qprompt,.lbody,.choice{overflow-wrap:break-word}
+.pniv-l{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hero .tag{max-width:100%;overflow-wrap:anywhere}
+#genWait .btn{min-width:0}
+.qin-v0{animation-name:qslide}
+.qin-v1{animation-name:qzoom}
+.qin-v2{animation-name:qflip}
+@keyframes qzoom{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes qflip{from{transform:perspective(700px) rotateY(16deg);opacity:0}to{transform:perspective(700px) rotateY(0);opacity:1}}
+.qin-anim{animation-duration:.34s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+.lifeloss{position:absolute;inset:0;z-index:70;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.lifeloss .big{font-size:112px;animation:lldrop 1s cubic-bezier(.3,0,.7,1) both;filter:drop-shadow(0 8px 24px rgba(244,63,94,.6))}
+.lifeloss .vig{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,transparent 38%,rgba(244,63,94,.42) 100%);animation:llvig .95s ease both}
+@keyframes lldrop{0%{transform:scale(.5) rotate(-10deg);opacity:0}22%{transform:scale(1.18) rotate(4deg);opacity:1}65%{transform:scale(1) translateY(-4px);opacity:1}100%{transform:translateY(90px) rotate(14deg) scale(.85);opacity:0}}
+@keyframes llvig{0%{opacity:0}28%{opacity:1}100%{opacity:0}}
+.shake{animation:pshake .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes pshake{0%,100%{transform:translateX(0)}18%{transform:translateX(-10px)}36%{transform:translateX(9px)}54%{transform:translateX(-6px)}72%{transform:translateX(4px)}86%{transform:translateX(-2px)}}
 #printArea{display:none}
 @media print{
   body *{visibility:hidden}
@@ -646,6 +667,8 @@ const LEVELS_DEF=[
 const NIV_LABELS=['Level 1','Level 2','Level 3','Level 4','Level 5 · Bilan'];
 const EXAM_PARTS=['Partie 1 · Questions de cours','Partie 2 · Documents','Partie 3 · Exercices','Partie 4 · Problème','Partie 5 · Épreuve finale'];
 function nivLabel(pi,ni){return pi===4?EXAM_PARTS[ni]:NIV_LABELS[ni]}
+const EXAM_SHORT=['Q. de cours','Documents','Exercices','Problème','Épreuve finale'];
+function nivShort(pi,ni){return pi===4?EXAM_SHORT[ni]:NIV_LABELS[ni]}
 function mkNiv(){return Array.from({length:5},(_,j)=>({st:j===0?'avail':'locked'}))}
 if(!S.badges)S.badges={first:false,streak3:true,perfect:false,explorer:false};
 if(S.badges.mastered===undefined)S.badges.mastered=false;
@@ -873,7 +896,7 @@ function renderPview(eid,pi){
     const txt=n.st==='locked'?'🔒':n.st==='done'?'✓':pend?'⏸':ni+1;
     orbs+=`<div class="pniv-w" style="left:${x}px;top:${y}px">
       <button class="pniv ${cls}${just?' just-open':''}${pend?' pending':''}" data-ni="${ni}" onclick="nivClick('${eid}',${pi},${ni})">${txt}${just?'<span class="mini-unlock">🔓</span>':''}</button>
-      <span class="pniv-l">${pend?'Reprendre':nivLabel(pi,ni)}</span></div>`;
+      <span class="pniv-l">${pend?'Reprendre':nivShort(pi,ni)}</span></div>`;
   });
   $('scr-pview').innerHTML=`<button class="pvx" onclick="closePview()" aria-label="Fermer">✕</button>
     <button class="back" onclick="closePview()">← Parcours</button>
@@ -938,6 +961,14 @@ function fxBigCombo(n){const ph=$('phone');const d=document.createElement('div')
     <div class="unlock-title" style="font-size:30px;margin-top:6px">x${n} D'AFFILÉE !</div>
     <p class="sub unlock-sub" style="margin-top:8px">Bonus +5 XP · tu es en feu</p>`;
   ph.appendChild(d);confetti(34);setTimeout(()=>d.remove(),1900)}
+function fxLifeLoss(){
+  const ph=$('phone');if(!ph)return;
+  const d=document.createElement('div');d.className='lifeloss';
+  d.innerHTML='<div class="vig"></div><div class="big">💔</div>';
+  ph.appendChild(d);
+  ph.classList.remove('shake');void ph.offsetWidth;ph.classList.add('shake');
+  setTimeout(()=>{d.remove();ph.classList.remove('shake')},1050);
+}
 function qHearts(){const qh=$('qhearts');if(qh)qh.textContent='❤️'.repeat(S.hearts)+'🖤'.repeat(Math.max(0,5-S.hearts))}
 function savePending(adv){
   if(!QZ||QZ.pi==null||QZ.recup)return;
@@ -956,11 +987,12 @@ function startNiveau(eid,pi,ni){
     resume=true;delete n.pending;save();
     setTimeout(()=>toast('⏯️ Reprise : d abord tes erreurs, puis la suite !'),600);
   }else{
-    const built=buildNiveauQs(e,pi,ni);
-    qs=built;
+    const ai=(e.aiQs&&e.aiQs['p'+pi]&&e.aiQs['p'+pi][ni]);
+    if(ai&&ai.qs&&ai.qs.length>=4){qs=shuffle(ai.qs.slice());qs.cards=(ai.cards||[]).slice();qs.byAI=true}
+    else{const built=buildNiveauQs(e,pi,ni);qs=built}
   }
-  QZ={eid,pi,ni,qs,i:0,score:0,combo:0,xp:0,lives:0,start:Date.now(),sel:null,lock:false,wrong:[],resume,intro:!resume&&qs.cards&&qs.cards.length>0,cards:qs.cards||[]};
-  quizShell(`P${pi+1} · ${e.levels[pi].name} · ${resume?'⏯ Reprendre':nivLabel(pi,ni)}`,pi===4?'#fbbf24':'#8b5cf6',ni===4);
+  QZ={eid,pi,ni,qs,i:0,score:0,combo:0,xp:0,lives:0,start:Date.now(),sel:null,lock:false,wrong:[],resume,intro:!resume&&qs.cards&&qs.cards.length>0,cards:qs.cards||[],byAI:!!qs.byAI};
+  quizShell(`P${pi+1} · ${e.levels[pi].name} · ${QZ.byAI?'🤖 ':''}${resume?'⏯ Reprendre':nivLabel(pi,ni)}`,pi===4?'#fbbf24':'#8b5cf6',ni===4);
   $('quizOverlay').classList.add('open','full');
   if(pi===4){const pm=Math.round((e.examMin||60)/5)*60*1000;QZ.exam={part:ni+1,dur:pm,end:Date.now()+pm};startExamTimer()}
   if(QZ.intro){$('qv').textContent='📖';renderIntro()}else renderQ();
@@ -1078,7 +1110,8 @@ function renderQ(){
   const kc=KC[q.kind]||['❓','#8b93ab'];
   $('qcat').innerHTML=`<span style="color:${kc[1]}">${kc[0]} ${esc(q.cat)}</span>`;
   const z=$('qzone');
-  z.classList.remove('qin-anim');void z.offsetWidth;z.classList.add('qin-anim');
+  const v=(QZ.pi*7+QZ.ni*3+QZ.i)%3;
+  z.classList.remove('qin-anim','qin-v0','qin-v1','qin-v2');void z.offsetWidth;z.classList.add('qin-anim','qin-v'+v);
   if(q.t==='vf'){
     z.innerHTML=`<div class="qprompt">${esc(q.q)}</div>
       <div class="vfgrid">
@@ -1129,7 +1162,7 @@ function feedback(ok,q){
     }
     fxFlash('flash-ok');qHearts()}
   else{QZ.combo=0;QZ.wrong.push(QZ.i);
-    if(!QZ.recup&&!QZ.place&&!QZ.exam){QZ.lives=(QZ.lives||0)+1;S.hearts=Math.max(0,S.hearts-1);save();updateTop();bump('chip-hp');
+    if(!QZ.recup&&!QZ.place&&!QZ.exam){QZ.lives=(QZ.lives||0)+1;S.hearts=Math.max(0,S.hearts-1);save();updateTop();bump('chip-hp');fxLifeLoss();
       const qh=$('qhearts');if(qh){qHearts();qh.classList.remove('bump');void qh.offsetWidth;qh.classList.add('bump')}}
     fxFlash('flash-ko');
     if(!QZ.recup&&S.hearts===0){savePending(true);endNoLives();return}}
@@ -1812,6 +1845,41 @@ function aiGenLesson(texts){
     return lines.slice(0,40);
   });
 }
+function aiMapQ(q){
+  if(!q||!q.q)return null;
+  const base={cat:'IA · '+({vf:'Vrai ou faux',qcm:'QCM',cloze:'Texte à trous',open:'Question ouverte'}[q.type]||'Quiz'),exp:q.exp||'Relis ta leçon : la réponse s y trouve.',term:''};
+  if(q.type==='vf'){const ok=String(q.answer).toLowerCase().indexOf('vrai')>=0||q.answer===true;return Object.assign(base,{kind:'vf',t:'vf',q:String(q.q).slice(0,300),a:['Vrai','Faux'],correct:ok?0:1})}
+  if(q.type==='qcm'){const a=(q.choices||[]).map(x=>String(x).slice(0,140)).slice(0,6);if(a.length<2)return null;let ci=typeof q.answer==='number'?q.answer:a.findIndex(x=>x===String(q.answer));if(ci<0||ci>=a.length)ci=0;return Object.assign(base,{kind:'qcm',t:'qcm',q:String(q.q).slice(0,300),a,correct:ci})}
+  if(q.type==='cloze'){if(!q.answer)return null;return Object.assign(base,{kind:'cloze',t:'input',q:String(q.q).slice(0,300),expect:String(q.answer).slice(0,60)})}
+  if(q.type==='open')return Object.assign(base,{kind:'open',t:'input',open:true,q:String(q.q).slice(0,300),expect:String(q.answer||'').slice(0,120)});
+  return null;
+}
+function aiGenParcours(eid,pi){
+  const e=getCtrl(eid);const c=getCourse(e.subjectId,e.courseId);
+  if(!c||!c.lesson||c.lesson.length<3)return Promise.reject(new Error('leçon indisponible'));
+  const spec=[
+    'Niveau 1: d abord 1 à 3 cartes d explication (points essentiels), puis des questions très simples pour vérifier la compréhension',
+    'Niveau 2: UNIQUEMENT les mots-clés et définitions du cours : associations terme/définition, textes à trous, reconnaître la bonne définition',
+    'Niveau 3: contrôle de tout ce qui précède, avec des exercices plus difficiles (intrus, raisonnement)',
+    'Niveau 4: approfondir : liens entre les notions, pourquoi c est correct, pièges classiques, questions ouvertes de réflexion',
+    'Niveau 5: bilan global qui reprend toute la leçon'
+  ][pi];
+  const prompt='Voici la leçon extraite des documents de l élève (photos et texte) :\n\n'+c.lesson.join('\n').slice(0,9000)+'\n\nTu crées le parcours de révision « '+LEVELS_DEF[pi].name+' » à partir de CE COURS UNIQUEMENT (n invente aucune information absente). Contraintes : '+spec+'.\nRéponds UNIQUEMENT avec un JSON valide, sans texte autour, de la forme exacte :\n{"levels":[{"cards":[{"term":"terme","def":"détail","tag":"Définition"}],"qs":[{"type":"vf","q":"énoncé","answer":"Vrai","exp":"explication"},{"type":"qcm","q":"question","choices":["a","b","c"],"answer":1,"exp":"explication"},{"type":"cloze","q":"phrase avec ␣␣␣␣","answer":"mot attendu","exp":"explication"},{"type":"open","q":"question ouverte","answer":"réponse attendue en quelques mots","exp":"explication"}]}]}\nExactement 5 niveaux. 6 questions par niveau, types variés (mélange vf, qcm, cloze, open). Cartes uniquement pour les niveaux 1 et 2.';
+  return aiCall([{role:'user',content:prompt}],{max:3800,temp:0.3}).then(r=>{
+    const m=r.match(/\{[\s\S]*\}/);
+    if(!m)throw new Error('réponse IA non exploitable');
+    const j=JSON.parse(m[0]);
+    const out={};
+    (j.levels||[]).slice(0,5).forEach((lv,ni)=>{
+      if(!lv)return;
+      const qs=(lv.qs||[]).map(aiMapQ).filter(Boolean).slice(0,12);
+      const cards=(lv.cards||[]).filter(cd=>cd&&cd.term&&cd.def).slice(0,4).map(cd=>({term:String(cd.term).slice(0,80),def:String(cd.def).slice(0,220),tag:String(cd.tag||'Définition')}));
+      if(qs.length>=4)out[ni]={qs,cards};
+    });
+    if(!Object.keys(out).length)throw new Error('contenu IA vide');
+    return out;
+  });
+}
 function runAiGen(eid,c){
   const e=getCtrl(eid);
   const files=(W&&W.files?W.files:[]).filter(f=>f.type&&f.type.indexOf('image')===0);
@@ -1836,11 +1904,23 @@ function runAiGen(eid,c){
     if(!e2)return;
     const c2=getCourse(e2.subjectId,e2.courseId);
     if(c2){c2.lesson=lines;save()}
-    if(getCtrl(eid)){getCtrl(eid).aiDone=true;save()}
-    setSt('✅ IA : cours analysé, questions générées !');
-    if(e2.gen)e2.gen.end=Math.min(e2.gen.end,Date.now()+2500);
-    save();
-    toast('🤖 IA : ton cours a été analysé avec succès !');
+    const e3=getCtrl(eid);if(e3){e3.aiDone=true;save()}
+    let ch=Promise.resolve();let doneP=0;
+    for(let pi=0;pi<5;pi++){
+      const P=pi;
+      ch=ch.then(()=>aiGenParcours(eid,P)).then(out=>{
+        const e4=getCtrl(eid);if(!e4)return;
+        e4.aiQs=e4.aiQs||{};e4.aiQs['p'+P]=out;doneP++;save();
+        setSt('🤖 IA : quiz créés ('+doneP+'/5 parcours)…');
+      }).catch(()=>{});
+    }
+    return ch.then(()=>{
+      const e5=getCtrl(eid);
+      setSt(doneP===5?'✅ IA : les 5 parcours et leurs quiz sont prêts !':'✅ IA : '+doneP+'/5 parcours générés (le reste par le moteur local)');
+      if(e5&&e5.gen)e5.gen.end=Math.min(e5.gen.end,Date.now()+2500);
+      save();
+      toast('🤖 IA : '+doneP+'/5 parcours créés à partir de TES documents !');
+    });
   }).catch(err=>{
     setSt('⚠️ IA indisponible ('+err.message+') — mode démo');
     toast('⚠️ IA : '+err.message+'. Parcours généré en mode démo.');
