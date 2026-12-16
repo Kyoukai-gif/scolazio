@@ -261,6 +261,15 @@
   .subj .sw::after{content:"";position:absolute;inset:0;border-radius:17px;background:inherit;filter:blur(14px);opacity:.5;z-index:-1}
   .subj .nm{font-weight:800;font-size:15px}.subj .ct{font-size:11.5px;color:var(--mut);font-weight:600;margin-top:2px}
   .arrow{color:var(--dim);font-weight:900}
+  .lrows{display:flex;flex-direction:column;gap:9px}
+  .lrow{position:relative;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:14px;
+    padding:11px 13px 11px 17px;overflow:hidden;animation:qslide .35s cubic-bezier(.22,1,.36,1) both}
+  .lrow::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--lc,#a78bfa)}
+  .ltag{display:inline-block;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--lc,#a78bfa);border:1px solid var(--lc,#a78bfa);border-radius:999px;padding:2px 9px;margin-bottom:7px;opacity:.95}
+  .lbody{font-size:13.5px;line-height:1.55}
+  .lbody b{color:#fff}
+  .lbody span{color:#c7cce0}
   .lesson-box{background:rgba(139,92,246,.07);border:1px solid rgba(139,92,246,.22);border-radius:17px;padding:15px;
     font-size:13px;line-height:1.65;white-space:pre-wrap;max-height:190px;overflow-y:auto;color:#d5d9ea;scrollbar-width:none}
   .lesson-box::-webkit-scrollbar{display:none}
@@ -909,7 +918,10 @@ function renderIntro(){
   $('qcat').textContent='Courtes explications';
   $('qzone').innerHTML=`<span class="kicker" style="color:#c4b5fd">📖 À retenir avant de commencer</span>
     <div class="qprompt" style="font-size:16px;margin:12px 0 16px">${QZ.pi===0?'Voici les points clés de cette partie de ta leçon. Lis-les bien : les questions arrivent juste après.':'Petit rappel de cette partie de la leçon avant de continuer.'}</div>
-    ${cards.map(cd=>`<div class="err" style="background:rgba(139,92,246,.07);border-color:rgba(139,92,246,.25);color:#d5d9ea;text-align:left"><b style="color:#c4b5fd">${esc(cd.term)}</b> — ${esc(cd.def)}</div>`).join('')}
+    <div class="lrows" style="margin:4px 0 4px">${cards.map(cd=>{
+      const key=(cd.tag||'').toLowerCase().replace(/é/g,'e');
+      const t=TAGSTYLE[key]||['📌',cd.tag||'À retenir','#a78bfa'];
+      return `<div class="lrow" style="--lc:${t[2]}"><span class="ltag">${t[0]} ${t[1]}</span><div class="lbody"><b>${esc(cd.term)}</b> <span>${esc(cd.def)}</span></div></div>`}).join('')}</div>
     <button class="btn" style="margin-top:18px" onclick="QZ.intro=false;renderQ()">C est parti →</button>`;
 }
 function unlockFx(nextName){
@@ -1093,6 +1105,24 @@ function tpl(kind,i,extra){
   const arr=TPL[kind];return arr[(i*7+(extra||0))%arr.length];
 }
 let POOLPAIRS=[];
+const TAGSTYLE={definition:['📕','Définition','#818cf8'],formule:['🧮','Formule','#22d3ee'],methode:['🪜','Méthode','#34d399'],exemple:['🔎','Exemple','#fbbf24'],attention:['⚠️','Attention','#fb7185'],date:['📅','Date','#c084fc'],personnage:['👤','Personnage','#f472b6'],regle:['📐','Règle','#67e8f9'],vocabulaire:['🔤','Vocabulaire','#6ee7b7'],cause:['⬇️','Cause','#fbbf24'],consequence:['➡️','Conséquence','#34d399'],expression:['💬','Expression','#c084fc'],exception:['‼️','Exception','#fb7185'],propriete:['✨','Propriété','#a78bfa']};
+function parseLine(l){
+  const ci=l.indexOf(':');if(ci<0)return{tag:'',term:'',def:l};
+  const tag=l.slice(0,ci).trim();const rest=l.slice(ci+1).trim();
+  const di=rest.indexOf('—');
+  return{tag,term:di>0?rest.slice(0,di).trim():'',def:di>0?rest.slice(di+1).trim():rest};
+}
+function renderLessonHTML(lesson,emptyMsg){
+  if(!lesson||!lesson.length)return`<p class="note">${emptyMsg||'Leçon vide.'}</p>`;
+  return '<div class="lrows">'+lesson.map(l=>{
+    const p=parseLine(l);
+    const key=p.tag.toLowerCase().replace(/é/g,'e');
+    const t=TAGSTYLE[key]||['📌',p.tag||'À retenir','#a78bfa'];
+    return `<div class="lrow" style="--lc:${t[2]}">
+      <span class="ltag">${t[0]} ${t[1]}</span>
+      <div class="lbody">${p.term?`<b>${esc(p.term)}</b> `:''}<span>${esc(p.def)}</span></div>
+    </div>`}).join('')+'</div>';
+}
 function buildPool(e){
   const c=getCourse(e.subjectId,e.courseId);
   const lines=c?c.lesson:[];
@@ -1204,7 +1234,7 @@ function buildNiveauQs(e,pi,ni){
   while(mix.length<count&&guard++<12)mix=mix.concat(shuffle(focus).slice(0,count-mix.length));
   const qs=shuffle(mix).slice(0,count);
   const fterms=[...new Set(focus.map(q=>q.term))].slice(0,Math.max(prof.cards,0));
-  qs.cards=fterms.map(t=>POOLPAIRS.find(p=>p.term===t)).filter(Boolean).map(p=>({term:p.term,def:p.def}));
+  qs.cards=fterms.map(t=>POOLPAIRS.find(p=>p.term===t)).filter(Boolean).map(p=>({term:p.term,def:p.def,tag:p.tag}));
   return qs;
 }
 function pickQs(e,li){
@@ -1337,7 +1367,7 @@ function openCourse(sid,cid){
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <span class="kicker">Leçon</span><button class="fab" onclick="editLesson('${sid}','${cid}')">✏️ Modifier</button></div>
-      <div class="lesson-box">${esc(c.lesson.join('\n'))||'Leçon vide — clique sur Modifier.'}</div>
+      <div>${renderLessonHTML(c.lesson,'Leçon vide — clique sur Modifier.')}</div>
     </div>
     <div class="card">
       <span class="kicker">Contrôles associés</span>
