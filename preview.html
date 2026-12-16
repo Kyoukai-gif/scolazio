@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#070912;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.07);
-    --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
+    --bg:#0b0e21;--card:rgba(255,255,255,.07);--card2:rgba(255,255,255,.11);
+    --line:rgba(255,255,255,.13);--line2:rgba(255,255,255,.2);
     --ink:#eef0f8;--mut:#8b93ab;--dim:#5b6278;
     --vio:#8b5cf6;--ind:#6366f1;--cyan:#22d3ee;--mint:#34d399;--gold:#fbbf24;--rose:#fb7185;
     --grad:linear-gradient(120deg,#a78bfa,#818cf8 45%,#22d3ee);
@@ -26,11 +26,12 @@
     border:9px solid #10121e;box-shadow:0 40px 90px rgba(10,8,40,.5),0 0 0 1px rgba(255,255,255,.06);
     overflow:hidden;display:flex;flex-direction:column;position:relative;isolation:isolate}
   /* aurores de fond */
-  .aur{position:absolute;border-radius:50%;filter:blur(70px);opacity:.66;z-index:0;pointer-events:none}
+  .aur{position:absolute;border-radius:50%;filter:blur(70px);opacity:.8;z-index:0;pointer-events:none}
   .aur.a{width:340px;height:340px;background:radial-gradient(circle,#8b5cf6,transparent 65%);top:-120px;left:-90px;animation:drift1 14s ease-in-out infinite alternate}
   .aur.b{width:300px;height:300px;background:radial-gradient(circle,#22d3ee,transparent 65%);top:22%;right:-110px;animation:drift2 17s ease-in-out infinite alternate}
   .aur.c{width:280px;height:280px;background:radial-gradient(circle,#a855f7,transparent 65%);bottom:-100px;left:-60px;animation:drift1 19s ease-in-out infinite alternate-reverse}
-  .aur.d{width:260px;height:260px;background:radial-gradient(circle,#fbbf24,transparent 65%);top:46%;left:-110px;opacity:.3;animation:drift2 23s ease-in-out infinite alternate}
+  .aur.d{width:260px;height:260px;background:radial-gradient(circle,#fbbf24,transparent 65%);top:46%;left:-110px;opacity:.4;animation:drift2 23s ease-in-out infinite alternate}
+  .aur.e{width:300px;height:300px;background:radial-gradient(circle,#34d399,transparent 65%);bottom:16%;right:-120px;opacity:.3;animation:drift1 25s ease-in-out infinite alternate-reverse}
   @keyframes drift1{to{transform:translate(60px,50px) scale(1.15)}}
   @keyframes drift2{to{transform:translate(-50px,-60px) scale(1.1)}}
   .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.18;z-index:0;animation:twk 3.4s ease-in-out infinite}
@@ -51,6 +52,9 @@
   .gchip{display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;cursor:pointer;
     background:var(--card);border:1px solid var(--line);backdrop-filter:blur(6px)}
   .gchip.xp b{color:var(--gold)}.gchip.hp b{color:var(--rose)}.gchip.st b{color:#fb923c}
+  .gchip.xp{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+  .gchip.hp{border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.08)}
+  .gchip.st{border-color:rgba(251,146,60,.4);background:rgba(251,146,60,.08)}
   .gchip.bump{animation:bump .55s cubic-bezier(.34,1.56,.64,1)}
   @keyframes bump{40%{transform:scale(1.22)}}
   .avatar{width:33px;height:33px;border-radius:50%;background:var(--card2);border:1px solid var(--line2);
@@ -81,7 +85,7 @@
   .btn{position:relative;display:block;width:100%;border:none;cursor:pointer;text-align:center;overflow:hidden;
     background:var(--grad);color:#0a0c18;font-weight:900;text-transform:uppercase;letter-spacing:.06em;
     padding:16px;border-radius:17px;font-size:13.5px;font-family:inherit;transition:transform .08s,box-shadow .2s;
-    box-shadow:0 8px 26px rgba(124,92,246,.4)}
+    box-shadow:0 8px 30px rgba(139,92,246,.55),0 0 18px rgba(34,211,238,.18)}
   .btn::before{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;
     background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:sheen 3.4s ease-in-out infinite}
   @keyframes sheen{0%,55%{left:-80%}85%,100%{left:130%}}
@@ -98,8 +102,8 @@
 
   /* ---------- hero ---------- */
   .hero{position:relative;border-radius:28px;padding:22px;margin:8px 0 14px;overflow:hidden;
-    background:linear-gradient(150deg,rgba(124,58,237,.32),rgba(34,211,238,.12) 60%,rgba(255,255,255,.03));
-    border:1px solid rgba(139,92,246,.3);box-shadow:0 18px 44px rgba(10,8,40,.5)}
+    background:linear-gradient(150deg,rgba(139,92,246,.5),rgba(34,211,238,.22) 58%,rgba(251,191,36,.08));
+    border:1px solid rgba(167,139,250,.45);box-shadow:0 18px 44px rgba(10,8,40,.5)}
   .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(40px);opacity:.5;pointer-events:none}
   .hero::before{width:190px;height:190px;background:#7c3aed;top:-70px;right:-40px;animation:drift1 9s ease-in-out infinite alternate}
   .hero::after{width:150px;height:150px;background:#0e7490;bottom:-60px;left:-30px;animation:drift2 11s ease-in-out infinite alternate}
@@ -115,34 +119,15 @@
     background:var(--grad);background-size:200% 100%;animation:gshift 4s ease-in-out infinite}
   .gchip.xp{animation:xpPulse 3.4s ease-in-out infinite}
   @keyframes xpPulse{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}50%{box-shadow:0 0 14px 2px rgba(251,191,36,.3)}}
-  .acc-card{background:var(--card2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-  .acc-head{display:flex;align-items:center;gap:13px;padding:15px 16px}
-  .acc-ava{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(34,211,238,.18));
-    display:flex;align-items:center;justify-content:center;font-size:27px;cursor:pointer;transition:transform .15s}
-  .acc-ava:active{transform:scale(.9)}
-  .acc-id{flex:1;min-width:0;cursor:pointer}
-  .acc-name{font-weight:900;font-size:16px}
-  .acc-mail{font-size:12px;color:var(--mut);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .acc-lvl{text-align:center;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.3);border-radius:12px;padding:8px 13px}
-  .acc-lvl b{display:block;font-size:20px;color:#c4b5fd}
-  .acc-lvl span{font-size:9px;font-weight:800;letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
-  .acc-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:10px 0 4px}
-  .acc-stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 6px;text-align:center}
-  .acc-stat b{display:block;font-size:16px}
-  .acc-stat span{font-size:9.5px;font-weight:800;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
-  .acc-sec{font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:16px 2px 7px}
-  .acc-list{padding:2px 0}
-  .acc-row{display:flex;align-items:center;gap:12px;padding:13px 15px;border-bottom:1px solid var(--line)}
-  .acc-row:last-child{border-bottom:none}
-  .acc-row>span:first-child{font-size:17px}
-  .acc-grow{flex:1;min-width:0}
-  .acc-grow b{display:block;font-size:13.5px;font-weight:800}
-  .acc-grow small{display:block;font-size:11px;color:var(--mut);margin-top:2px}
-  .acc-btn{background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35);color:#c4b5fd;font-weight:800;
-    font-size:12.5px;padding:9px 14px;border-radius:10px;cursor:pointer;font-family:inherit;transition:all .15s}
-  .acc-btn:active{transform:scale(.95)}
-  .acc-btn-main{width:100%;background:var(--vio);color:#fff;border:none;padding:13px;margin-top:10px;font-size:14px}
-  .acc-col{flex-direction:column;align-items:stretch;gap:9px}
+  .mini{font-size:13.5px;color:var(--ink)}
+  .mini-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+  .mini-line:last-child{border-bottom:none}
+  .mini-name{font-weight:700}
+  .mini-dim{color:var(--mut);font-size:12.5px;text-align:right}
+  .mini-row{display:flex;align-items:center;gap:10px}
+  .mini-link{background:none;border:none;color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:700;
+    cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2)}
+  .mini-form{display:flex;flex-direction:column;gap:8px;padding:4px 2px 12px;border-bottom:1px solid var(--line)}
   .track>div{height:100%;background:var(--grad);border-radius:999px;position:relative;transition:width 1.1s cubic-bezier(.22,1,.36,1)}
   .track>div::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);
     animation:sheen 2.6s ease-in-out infinite;background-size:200% 100%}
@@ -320,7 +305,7 @@
     display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;
     font-weight:800;color:var(--dim);font-family:inherit;border-radius:18px;transition:all .2s}
   .nav button .ic{font-size:21px;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
-  .nav button.on{color:var(--ink);background:rgba(139,92,246,.16);box-shadow:0 0 18px rgba(139,92,246,.14) inset}
+  .nav button.on{color:#fff;background:linear-gradient(160deg,rgba(139,92,246,.42),rgba(34,211,238,.22));box-shadow:0 0 20px rgba(139,92,246,.28) inset,0 0 14px rgba(139,92,246,.2)}
   .nav button.on .ic{transform:translateY(-2px) scale(1.14)}
 
   /* ---------- v3.2 : quiz plein écran ---------- */
@@ -408,7 +393,7 @@
 <div class="banner">🌙 <b>Aperçu interactif v3</b> — maquette autonome de Scolazio (nouvelle identité « Nuit académique »). La vraie application Next.js + IA est dans la <b>Pull Request #1</b>.</div>
 
 <div class="phone" id="phone">
-  <div class="aur a"></div><div class="aur b"></div><div class="aur c"></div><div class="aur d"></div>
+  <div class="aur a"></div><div class="aur b"></div><div class="aur c"></div><div class="aur d"></div><div class="aur e"></div>
   <div id="stars"></div>
 
   <div class="topbar">
@@ -687,8 +672,10 @@ function switchTab(tab){
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 function showScreen(name){const id=name.indexOf('scr-')===0?name:'scr-'+name;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));const sc=$(id);void sc.offsetWidth;sc.classList.add('on')}
-function stars(){const c=$('stars');for(let i=0;i<16;i++){const d=document.createElement('div');d.className='star';
+function stars(){const c=$('stars');const cols=['#fff','#c4b5fd','#67e8f9','#fde68a','#6ee7b7'];
+  for(let i=0;i<22;i++){const d=document.createElement('div');d.className='star';
   d.style.left=(Math.random()*100)+'%';d.style.top=(Math.random()*100)+'%';
+  d.style.background=cols[i%cols.length];d.style.opacity=(.25+Math.random()*.35);
   d.style.animationDelay=(Math.random()*3)+'s';c.appendChild(d)}}
 
 /* ---------- écran PARCOURS (constellation) ---------- */
@@ -1428,65 +1415,45 @@ const AVATARS=['🦊','🐼','🐙','🦉','🐯','👾','🚀','⭐','🐢','�
 function pCur(){return S.profiles[S.pIdx]}
 function renderCompte(){
   const sc=$('scr-compte');const p=pCur();
-  const lvl=1+Math.floor(S.xp/150),into=S.xp%150;
-  const titles=['Débutant','Apprenti','Étudiant','Érudit','Maître','Légende'];
-  const title=titles[Math.min(titles.length-1,lvl-1)];
-  sc.innerHTML=`<h1 class="title">Compte</h1>
-    <div class="acc-card acc-head">
-      <div class="acc-ava" onclick="editProAvatar()" title="Changer l avatar">${p.emoji}</div>
-      <div class="acc-id" onclick="editProName()">
-        <div class="acc-name">${esc(p.name)} <span style="font-size:11px;color:var(--mut)">✏️</span></div>
-        <div class="acc-mail">${S.session?esc(S.session):'Non connecté'}</div>
+  const lvl=1+Math.floor(S.xp/150);
+  sc.innerHTML=`<h1 class="title" style="font-size:21px">Compte</h1>
+    <div class="mini">
+      <div class="mini-line" style="padding:10px 2px 12px">
+        <span class="mini-name">${p.emoji} ${esc(p.name)}</span>
+        <span class="mini-dim">Niveau ${lvl} · ${S.xp} XP</span>
       </div>
-      <div class="acc-lvl"><b>${lvl}</b><span>${title}</span></div>
-    </div>
-    <div class="acc-stats">
-      <div class="acc-stat"><b>${S.xp}</b><span>XP</span></div>
-      <div class="acc-stat"><b>${S.streak} 🔥</b><span>Série</span></div>
-      <div class="acc-stat"><b>${S.hearts}/5</b><span>Vies</span></div>
-    </div>
-    <div class="acc-sec">Session</div>
-    <div class="acc-card acc-list">
-      ${S.session
-        ?`<div class="acc-row"><span>🔐</span><div class="acc-grow"><b>${esc(S.session)}</b><small>Connecté localement — aperçu</small></div><button class="acc-btn" onclick="logout()">Déconnexion</button></div>`
-        :`<div class="acc-row acc-col">
-            <div class="acc-row" style="padding:0;border:none"><span>🔐</span><div class="acc-grow"><b>Connexion</b><small>Simulée dans l aperçu, rien n est envoyé</small></div></div>
-            <input class="input" id="acc-email" placeholder="E-mail" style="border-radius:10px">
-            <input class="input" id="acc-pass" type="password" placeholder="Mot de passe" style="border-radius:10px">
-            <button class="acc-btn acc-btn-main" onclick="doLogin()">Se connecter</button>
-          </div>`}
-    </div>
-    <div class="acc-sec">Abonnement</div>
-    <div class="acc-card acc-list">
-      <div class="acc-row" onclick="openPremium()" style="cursor:pointer">
-        <span>👑</span><div class="acc-grow"><b>Scolazio Premium</b><small>Vies illimitées · IA avancée · hors-ligne</small></div>
-        <span style="color:var(--mut)">›</span>
+      <div class="mini-line">
+        <span>Session</span>
+        ${S.session
+          ?`<span class="mini-row"><span class="mini-dim">${esc(S.session)}</span><button class="mini-link" onclick="logout()">Déconnexion</button></span>`
+          :`<span class="mini-dim">Non connecté</span>`}
       </div>
-    </div>
-    <div class="acc-sec">Données</div>
-    <div class="acc-card acc-list">
-      <div class="acc-row" style="cursor:pointer" onclick="if(confirm('Réinitialiser tout l aperçu (matières, contrôles, progression) ?')){localStorage.removeItem('scolazio_v4');location.reload()}">
-        <span>🔄</span><div class="acc-grow"><b>Réinitialiser l aperçu</b><small>Efface matières, contrôles et progression</small></div>
-        <span style="color:var(--mut)">›</span>
+      ${!S.session?`<div class="mini-form">
+        <input class="input" id="acc-email" placeholder="Adresse e-mail" style="border-radius:8px;padding:10px 12px;font-size:13px">
+        <input class="input" id="acc-pass" type="password" placeholder="Mot de passe" style="border-radius:8px;padding:10px 12px;font-size:13px">
+        <div class="mini-row"><button class="mini-link" onclick="doLogin()">Se connecter</button><span class="mini-dim" style="font-size:11px">simulé dans l aperçu</span></div>
+      </div>`:''}
+      <div class="mini-line" onclick="openPremium()" style="cursor:pointer">
+        <span>Abonnement</span><span class="mini-dim">›</span>
       </div>
-    </div>
-    <p class="note" style="margin-top:14px;text-align:center">Aperçu local · authentification et paiement à brancher dans l application finale</p>`;
+      <div class="mini-line" style="cursor:pointer" onclick="if(confirm('Réinitialiser tout l aperçu ?')){localStorage.removeItem('scolazio_v4');location.reload()}">
+        <span>Réinitialiser</span><span class="mini-dim">›</span>
+      </div>
+      <div class="mini-line" style="border:none">
+        <span>Aide</span><span class="mini-dim">aperçu local v3 · authentification et paiement à brancher</span>
+      </div>
+    </div>`;
 }
 function openPremium(){
   $('formSheet').innerHTML=`
-    <div class="sheet-head"><h3>👑 Scolazio Premium</h3><button class="close" onclick="closeOv('formOverlay')">✕</button></div>
-    <p class="sub" style="text-align:center;margin:10px 0 14px">Tout Scolazio, sans limites.</p>
-    <div class="acc-card acc-list" style="margin-bottom:14px">
-      <div class="acc-row"><span>💖</span><div class="acc-grow"><b>Vies illimitées</b></div></div>
-      <div class="acc-row"><span>🎯</span><div class="acc-grow"><b>Contrôles illimités</b></div></div>
-      <div class="acc-row"><span>🤖</span><div class="acc-grow"><b>Analyses IA avancées</b></div></div>
-      <div class="acc-row"><span>📶</span><div class="acc-grow"><b>Révision hors-ligne</b></div></div>
-    </div>
-    <div class="grid2">
-      <button class="acc-btn acc-btn-main" onclick="choosePlan('Mensuel · 4,99 €/mois')">Mensuel<br><small>4,99 €/mois</small></button>
-      <button class="acc-btn acc-btn-main" onclick="choosePlan('Annuel · 39,99 €/an')">Annuel<br><small>39,99 €/an · -33 %</small></button>
-    </div>
-    <p class="note" style="margin-top:10px;text-align:center">Paiement non activé dans l aperçu (à brancher sur Stripe)</p>`;
+    <div class="sheet-head"><h3 style="font-size:16px">Abonnement</h3><button class="close" onclick="closeOv('formOverlay')">✕</button></div>
+    <div class="mini" style="margin-top:6px">
+      <div class="mini-line"><span>Mensuel</span><span class="mini-dim">4,99 €/mois</span></div>
+      <div class="mini-line"><span>Annuel</span><span class="mini-dim">39,99 €/an · -33 %</span></div>
+      <div class="mini-line" style="border:none;cursor:pointer" onclick="choosePlan('Mensuel')"><span>Choisir le mensuel</span><span class="mini-dim">›</span></div>
+      <div class="mini-line" style="border:none;cursor:pointer" onclick="choosePlan('Annuel')"><span>Choisir l annuel</span><span class="mini-dim">›</span></div>
+      <p class="note" style="margin-top:12px">Paiement non activé dans l aperçu.</p>
+    </div>`;
   $('formOverlay').classList.add('open');
 }
 function editProName(){
@@ -1504,7 +1471,7 @@ function doLogin(){
   S.session=em;save();renderCompte();toast('🔐 Connecté en tant que '+esc(em));
 }
 function logout(){S.session=null;save();renderCompte();toast('👋 Déconnecté')}
-function choosePlan(plan){toast('👑 '+plan+' — le paiement sera activé dans l application finale.')}
+function choosePlan(plan){toast('👑 '+plan+' — paiement activé dans l application finale.')}
 
 function openProfile(){
   const lvl=1+Math.floor(S.xp/150),into=S.xp%150;
