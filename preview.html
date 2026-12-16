@@ -285,6 +285,56 @@
   .nav button .ic{font-size:21px;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
   .nav button.on{color:var(--ink);background:rgba(139,92,246,.16);box-shadow:0 0 18px rgba(139,92,246,.14) inset}
   .nav button.on .ic{transform:translateY(-2px) scale(1.14)}
+
+  /* ---------- v3.2 : quiz plein écran ---------- */
+  .overlay.full{background:var(--bg);align-items:stretch;z-index:70}
+  .overlay.full .sheet{max-height:100%;height:100%;border-radius:0;border:none;background:var(--bg);
+    display:flex;flex-direction:column;padding:14px 18px 20px;animation:quizin .4s cubic-bezier(.22,1,.36,1)}
+  @keyframes quizin{from{transform:translateY(70px);opacity:0}to{transform:none;opacity:1}}
+  .overlay.full .qbody{flex:1;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;justify-content:center;min-height:0}
+  .overlay.full .qbody::-webkit-scrollbar{display:none}
+  .overlay.full .qprompt{font-size:22px;margin:6px 0 24px}
+  .overlay.full .choice{padding:17px;font-size:15px;border-radius:19px}
+  .overlay.full .choice.ok::after{content:" ✓";color:var(--mint);font-weight:900}
+  .overlay.full .choice.ko::after{content:" ✕";color:var(--rose);font-weight:900}
+  .qtop{display:flex;align-items:center;gap:11px;padding:4px 0 8px}
+  .qhearts{font-size:14px;letter-spacing:1px;transition:transform .2s}
+  .qhearts.bump{animation:bump .5s}
+  .flash-ok{animation:flashok .6s}
+  .flash-ko{animation:flashko .6s}
+  @keyframes flashok{0%{box-shadow:inset 0 0 0 3px rgba(52,211,153,.85),inset 0 0 90px rgba(52,211,153,.28)}100%{box-shadow:inset 0 0 0 0 transparent}}
+  @keyframes flashko{0%{box-shadow:inset 0 0 0 3px rgba(251,113,133,.9),inset 0 0 90px rgba(251,113,133,.32)}100%{box-shadow:inset 0 0 0 0 transparent}}
+  .combo-chip{position:absolute;top:76px;left:50%;transform:translateX(-50%);background:linear-gradient(120deg,#fbbf24,#f97316);
+    color:#1a1206;font-weight:900;font-size:13.5px;padding:10px 20px;border-radius:999px;z-index:96;white-space:nowrap;
+    box-shadow:0 10px 34px rgba(251,146,60,.55);animation:combopop 1.5s cubic-bezier(.34,1.56,.64,1) forwards;pointer-events:none}
+  @keyframes combopop{0%{transform:translateX(-50%) scale(0);opacity:0}22%{transform:translateX(-50%) scale(1.18);opacity:1}
+    78%{transform:translateX(-50%) scale(1);opacity:1}100%{transform:translateX(-50%) scale(1) translateY(-10px);opacity:0}}
+  .xp-float{position:absolute;font-weight:900;color:var(--gold);font-size:16px;z-index:96;pointer-events:none;
+    text-shadow:0 2px 10px rgba(251,191,36,.5);animation:xpup 1.1s ease-out forwards}
+  @keyframes xpup{0%{transform:translate(-50%,0);opacity:0}20%{opacity:1}100%{transform:translate(-50%,-52px);opacity:0}}
+  .drain{height:6px !important}
+  .drain>div{animation:drainbar 20s linear forwards;background:linear-gradient(90deg,#fb7185,#f97316) !important}
+  @keyframes drainbar{from{width:100%}to{width:0%}}
+  .star-row span{display:inline-block;animation:starpop .5s cubic-bezier(.34,1.7,.64,1) both}
+  .star-row span:nth-child(2){animation-delay:.15s}.star-row span:nth-child(3){animation-delay:.3s}
+  .star-row span:nth-child(4){animation-delay:.45s}.star-row span:nth-child(5){animation-delay:.6s}
+  @keyframes starpop{from{transform:scale(0) rotate(-40deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+
+  /* ---------- v3.2 : casse de cadenas ---------- */
+  .unlock{position:absolute;inset:0;background:rgba(7,9,18,.97);backdrop-filter:blur(12px);z-index:92;display:none;
+    flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+  .unlock.open{display:flex;animation:fadein .3s}
+  .lock-wrap{position:relative;display:flex;align-items:center;justify-content:center;height:150px;width:100%}
+  .lock-ic{font-size:92px;display:inline-block;animation:lockshake .9s ease-in-out}
+  .lock-broken{font-size:80px;display:inline-block;animation:lockbreak .55s ease-in forwards}
+  @keyframes lockshake{0%,100%{transform:rotate(0)}18%{transform:rotate(-16deg) scale(1.12)}36%{transform:rotate(14deg)}
+    54%{transform:rotate(-11deg) scale(1.18)}72%{transform:rotate(9deg) scale(1.22)}86%{transform:rotate(-6deg) scale(1.26)}}
+  @keyframes lockbreak{to{transform:scale(2.4);opacity:0;filter:blur(8px)}}
+  .shard{position:absolute;font-size:26px;animation:shardfly 1s cubic-bezier(.2,.7,.4,1) forwards;pointer-events:none}
+  @keyframes shardfly{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+  .unlock-title{font-size:26px;font-weight:900;letter-spacing:-.02em;background:var(--grad);
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .55s cubic-bezier(.34,1.5,.64,1)}
+  .unlock-sub{animation:pop .55s .12s cubic-bezier(.34,1.5,.64,1) both}
 </style>
 </head>
 <body>
@@ -325,6 +375,12 @@
   </div>
 
   <div class="toast" id="toast"></div>
+
+  <div class="unlock" id="unlock">
+    <div class="lock-wrap" id="lockWrap"></div>
+    <div id="unlockTxt"></div>
+    <button class="btn" id="unlockBtn" style="max-width:230px;margin-top:26px;display:none" onclick="closeUnlock()">Continuer →</button>
+  </div>
 
   <div class="nav">
     <button data-tab="parcours" class="on"><span class="ic">🪐</span>Parcours</button>
@@ -564,6 +620,7 @@ function openLevel(eid,li){
   sheet.innerHTML=`
     <div class="sheet-head"><h3>${l.icon} ${esc(l.name)}</h3><button class="close" onclick="closeOv('levelOverlay')">✕</button></div>
     <p class="sub">${l.acts.filter(a=>a.st==='done').length}/5 activités · ${l.acts.reduce((s,a)=>s+a.xp,0)} XP à gagner · ≈ ${e.minutes} min</p>
+    <div class="err" style="background:rgba(139,92,246,.08);border-color:rgba(139,92,246,.3);color:#d5d9ea;margin-bottom:14px">🎯 ${LEVEL_DESC[li]}</div>
     ${l.acts.map((a,ai)=>{const st2=a.st==='done'?'done':a.st==='avail'?'avail':'locked';
       return `<button class="act ${st2}" onclick="startActivity('${eid}',${li},${ai})">
         <span class="ic">${a.st==='done'?'✅':a.st==='locked'?'🔒':a.i}</span>
@@ -582,36 +639,78 @@ function markDone(eid,li,ai){
   const flat=ctrlActs(e);let idx=0;
   for(let k=0;k<=li;k++)for(let j=0;j<e.levels[k].acts.length;j++){if(k===li&&j===ai)break;idx++}
   if(flat[idx+1]&&flat[idx+1].st!=='done')flat[idx+1].st='avail';
-  const lv=e.levels[li];
-  if(lv.acts.every(x=>x.st==='done')){addXP(15);confetti(30);toast('🎖️ Niveau « '+lv.name+' » terminé ! Bonus +15 XP')}
-  if(ctrlActs(e).every(x=>x.st==='done')&&!S.badges.mastered){S.badges.mastered=true;confetti(40);toast('🎓 Parcours terminé intégralement, bravo !')}
-  save();
+  const lv=e.levels[li];let doneLv=null;
+  if(lv.acts.every(x=>x.st==='done')){doneLv=lv.name;addXP(15)}
+  if(ctrlActs(e).every(x=>x.st==='done')&&!S.badges.mastered){S.badges.mastered=true;toast('🎓 Parcours terminé intégralement, bravo !')}
+  save();return doneLv;
 }
+function fxFlash(cls){const sh=$('quizSheet');sh.classList.remove('flash-ok','flash-ko');void sh.offsetWidth;sh.classList.add(cls);setTimeout(()=>sh.classList.remove(cls),700)}
+function fxXp(txt){const sh=$('quizSheet');const d=document.createElement('div');d.className='xp-float';
+  d.textContent=txt;d.style.left='50%';d.style.top='120px';sh.appendChild(d);setTimeout(()=>d.remove(),1200)}
+function fxCombo(n){const ph=$('phone');const d=document.createElement('div');d.className='combo-chip';
+  d.textContent='🔥 Série de '+n+' bonnes réponses ! +3 XP';ph.appendChild(d);setTimeout(()=>d.remove(),1600)}
+function qHearts(){const qh=$('qhearts');if(qh)qh.textContent='❤️'.repeat(S.hearts)+'🖤'.repeat(Math.max(0,5-S.hearts))}
+function unlockFx(nextName){
+  const u=$('unlock'),w=$('lockWrap'),t=$('unlockTxt'),b=$('unlockBtn');
+  u.classList.add('open');
+  w.innerHTML='<div class="lock-ic" id="lockIc">🔒</div>';
+  t.innerHTML=`<p class="kicker" style="margin-bottom:8px">Niveau terminé · +15 XP bonus</p>
+    <div class="unlock-title">NIVEAU DÉBLOQUÉ</div>
+    <p class="sub unlock-sub" style="margin-top:10px">🔓 ${esc(nextName)}<br>est maintenant ouvert</p>`;
+  b.style.display='none';
+  setTimeout(()=>{
+    const ic=$('lockIc');if(!ic)return;
+    ic.classList.remove('lock-ic');ic.classList.add('lock-broken');
+    for(let i=0;i<12;i++){const s=document.createElement('div');s.className='shard';
+      s.textContent=['✨','🔸','⚡','💫','🔸'][i%5];
+      const ang=i/12*Math.PI*2;
+      s.style.setProperty('--dx',(Math.cos(ang)*95)+'px');
+      s.style.setProperty('--dy',(Math.sin(ang)*95-15)+'px');
+      s.style.setProperty('--rot',(Math.random()*340-170)+'deg');
+      w.appendChild(s)}
+    confetti(20);
+  },950);
+  setTimeout(()=>{b.style.display='block'},1500);
+}
+function closeUnlock(){$('unlock').classList.remove('open');renderParcours()}
 const READ_RE=/Lire|Découvrir|Frise|Répéter/;
+const LEVEL_DESC=[
+ 'Objectif : comprendre les idées principales. Ici, on reconnaît, on ne récite pas encore.',
+ 'Objectif : graver les définitions et les dates en mémoire. Rappel de mémoire, sans indice.',
+ 'Objectif : appliquer le cours dans des exercices concrets et des associations.',
+ 'Objectif : répondre sans filet, avec des questions ouvertes, comme le jour J.',
+ 'Objectif : le grand test final. Toutes les formes de questions, chrono en route.'];
+function quizShell(a,ringColor,drain){
+  $('quizSheet').innerHTML=`
+    <div class="qtop"><button class="close" onclick="quitQuiz()">✕</button>
+      <div style="flex:1;min-width:0"><div class="kicker" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a)}</div>
+      <div style="font-size:11px;color:var(--mut);font-weight:600;margin-top:2px" id="qcat"></div></div>
+      <div class="qring"><svg width="42" height="42"><circle cx="21" cy="21" r="18" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/>
+      <circle id="qarc" cx="21" cy="21" r="18" fill="none" stroke="${ringColor}" stroke-width="4" stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="113" style="transition:stroke-dashoffset .4s"/></svg>
+      <span class="v" id="qv">1/5</span></div>
+      <div class="qhearts" id="qhearts"></div></div>
+    ${drain?'<div class="track drain"><div></div></div>':''}
+    <div class="qbody" id="qzone"></div>`;
+}
 function startActivity(eid,li,ai){
   const e=getCtrl(eid);const a=e.levels[li].acts[ai];
   if(a.st==='locked')return;
   closeOv('levelOverlay');
   if(READ_RE.test(a.n)){openRead(eid,li,ai);return}
-  QZ={eid,li,ai,qs:buildQuestions(e),i:0,score:0,sel:null,lock:false,combo:0};
-  $('quizSheet').innerHTML=`
-    <div class="sheet-head"><span class="kicker">${esc(a.n)}</span><button class="close" onclick="quitQuiz()">✕</button></div>
-    <div style="display:flex;align-items:center;gap:12px">
-      <div class="qring"><svg width="46" height="46"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/>
-      <circle id="qarc" cx="23" cy="23" r="20" fill="none" stroke="#8b5cf6" stroke-width="4" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="125.6" style="transition:stroke-dashoffset .4s"/></svg>
-      <span class="v" id="qv">1/5</span></div>
-      <div style="flex:1"><div style="font-size:12.5px;font-weight:800" id="qcat"></div>
-      <div style="font-size:11px;color:var(--mut);font-weight:600" id="qscore">Score : 0</div></div></div>
-    <div id="qzone"></div>`;
-  $('quizOverlay').classList.add('open');
+  QZ={eid,li,ai,qs:pickQs(e,li),i:0,score:0,sel:null,lock:false,combo:0};
+  quizShell(a.n+' · '+e.levels[li].name,'#8b5cf6',li===4);
+  $('quizOverlay').classList.add('open','full');
   renderQ();
 }
-function quitQuiz(){QZ=null;closeOv('quizOverlay');renderParcours()}
+function quitQuiz(){QZ=null;closeOv('quizOverlay');$('quizOverlay').classList.remove('full');renderParcours()}
+function closeQuiz(){QZ=null;closeOv('quizOverlay');$('quizOverlay').classList.remove('full');
+  if(window.PEND_UNL){const n=window.PEND_UNL;window.PEND_UNL=null;unlockFx(n)}else renderParcours()}
 function renderQ(){
   const q=QZ.qs[QZ.i];QZ.sel=null;QZ.lock=false;
-  $('qv').textContent=(QZ.i+1)+'/'+QZ.qs.length;
-  $('qarc').style.strokeDashoffset=125.6-(QZ.i/QZ.qs.length)*125.6;
-  $('qscore').textContent='Score : '+QZ.score+' · ❤️ '+S.hearts;
+  const total=QZ.qs.length;
+  $('qv').textContent=(QZ.i+1)+'/'+total;
+  $('qarc').style.strokeDashoffset=113-(QZ.i/total)*113;
+  qHearts();
   $('qcat').textContent=q.cat;
   const z=$('qzone');
   if(q.t==='qcm'||q.t==='vf'){
@@ -621,9 +720,9 @@ function renderQ(){
   }else{
     z.innerHTML=`<div class="qprompt">${esc(q.q)}</div>
       <input class="input" id="qin" placeholder="Ta réponse…" autocomplete="off" onkeydown="if(event.key==='Enter')validateInput()">
-      <button class="btn" style="margin-top:14px" onclick="validateInput()">Valider</button>
+      <button class="btn" style="margin-top:16px" onclick="validateInput()">Valider ✓</button>
       <div id="fbzone"></div>`;
-    setTimeout(()=>{const i=$('qin');if(i)i.focus()},250);
+    setTimeout(()=>{const i=$('qin');if(i)i.focus()},300);
   }
 }
 function pick(i){
@@ -637,26 +736,35 @@ function validateInput(){
   if(QZ.lock)return;const inp=$('qin');if(!inp.value.trim()){inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),500);return}
   QZ.lock=true;const q=QZ.qs[QZ.i];const u=norm(inp.value);const exp=norm(q.expect);
   let ok;
-  if(q.t==='cloze')ok=u===exp||u.includes(exp)||(exp.length>4&&exp.includes(u)&&u.length>3);
+  if(q.open){
+    const kws=[...new Set(exp.split(' ').filter(w=>w.length>3))];
+    const need=Math.max(2,Math.ceil(kws.length*0.4));
+    ok=kws.filter(w=>u.includes(w)).length>=need;
+  }
+  else if(q.t==='cloze')ok=u===exp||u.includes(exp)||(exp.length>4&&exp.includes(u)&&u.length>3);
   else{const words=exp.split(' ').filter(w=>w.length>3).slice(0,3);ok=words.every(w=>u.includes(w))||(exp.includes(u)&&u.length>5)}
   if(ok){inp.classList.add('ok')}else{inp.classList.add('ko')}
   feedback(ok,q);
 }
 function feedback(ok,q){
   if(ok){QZ.score++;QZ.combo=(QZ.combo||0)+1;
-    if(QZ.combo%3===0){addXP(3);toast('🔥 Série de '+QZ.combo+' bonnes réponses ! +3 XP')}
-    else addXP(4);
-    $('qscore').textContent='Score : '+QZ.score+' · ❤️ '+S.hearts}
+    if(QZ.combo%3===0){addXP(3);fxCombo(QZ.combo)}else addXP(4);
+    if(QZ.combo>=2&&!QZ.err)fxXp(QZ.combo%3===0?'+3 XP 🔥':'+4 XP');
+    else fxXp('+4 XP');
+    fxFlash('flash-ok');qHearts()}
   else{QZ.combo=0;S.hearts=Math.max(0,S.hearts-1);save();updateTop();bump('chip-hp');
+    const qh=$('qhearts');if(qh){qHearts();qh.classList.remove('bump');void qh.offsetWidth;qh.classList.add('bump')}
+    fxFlash('flash-ko');
     if(S.hearts===0)toast('💔 Plus de vies ! Touche le cœur en haut pour les récupérer.')}
   const e=getCtrl(QZ.eid);const term=q.term||'';
   if(term){const m=e.mastery[term]||{v:0,n:0};m.n++;m.v=Math.max(0,Math.min(100,m.v+(ok?22:-12)));e.mastery[term]=m}
   if(!ok&&!QZ.err){e.errors.push({q:q.q,a:Array.isArray(q.a)?q.a[q.correct]:q.expect,exp:q.exp,when:new Date().toISOString()});save()}
+  const last=QZ.i>=QZ.qs.length-1;
   $('fbzone').innerHTML=`<div class="fb ${ok?'ok':'ko'}">
-      <b class="${ok?'ok':'ko'}">${ok?'✅ Bravo ! +4 XP':'❌ Pas tout à fait'}</b>
+      <b class="${ok?'ok':'ko'}">${ok?(QZ.combo>=3?'✅ En feu ! Série de '+QZ.combo+' 🔥':ok?'✅ Bravo !':'✅ Correct !'):'❌ Pas tout à fait'}</b>
       <p>${esc(q.exp)}</p></div>
-    <button class="btn" style="margin-top:14px" onclick="nextQ()">${QZ.i<4?'Question suivante →':'Terminer ✓'}</button>`;
-  $('fbzone').scrollIntoView({behavior:'smooth',block:'nearest'});
+    <button class="btn" style="margin-top:16px" onclick="nextQ()">${last?'Terminer ✓':'Question suivante →'}</button>`;
+  const fz=$('fbzone');if(fz)fz.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function nextQ(){
   if(QZ.i<QZ.qs.length-1){QZ.i++;renderQ();return}
@@ -665,7 +773,7 @@ function nextQ(){
 function finishQuiz(){
   const total=QZ.qs.length;const score=QZ.score;
   const e=getCtrl(QZ.eid);
-  if(!QZ.err)markDone(QZ.eid,QZ.li,QZ.ai);
+  window.PEND_UNL=(!QZ.err)?markDone(QZ.eid,QZ.li,QZ.ai):null;
   S.stats.answered+=total;S.stats.correct+=score;
   let bonus=0;
   if(score===total){bonus=10;S.badges.perfect=true;confetti(26);toast('🏆 Sans faute ! Bonus +10 XP')}
@@ -674,11 +782,15 @@ function finishQuiz(){
   if(S.badges.first===false){S.badges.first=true}
   if(S.streak>=3)S.badges.streak3=true;
   addXP(bonus);save();QZ=null;
-  $('quizSheet').innerHTML=`<div style="text-align:center;padding:18px 0 8px">
-      <div style="font-size:56px;animation:pop .5s cubic-bezier(.34,1.5,.64,1)">${score===total?'🏆':score>=total-1?'🌟':'💪'}</div>
-      <h3 style="font-size:22px;font-weight:900;margin:10px 0 4px">${score}/${total} bonnes réponses</h3>
-      <p class="sub">${score===total?'Parfait, tu maîtrises cette activité !':score>=total-1?'Très bien ! Passe à la suite.':'Reviens sur tes erreurs dans l onglet Progression.'}</p>
-      <button class="btn" onclick="closeOv('quizOverlay');renderParcours()">Continuer le parcours →</button></div>`;
+  const pct=Math.round(score/total*100);
+  $('quizSheet').innerHTML=`<div class="qbody" style="justify-content:center;text-align:center">
+      <div style="font-size:64px;animation:pop .55s cubic-bezier(.34,1.5,.64,1)">${score===total?'🏆':score>=total-1?'🌟':'💪'}</div>
+      <div class="star-row" style="font-size:30px;margin:10px 0 2px">
+        ${Array.from({length:total},(_,i)=>`<span style="filter:${i<score?'none':'grayscale(1) opacity(.3)'}">⭐</span>`).join('')}
+      </div>
+      <h3 style="font-size:24px;font-weight:900;margin:8px 0 2px">${score}/${total} · ${pct} %</h3>
+      <p class="sub" style="margin:4px 0 22px">${score===total?'Parfait, activité complètement maîtrisée !':score>=total-1?'Très bien ! Passe à la suite.':'Tes erreurs sont enregistrées : refais-les dans Progression.'}</p>
+      <button class="btn" onclick="closeQuiz()">Continuer le parcours →</button></div>`;
 }
 
 /* ---------- générateur de questions ---------- */
@@ -696,22 +808,46 @@ function buildPool(e){
   });
   const qs=[];
   pairs.forEach((p,i)=>{
-    qs.push({t:'qcm',cat:'QCM · '+p.tag,q:`Que signifie « ${p.term} » ?`,a:shuffle([p.def,...shuffle(pairs.filter(x=>x!==p).map(x=>x.def)).slice(0,2)]),correct:-1,exp:`📌 ${p.term} — ${p.def}`,term:p.term});
-    qs.push({t:'input',cat:'Définition à retrouver',q:`Rédige la définition de « ${p.term} ».`,expect:p.def,exp:`📌 ${p.term} — ${p.def}`,term:p.term});
+    const others=shuffle(pairs.filter(x=>x!==p));
+    const d2=others.slice(0,2);
+    qs.push({kind:'recognition',t:'qcm',cat:'QCM · Compréhension',q:`Que signifie « ${p.term} » ?`,
+      a:shuffle([p.def,...d2.map(x=>x.def)]),correct:-1,exp:`📌 ${p.term} — ${p.def}`,term:p.term});
+    qs.push({kind:'reverse',t:'qcm',cat:'Association · terme à retrouver',q:`Quel terme correspond à : « ${p.def} » ?`,
+      a:shuffle([p.term,...d2.map(x=>x.term)]),correct:-1,exp:`📌 La réponse était « ${p.term} » : ${p.def}`,term:p.term});
+    qs.push({kind:'recall',t:'input',cat:'Rappel · sans indice',q:`Rédige la définition de « ${p.term} ».`,
+      expect:p.def,exp:`📌 ${p.term} — ${p.def}`,term:p.term});
     const words=p.def.split(' ');
     const key=words.slice().sort((a,b)=>b.length-a.length).find(w=>w.length>4)||words[words.length-1];
-    qs.push({t:'cloze',cat:'Texte à trous',q:p.def.replace(key,'␣␣␣␣')+' — quel mot manque ?',expect:key,exp:`📌 Le mot manquant était « ${key} ». ${p.term} — ${p.def}`,term:p.term});
+    qs.push({kind:'cloze',t:'input',cat:'Texte à trous',q:p.def.replace(key,'␣␣␣␣')+' — quel mot manque ?',
+      expect:key,exp:`📌 Le mot manquant était « ${key} ». ${p.term} — ${p.def}`,term:p.term});
+    qs.push({kind:'open',t:'input',cat:'Question ouverte · explication',q:`Explique avec tes mots ce qu est : « ${p.term} ». (utilise les mots-clés)`,
+      expect:p.def,open:true,exp:`💡 Réponse attendue : ${p.term} — ${p.def}. Tes mots-clés devaient revenir.`,term:p.term});
     if(pairs.length>1){
       const other=pairs[(i+1)%pairs.length];
       const falseDef=p.tag==='Date'?other.def:other.term+' : '+other.def;
       const truthy=i%2===0;
-      qs.push({t:'vf',cat:'Vrai ou faux',q:`${p.term} — ${truthy?p.def:falseDef}`,a:['Vrai','Faux'],correct:truthy?0:1,exp:truthy?`✅ Exact : ${p.term} — ${p.def}`:`❌ Faux ! La vraie définition : ${p.term} — ${p.def}`,term:p.term});
+      qs.push({kind:'vf',t:'vf',cat:'Vrai ou faux · vigilance',q:`${p.term} — ${truthy?p.def:falseDef}`,a:['Vrai','Faux'],correct:truthy?0:1,
+        exp:truthy?`✅ Exact : ${p.term} — ${p.def}`:`❌ Faux ! La vraie définition : ${p.term} — ${p.def}`,term:p.term});
     }
   });
-  qs.forEach(q=>{if(q.t==='qcm'&&q.correct<0)q.correct=q.a.indexOf(q.exp.replace('📌 ','').split(' — ')[1])});
+  qs.forEach(q=>{
+    if(q.kind==='recognition')q.correct=q.a.indexOf(pairs.find(x=>x.term===q.term).def);
+    if(q.kind==='reverse')q.correct=q.a.indexOf(pairs.find(x=>x.term===q.term).term);
+  });
   return qs;
 }
 function buildQuestions(e){return shuffle(buildPool(e)).slice(0,5)}
+function pickQs(e,li){
+  const pool=buildPool(e);
+  const by=k=>shuffle(pool.filter(q=>q.kind===k));
+  let mix;
+  if(li===0)mix=[...by('recognition').slice(0,3),...by('vf').slice(0,2)];
+  else if(li===1)mix=[...by('recall').slice(0,2),...by('cloze').slice(0,2),...by('vf').slice(0,1)];
+  else if(li===2)mix=[...by('reverse').slice(0,2),...by('recognition').slice(0,1),...by('cloze').slice(0,1),...by('vf').slice(0,1)];
+  else if(li===3)mix=[...by('open').slice(0,2),...by('recall').slice(0,1),...by('reverse').slice(0,1),...by('cloze').slice(0,1)];
+  else mix=shuffle(pool).slice(0,6);
+  return shuffle(mix);
+}
 
 /* ---------- écran MATIÈRES ---------- */
 const ICONS=['📐','🌍','🇬🇧','🇪🇸','🧪','🧬','💻','📖','🎨','🎵','⚖️','🧮'];
@@ -931,15 +1067,9 @@ function notionQuiz(term){
 function openQuizSheet(qs,kicker,color){
   const e=getCtrl(S.lastControl);
   QZ={eid:e.id,li:null,ai:null,qs,i:0,score:0,sel:null,lock:false,err:true,combo:0};
-  $('quizSheet').innerHTML=`
-    <div class="sheet-head"><span class="kicker">${esc(kicker)}</span><button class="close" onclick="quitQuiz()">✕</button></div>
-    <div style="display:flex;align-items:center;gap:12px">
-      <div class="qring"><svg width="46" height="46"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/>
-      <circle id="qarc" cx="23" cy="23" r="20" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="125.6" style="transition:stroke-dashoffset .4s"/></svg>
-      <span class="v" id="qv">1/${qs.length}</span></div>
-      <div><div style="font-size:12.5px;font-weight:800" id="qcat"></div><div style="font-size:11px;color:var(--mut);font-weight:600" id="qscore">Score : 0</div></div></div>
-    <div id="qzone"></div>`;
-  $('quizOverlay').classList.add('open');renderQ();
+  quizShell(kicker,color,false);
+  $('quizOverlay').classList.add('open','full');
+  renderQ();
 }
 function openRead(eid,li,ai){
   const e=getCtrl(eid);const a=e.levels[li].acts[ai];const c=getCourse(e.subjectId,e.courseId);
@@ -954,8 +1084,10 @@ function openRead(eid,li,ai){
   $('formOverlay').classList.add('open');
 }
 function finishRead(eid,li,ai){
-  closeOv('formOverlay');markDone(eid,li,ai);addXP(getCtrl(eid).levels[li].acts[ai].xp);
+  closeOv('formOverlay');
+  const lv=markDone(eid,li,ai);addXP(getCtrl(eid).levels[li].acts[ai].xp);
   renderParcours();toast('✅ Lecture terminée !');
+  if(lv)setTimeout(()=>unlockFx(lv),450);
 }
 function openHearts(){
   if(S.hearts>=5){toast('❤️ Tes vies sont au maximum !');return}
