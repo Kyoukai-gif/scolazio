@@ -435,6 +435,22 @@
   .pniv-l{font-size:9px;font-weight:800;color:var(--mut);margin-top:6px;text-align:center;line-height:1.25}
   .bigcombo{position:absolute;inset:0;z-index:94;display:flex;flex-direction:column;align-items:center;justify-content:center;
     background:rgba(26,13,2,.62);backdrop-filter:blur(5px);animation:fadein .25s;text-align:center}
+.btn,.fab,.chipbtn,.orb,.pniv,.cdot,.vfbtn,.mini-line,.card.tap{transition:transform .14s cubic-bezier(.34,1.4,.64,1),box-shadow .2s,background .2s}
+.btn:active,.fab:active,.chipbtn:active,.orb:active,.pniv:active,.cdot:active,.vfbtn:active{transform:scale(.94)}
+.card.tap:active{transform:scale(.98)}
+.mini-line:active{transform:scale(.985)}
+h1.title{background:linear-gradient(90deg,#ece7ff,#c3b2ff,#8be0ff,#ece7ff);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:tflow 8s linear infinite}
+@keyframes tflow{to{background-position:-220% 0}}
+#qtimer{font-weight:800;color:#fbbf24;font-size:13px;white-space:nowrap}
+details.lrow summary::-webkit-details-marker{display:none}
+details.lrow summary::before{content:'▸ ';color:#a78bfa}
+details.lrow[open] summary::before{content:'▾ '}
+#printArea{display:none}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{display:block;position:absolute;left:0;top:0;width:100%;background:#fff}
+}
 </style>
 </head>
 <body>
@@ -471,9 +487,10 @@
 
   <div class="gen" id="gen">
     <div class="orb-spin"><i>✨</i></div>
-    <h1 class="title" style="margin:18px 0 8px">Génération du parcours…</h1>
-    <p class="sub" style="margin-bottom:14px">L'IA analyse tes documents et construit ton programme.</p>
+    <h1 class="title" style="margin:18px 0 8px" id="genTitle">Génération du parcours…</h1>
+    <p class="sub" style="margin-bottom:14px" id="genSub">L'IA analyse tes documents et construit ton programme.</p>
     <div id="genSteps"></div>
+    <div id="genWait" style="display:none"></div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -621,12 +638,14 @@ function seed(){
 let S;
 try{const raw=localStorage.getItem('scolazio_v4');S=raw?JSON.parse(raw):seed();}catch(e){S=seed()}
 const LEVELS_DEF=[
- {name:'Comprendre',icon:'📖',desc:'Découvre et comprends les notions essentielles de ta leçon.'},
- {name:'Approfondir',icon:'🔎',desc:'Concentre-toi sur chaque partie précise, avec des exercices plus réfléchis.'},
- {name:'Relier les notions',icon:'🔗',desc:'Fais des liens entre les informations et comprends pourquoi les réponses sont correctes.'},
- {name:'Mise en application',icon:'🛠️',desc:'Utilise concrètement ce que tu as appris dans des situations et des problèmes.'},
- {name:'Bilan général',icon:'🏁',desc:'Le grand test final : 20 questions sur toute la leçon, chrono en route.'}];
+ {name:'Comprendre la leçon',icon:'📖',desc:'Toute ta leçon expliquée d après tes photos et tes documents, puis des questions pour vérifier que tu as tout compris.'},
+ {name:'Mots-clés & définitions',icon:'📕',desc:'Tous les mots-clés et définitions du cours, appris avec des quiz variés : associations, textes à trous, intrus.'},
+ {name:'Contrôle des acquis',icon:'🎯',desc:'Un contrôle de tout ce que tu as appris, avec de nouveaux exercices mieux construits.'},
+ {name:'Approfondir',icon:'🔭',desc:'Chaque partie du cours est détaillée pour aller plus loin : liens entre les notions, pièges classiques, questions de prof.'},
+ {name:'Contrôle blanc',icon:'📝',desc:'Une vraie épreuve d une heure : 5 parties chronométrées, questions de cours et de documents, note /20 et sujet téléchargeable en PDF.'}];
 const NIV_LABELS=['Level 1','Level 2','Level 3','Level 4','Level 5 · Bilan'];
+const EXAM_PARTS=['Partie 1 · Questions de cours','Partie 2 · Documents','Partie 3 · Exercices','Partie 4 · Problème','Partie 5 · Épreuve finale'];
+function nivLabel(pi,ni){return pi===4?EXAM_PARTS[ni]:NIV_LABELS[ni]}
 function mkNiv(){return Array.from({length:5},(_,j)=>({st:j===0?'avail':'locked'}))}
 if(!S.badges)S.badges={first:false,streak3:true,perfect:false,explorer:false};
 if(S.badges.mastered===undefined)S.badges.mastered=false;
@@ -649,6 +668,7 @@ S.controls.forEach(c=>{
     for(let k=0;k<K;k++)c.levels[Math.floor(k/5)].niv[k%5].st='done';
     if(K<25)c.levels[Math.floor(K/5)].niv[K%5].st='avail';
   }
+  if(c.levels.length===5)c.levels.forEach((l,i)=>{if(LEVELS_DEF[i]){l.name=LEVELS_DEF[i].name;l.icon=LEVELS_DEF[i].icon;l.desc=LEVELS_DEF[i].desc}});
   const all=c.levels.flatMap(l=>l.niv);
   if(!all.some(n=>n.st==='avail'||n.st==='done'))c.levels[0].niv[0].st='avail';
 });
@@ -739,6 +759,22 @@ function renderParcours(){
       <button class="btn" onclick="startWizard()">✨ Créer un contrôle</button></div>`;return}
   const e=getCtrl(S.lastControl)||S.controls[0];
   if(!getCtrl(S.lastControl))S.lastControl=e.id;
+  if(e.gen){
+    startGenTick();
+    sc.innerHTML=`<h1 class="title">Parcours</h1>
+      <div class="switcher"><span class="lbl2">Contrôle<br>actif</span>
+        <select onchange="S.lastControl=this.value;save();renderParcours()">
+          ${S.controls.map(c=>`<option value="${c.id}" ${c.id===e.id?'selected':''}>${esc(c.name)}</option>`).join('')}
+        </select><span class="arrow">▾</span></div>
+      <div class="card glow" style="text-align:center;padding:34px 22px">
+        <div style="font-size:44px;margin-bottom:10px;animation:pop 1.2s ease infinite alternate">🛠️</div>
+        <p style="font-weight:800;margin-bottom:6px">Génération IA en cours…</p>
+        <p class="sub">Ton parcours de 5 niveaux sera prêt dans <b id="gencd-${e.id}" style="color:var(--gold)">${fmtLeft(e.gen.end-Date.now())}</b><br>Tu recevras une notification.</p>
+        <div class="track" style="margin:14px 0"><div id="genBar" style="width:${Math.max(4,(1-(e.gen.end-Date.now())/e.gen.total)*100)}%"></div></div>
+        <button class="btn" onclick="skipGen('${e.id}')">Passer l attente →</button>
+      </div>`;
+    return;
+  }
   const p=ctrlProgress(e);
   const H=e.levels.length*150+40;
   let svg='';
@@ -787,7 +823,9 @@ function renderParcours(){
 
 /* ---------- parcours : ouverture animée + écran des 5 niveaux ---------- */
 function openParcours(eid,pi,ev){
-  const e=getCtrl(eid);const st=levelStatus(e,pi);
+  const e=getCtrl(eid);
+  if(e.gen){toast('⏳ Génération en cours : '+fmtLeft(e.gen.end-Date.now()));return}
+  const st=levelStatus(e,pi);
   if(st==='locked'){
     const cnt=pi>=2?20:15;
     $('formSheet').innerHTML=`
@@ -833,7 +871,7 @@ function renderPview(eid,pi){
     const txt=n.st==='locked'?'🔒':n.st==='done'?'✓':pend?'⏸':ni+1;
     orbs+=`<div class="pniv-w" style="left:${x}px;top:${y}px">
       <button class="pniv ${cls}${just?' just-open':''}${pend?' pending':''}" data-ni="${ni}" onclick="nivClick('${eid}',${pi},${ni})">${txt}${just?'<span class="mini-unlock">🔓</span>':''}</button>
-      <span class="pniv-l">${pend?'Reprendre':NIV_LABELS[ni]}</span></div>`;
+      <span class="pniv-l">${pend?'Reprendre':nivLabel(pi,ni)}</span></div>`;
   });
   $('scr-pview').innerHTML=`<button class="pvx" onclick="closePview()" aria-label="Fermer">✕</button>
     <button class="back" onclick="closePview()">← Parcours</button>
@@ -847,7 +885,7 @@ function renderPview(eid,pi){
       <div style="font-size:9.5px;color:var(--mut);font-weight:800;letter-spacing:.08em">${done}/5 NIVEAUX</div></div>
     </div>
     <div class="err" style="background:rgba(139,92,246,.08);border-color:rgba(139,92,246,.3);color:#d5d9ea">🎯 ${esc(P.desc)}</div>
-    <button class="btn" onclick="startNiveau('${eid}',${pi},${cur})">${done===0?'▶ Commencer':done===5?'↻ Rejouer':'▶ Continuer'} — ${NIV_LABELS[cur]}</button>`;
+    <button class="btn" onclick="startNiveau('${eid}',${pi},${cur})">${done===0?'▶ Commencer':done===5?'↻ Rejouer':'▶ Continuer'} — ${nivLabel(pi,cur)}</button>`;
   if(hadJust)setTimeout(()=>{if($('scr-pview').className.includes('on'))renderPview(eid,pi)},1400);
 }
 function nivClick(eid,pi,ni){
@@ -864,6 +902,7 @@ function quizShell(kicker,ringColor,drain){
     <div class="qtop"><button class="close" onclick="quitQuiz()">✕</button>
       <div style="flex:1;min-width:0"><div class="kicker" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(kicker)}</div>
       <div style="font-size:11px;color:var(--mut);font-weight:600;margin-top:2px" id="qcat"></div></div>
+      <span id="qtimer"></span>
       <div class="qring"><svg width="42" height="42"><circle cx="21" cy="21" r="18" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/>
       <circle id="qarc" cx="21" cy="21" r="18" fill="none" stroke="${ringColor}" stroke-width="4" stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="113" style="transition:stroke-dashoffset .4s"/></svg>
       <span class="v" id="qv">1/5</span></div>
@@ -906,6 +945,7 @@ function savePending(adv){
 }
 function startNiveau(eid,pi,ni){
   const e=getCtrl(eid);const n=e.levels[pi].niv[ni];
+  if(e.gen){toast('⏳ La génération se termine encore… utilise « Passer l attente »');return}
   if(n.st==='locked')return;
   let qs,resume=false;
   if(n.pending&&n.pending.qs&&n.pending.qs.length){
@@ -918,16 +958,30 @@ function startNiveau(eid,pi,ni){
     qs=built;
   }
   QZ={eid,pi,ni,qs,i:0,score:0,combo:0,xp:0,lives:0,start:Date.now(),sel:null,lock:false,wrong:[],resume,intro:!resume&&qs.cards&&qs.cards.length>0,cards:qs.cards||[]};
-  quizShell(`P${pi+1} · ${e.levels[pi].name} · ${resume?'⏯ Reprendre':NIV_LABELS[ni]}`,'#8b5cf6',ni===4);
+  quizShell(`P${pi+1} · ${e.levels[pi].name} · ${resume?'⏯ Reprendre':nivLabel(pi,ni)}`,pi===4?'#fbbf24':'#8b5cf6',ni===4);
   $('quizOverlay').classList.add('open','full');
+  if(pi===4){QZ.exam={part:ni+1,end:Date.now()+12*60*1000};startExamTimer()}
   if(QZ.intro){$('qv').textContent='📖';renderIntro()}else renderQ();
+}
+function startExamTimer(){
+  if(window.__NOEXAMTIMER)return;
+  if(window._et)clearInterval(window._et);
+  window._et=setInterval(()=>{
+    if(!QZ||!QZ.exam){if(window._et)clearInterval(window._et);return}
+    const r=Math.max(0,Math.floor((QZ.exam.end-Date.now())/1000));
+    const el=$('qtimer');
+    if(el)el.textContent='⏱ '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');
+    if(r<=0){if(window._et)clearInterval(window._et);toast('⏰ Temps écoulé — copie rendue !');finishQuiz()}
+  },1000);
 }
 function renderIntro(){
   const e=getCtrl(QZ.eid);
   const cards=QZ.cards&&QZ.cards.length?QZ.cards:[];
-  $('qcat').textContent='Courtes explications';
-  $('qzone').innerHTML=`<span class="kicker" style="color:#c4b5fd">📖 À retenir avant de commencer</span>
-    <div class="qprompt" style="font-size:16px;margin:12px 0 16px">${QZ.pi===0?'Voici les points clés de cette partie de ta leçon. Lis-les bien : les questions arrivent juste après.':'Petit rappel de cette partie de la leçon avant de continuer.'}</div>
+  const introHead=QZ.pi===0?'📖 Toute la leçon, expliquée d après tes documents':QZ.pi===1?'📕 Mots-clés et définitions à connaître':QZ.pi===3?'🔭 Pour aller plus loin':'Petit rappel avant de commencer';
+  const introSub=QZ.pi===0?'Voici les points essentiels de ta leçon, reconstruits à partir de tes photos et documents. Lis-les bien : les questions arrivent juste après.':QZ.pi===1?'Ce sont les mots-clés du cours : tu dois savoir les donner et les expliquer sans hésiter.':QZ.pi===3?'Chaque partie du cours est détaillée. Pour chaque point : cherche un exemple différent et prépare la question difficile qu un prof pourrait poser dessus.':'Petit rappel de cette partie de la leçon avant de continuer.';
+  $('qcat').textContent=QZ.pi===3?'Approfondissement':'Courtes explications';
+  $('qzone').innerHTML=`<span class="kicker" style="color:#c4b5fd">${introHead}</span>
+    <div class="qprompt" style="font-size:16px;margin:12px 0 16px">${introSub}</div>
     <div class="lrows" style="margin:4px 0 4px">${cards.map(cd=>{
       const key=(cd.tag||'').toLowerCase().replace(/é/g,'e');
       const t=TAGSTYLE[key]||['📌',cd.tag||'À retenir','#a78bfa'];
@@ -977,7 +1031,35 @@ function backToGrid(){
   showScreen('scr-parcours');renderParcours();
 }
 function quitQuiz(){savePending();QZ=null;closeOv('quizOverlay');$('quizOverlay').classList.remove('full');backToGrid()}
+function showExamCorr(){
+  const corr=window.LASTCORR||[];
+  $('quizSheet').innerHTML=`<div class="qbody">
+    <span class="kicker" style="color:var(--gold)">Correction du contrôle blanc</span>
+    <div class="lrows" style="margin-top:12px">${corr.map(c=>`<div class="lrow" style="--lc:#fb7185"><span class="ltag">❌ À revoir</span><div class="lbody"><span>${esc(c.q)}</span><span style="display:block;margin-top:4px;color:#c9f0d8">${esc(c.exp)}</span></div></div>`).join('')||'<p class="sub">Aucune erreur — copie parfaite !</p>'}</div>
+    <button class="btn" style="margin-top:14px" onclick="closeQuiz()">Terminer →</button></div>`;
+}
+function printSubject(eid){
+  const e=getCtrl(eid);
+  const c=getCourse(e.subjectId,e.courseId);
+  const old=document.getElementById('printArea');if(old)old.remove();
+  let secs='';
+  for(let ni=0;ni<5;ni++){
+    const qs=buildNiveauQs(e,4,ni);
+    secs+=`<h2 style="font-size:14pt;margin:18pt 0 6pt">${esc(EXAM_PARTS[ni])}</h2><ol style="font-size:11pt;line-height:1.5">`
+      +qs.map(q=>`<li style="margin-bottom:10pt">${esc(q.q)}<div style="border-bottom:1px dotted #999;height:16pt"></div></li>`).join('')
+      +'</ol>';
+  }
+  const d=document.createElement('div');d.id='printArea';
+  d.innerHTML=`<div style="font-family:Georgia,serif;color:#000;background:#fff;padding:24px">
+    <h1 style="font-size:18pt;margin:0 0 4pt">CONTRÔLE BLANC — ${esc(c?c.title:'Cours')}</h1>
+    <p style="font-size:10pt;margin:0 0 8pt">Durée : 1 heure · Objectif : ${esc(e.target)} · ${esc(e.name)}</p>
+    <p style="font-size:9pt;font-style:italic;margin:0 0 12pt">Consigne : réponds sur une copie. Barème : 20 points répartis sur les 5 parties.</p>
+    ${secs}</div>`;
+  document.body.appendChild(d);
+  setTimeout(()=>{try{window.print()}catch(err){toast("📄 Utilise le menu du navigateur → Imprimer → Enregistrer en PDF")}},80);
+}
 function closeQuiz(){
+  if(window._et)clearInterval(window._et);
   QZ=null;closeOv('quizOverlay');$('quizOverlay').classList.remove('full');
   if(window.PEND_UNL){const n=window.PEND_UNL;window.PEND_UNL=null;unlockFx(n);return}
   if(window.PEND_ALL){window.PEND_ALL=false;fireworksFx();return}
@@ -1045,7 +1127,7 @@ function feedback(ok,q){
     }
     fxFlash('flash-ok');qHearts()}
   else{QZ.combo=0;QZ.wrong.push(QZ.i);
-    if(!QZ.recup&&!QZ.place){QZ.lives=(QZ.lives||0)+1;S.hearts=Math.max(0,S.hearts-1);save();updateTop();bump('chip-hp');
+    if(!QZ.recup&&!QZ.place&&!QZ.exam){QZ.lives=(QZ.lives||0)+1;S.hearts=Math.max(0,S.hearts-1);save();updateTop();bump('chip-hp');
       const qh=$('qhearts');if(qh){qHearts();qh.classList.remove('bump');void qh.offsetWidth;qh.classList.add('bump')}}
     fxFlash('flash-ko');
     if(!QZ.recup&&S.hearts===0){savePending(true);endNoLives();return}}
@@ -1061,6 +1143,35 @@ function feedback(ok,q){
 }
 function nextQ(){if(QZ.i<QZ.qs.length-1){QZ.i++;renderQ();return}finishQuiz()}
 function finishQuiz(){
+  if(QZ.exam){
+    if(window._et)clearInterval(window._et);
+    const total=QZ.qs.length,score=QZ.score,eid=QZ.eid,pi=QZ.pi,ni=QZ.ni,part=QZ.exam.part;
+    const secs=Math.max(1,Math.round((Date.now()-QZ.start)/1000));
+    const mm=Math.floor(secs/60),ss=String(secs%60).padStart(2,'0');
+    const corr=(QZ.wrong||[]).map(ix=>QZ.qs[ix]).filter(Boolean).map(q=>({q:q.q,exp:q.exp||''}));
+    const note=Math.round(20*score/total*2)/2;
+    const e=getCtrl(eid);
+    if(!e.examNotes)e.examNotes={};
+    e.examNotes['p'+ni]=note;
+    const r=markNivDone(eid,pi,ni);
+    if(r.pDone)window.PEND_UNL=pi<4?LEVELS_DEF[pi+1].name:null;
+    if(r.all)window.PEND_ALL=true;
+    S.stats.answered+=total;S.stats.correct+=score;
+    window.LASTCORR=corr;
+    QZ=null;
+    $('quizSheet').innerHTML=`<div class="qbody" style="justify-content:center;text-align:center">
+      <div style="font-size:58px;animation:pop .55s cubic-bezier(.34,1.5,.64,1)">📝</div>
+      <span class="kicker" style="color:var(--gold)">Contrôle blanc · ${EXAM_PARTS[ni]}</span>
+      <h2 style="font-size:26px;font-weight:900;margin:8px 0 2px">Note : ${note}/20</h2>
+      <p class="sub">${score}/${total} bonnes réponses · temps ${mm}:${ss}</p>
+      <p class="sub" style="margin-bottom:12px">${note>=16?'Excellent, tu es prêt pour le vrai contrôle ! 🎓':'Relis la correction : chaque point perdu compte pour le jour J.'}</p>
+      ${corr.length?`<button class="btn" onclick="showExamCorr()">Voir la correction (${corr.length} erreur${corr.length>1?'s':''}) →</button>`:''}
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn ghost" style="flex:1" onclick="printSubject('${eid}')">🖨️ Sujet PDF</button>
+        <button class="btn ghost" style="flex:1" onclick="closeQuiz()">Terminer</button>
+      </div></div>`;
+    return;
+  }
   if(QZ.place){
     const total=QZ.qs.length,score=QZ.score,t=QZ.place,eid=QZ.eid,secs=Math.max(1,Math.round((Date.now()-QZ.start)/1000));
     const mm=Math.floor(secs/60),ss=String(secs%60).padStart(2,'0');
@@ -1215,39 +1326,39 @@ function buildQuestions(e){return shuffle(buildPool(e)).slice(0,5)}
 function pKinds(pi,ni){
   const all=['recognition','reverse','recall','cloze','open','vf','intrus'];
   const T=[
-    [
-      {cards:3,kinds:['recognition','recognition','vf']},
-      {cards:2,kinds:['recognition','reverse','vf']},
-      {cards:1,kinds:['reverse','recognition','cloze']},
-      {cards:1,kinds:['cloze','reverse','intrus']},
+    [ /* P1 · Comprendre la leçon : grosse leçon, questions d accès */
+      {cards:8,kinds:['recognition','vf','reverse']},
+      {cards:5,kinds:['recognition','reverse','vf']},
+      {cards:4,kinds:['reverse','recognition','cloze']},
+      {cards:3,kinds:['cloze','reverse','intrus']},
       {cards:0,kinds:all}
     ],
-    [
-      {cards:1,kinds:['reverse','recognition','vf']},
-      {cards:0,kinds:['cloze','reverse','vf']},
-      {cards:0,kinds:['cloze','recall','intrus']},
-      {cards:0,kinds:['recall','reverse','cloze']},
-      {cards:0,kinds:all}
+    [ /* P2 · Mots-clés & définitions */
+      {cards:6,kinds:['recognition','reverse','cloze']},
+      {cards:4,kinds:['reverse','cloze','recognition']},
+      {cards:0,kinds:['reverse','cloze','intrus']},
+      {cards:0,kinds:['cloze','reverse','recall']},
+      {cards:0,kinds:['recognition','reverse','cloze','intrus','recall']}
     ],
-    [
+    [ /* P3 · Contrôle des acquis : tout, plus difficile */
       {cards:0,kinds:['intrus','reverse','vf']},
-      {cards:0,kinds:['cloze','intrus','reverse']},
+      {cards:0,kinds:['cloze','intrus','recall']},
       {cards:0,kinds:['open','recall','intrus']},
-      {cards:0,kinds:['intrus','open','vf']},
+      {cards:0,kinds:['intrus','open','cloze']},
       {cards:0,kinds:all}
     ],
-    [
-      {cards:0,kinds:['open','recall','vf']},
-      {cards:0,kinds:['open','cloze','recall']},
+    [ /* P4 · Approfondir : cartes "pour aller plus loin" + ouvertes */
+      {cards:5,kinds:['open','recall','vf']},
+      {cards:4,kinds:['open','cloze','recall']},
       {cards:0,kinds:['recall','open','intrus']},
       {cards:0,kinds:['open','recall','reverse']},
       {cards:0,kinds:all}
     ],
-    [
-      {cards:1,kinds:['recognition','vf','reverse']},
-      {cards:0,kinds:['reverse','cloze','intrus']},
-      {cards:0,kinds:['cloze','open','recall']},
-      {cards:0,kinds:['recall','open','vf']},
+    [ /* P5 · Contrôle blanc : 5 épreuves */
+      {cards:0,kinds:['recognition','recall','vf']},
+      {cards:0,kinds:['vf','intrus','reverse']},
+      {cards:0,kinds:['cloze','recall','recognition']},
+      {cards:0,kinds:['open','intrus','reverse']},
       {cards:0,kinds:all}
     ]
   ];
@@ -1613,10 +1724,25 @@ function renderCompte(){
       <div class="mini-line" style="cursor:pointer" onclick="if(confirm('Réinitialiser tout l aperçu ?')){localStorage.removeItem('scolazio_v4');location.reload()}">
         <span>Réinitialiser</span><span class="mini-dim">›</span>
       </div>
-      <div class="mini-line" style="border:none">
-        <span>Aide</span><span class="mini-dim">aperçu local v3 · authentification et paiement à brancher</span>
+      <div class="mini-line" style="cursor:pointer" onclick="openHelp()">
+        <span>❓ Aide · Comment ça marche ?</span><span class="mini-dim">›</span>
       </div>
     </div>`;
+}
+function openHelp(){
+  const H=(t,b)=>`<details class="lrow" style="--lc:#818cf8;display:block;padding:10px 12px"><summary style="cursor:pointer;font-weight:800;font-size:13.5px">${t}</summary><div class="lbody" style="margin-top:8px;font-size:12.5px;line-height:1.55;color:var(--dim)">${b}</div></details>`;
+  $('formSheet').innerHTML=`
+    <div class="sheet-head"><h3 style="font-size:17px">❓ Aide · Comment ça marche ?</h3><button class="close" onclick="closeOv('formOverlay')">✕</button></div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+      ${H('1 · Crée ta matière','Onglet <b>Matières</b> → « + Ajouter une matière ». Choisis un nom, une icône et une couleur. Tu peux ouvrir chaque matière pour y ranger plusieurs cours.')}
+      ${H('2 · Ajoute ton cours','Pendant la création d un contrôle, tu peux <b>prendre des photos avec la caméra</b> du téléphone, importer des <b>PDF/images</b>, ou <b>coller le texte</b> de ta leçon. Le texte collé est analysé immédiatement : chaque ligne devient une notion, définition ou formule.')}
+      ${H('3 · Crée ton contrôle','Onglet <b>Contrôles</b> → « + Ajouter un contrôle » : matière, cours, date, note visée, temps par jour. L IA construit ton programme. La génération prend ~5 minutes ; tu reçois une notification quand les 5 niveaux sont prêts (ou clique « Passer l attente »).')}
+      ${H('4 · Les 5 parcours','<b>📖 Comprendre la leçon</b> : toute la leçon expliquée, puis des questions.<br><b>📕 Mots-clés & définitions</b> : quiz sur les définitions.<br><b>🎯 Contrôle des acquis</b> : nouveaux exercices sur tout.<br><b>🔭 Approfondir</b> : chaque partie détaillée, pièges et questions de prof.<br><b>📝 Contrôle blanc</b> : épreuve d 1 heure en 5 parties chronométrées, note /20, sujet en PDF.')}
+      ${H('5 · Vies, XP et séries','Chaque bonne réponse rapporte des XP, les séries de 3 et 5 donnent des bonus. Une erreur fait perdre une vie ❤️ : à 0, tu fais des exercices de rattrapage sur d anciennes leçons pour en regagner.')}
+      ${H('6 · Sauter un parcours','Un parcours verrouillé reste cliquable : « Y aller quand même » lance un test difficile (85 % requis, aucun XP). Réussi → tout se débloque. Raté → termine le parcours précédent.')}
+      ${H('7 · Contrôle blanc & PDF','Dans le parcours 📝, chaque partie est chronométrée (12 min). À la fin : note /20 et correction. Le bouton 🖨️ Sujet PDF ouvre l impression du navigateur → « Enregistrer en PDF » pour t entraîner sur papier.')}
+    </div>`;
+  $('formOverlay').classList.add('open');
 }
 function openPremium(){
   $('formSheet').innerHTML=`
@@ -1741,6 +1867,42 @@ function startWizard(sid,cid){
   renderWizard();
 }
 function wDoc(t){W.docs.push((t==='p'?'Photo_':'PDF_')+(W.docs.length+1)+(t==='p'?'.jpg':'.pdf'));renderWizard()}
+function wFiles(inp){
+  const fs=Array.from(inp.files||[]);
+  if(!fs.length)return;
+  fs.forEach(f=>W.docs.push(f.name));
+  renderWizard();
+  toast('📎 '+fs.length+' document'+(fs.length>1?'s':'')+' ajouté'+(fs.length>1?'s':''));
+}
+function wPaste(){
+  $('formSheet').innerHTML=`
+    <div class="sheet-head"><h3 style="font-size:17px">📋 Coller le texte du cours</h3><button class="close" onclick="closeOv('formOverlay')">✕</button></div>
+    <p class="sub" style="margin:10px 0 8px">Copie-colle le contenu de ta leçon (depuis ton PDF, ton manuel numérique ou tes notes). Chaque ligne devient une notion du cours.</p>
+    <textarea class="input" id="pasteta" rows="8" style="width:100%" placeholder="Ex :
+Définition : Masse molaire — masse d une mole d atomes…
+Formule : n = m / M
+En 1789, la Révolution française…"></textarea>
+    <p class="note">Astuce : mets « Définition : », « Formule : », « Date : » en début de ligne pour un meilleur classement.</p>
+    <button class="btn" style="margin-top:10px" onclick="wPasteSave()">Importer le texte →</button>`;
+  $('formOverlay').classList.add('open');
+}
+function parseLessonText(t){
+  return (t||'').split(/\n+/).map(l=>l.trim()).filter(l=>l.length>2).map(l=>{
+    const ci=l.indexOf(':');
+    if(ci>0&&ci<45)return l.replace(/\s+/g,' ');
+    const w=l.split(/\s+/);
+    return 'Notion : '+w.slice(0,4).join(' ')+' — '+l.replace(/\s+/g,' ');
+  });
+}
+function wPasteSave(){
+  const t=($('pasteta')?$('pasteta').value:'').trim();
+  if(t.length<20){toast('⚠️ Colle au moins quelques lignes de ton cours');return}
+  const n=parseLessonText(t).length;
+  W.text=(W.text||'')+'\n'+t;
+  W.docs.push('📝 Texte collé ('+n+' notions)');
+  closeOv('formOverlay');renderWizard();
+  toast('📋 Texte importé : '+n+' notions détectées');
+}
 function wTarget(t){W.target=t;renderWizard()}
 function wMin(m){W.minutes=m;renderWizard()}
 function renderWizard(){
@@ -1773,10 +1935,11 @@ function renderWizard(){
         <div class="field"><label>Documents du cours</label>
           <div style="margin-bottom:10px">${W.docs.map(d=>`<span class="doc">📎 ${esc(d)}</span>`).join('')||'<span class="note" style="margin:0">Aucun document importé</span>'}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="fab" onclick="wDoc('p')">📷 Prendre une photo</button>
-            <button class="fab" onclick="wDoc('f')">📄 Importer un PDF</button>
+            <label class="fab">📷 Photo / caméra<input type="file" accept="image/*" capture="environment" multiple style="display:none" onchange="wFiles(this)"></label>
+            <label class="fab">📄 PDF / image<input type="file" accept="application/pdf,image/*" multiple style="display:none" onchange="wFiles(this)"></label>
+            <button class="fab" onclick="wPaste()">📋 Coller le texte du cours</button>
           </div>
-          <p class="note" style="text-align:left">JPG, PNG et PDF · dans la vraie application, les documents sont analysés par l IA.</p></div>
+          <p class="note" style="text-align:left">JPG, PNG et PDF. Dans la vraie app, photos et PDF sont analysés par l IA (OCR). Pour un parcours exact dès maintenant, colle aussi le texte de ton cours.</p></div>
       </div>`;
   }else if(W.step===2){
     body=`<span class="kicker">Étape 2 · Les objectifs</span>
@@ -1828,41 +1991,101 @@ function wNext(){
 const GEN_STEPS=['📥 Réception des documents','🔍 Extraction du texte','🧠 Analyse des notions','📋 Organisation du cours','❓ Création des exercices','🛤️ Construction du parcours'];
 function runGen(){
   closeOv('formOverlay');
+  try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
   $('gen').classList.add('open');
+  $('genTitle').textContent='Génération du parcours…';
+  $('genSub').textContent='L IA analyse tes documents et construit ton programme.';
+  $('genWait').style.display='none';
   const box=$('genSteps');box.innerHTML='';
   GEN_STEPS.forEach((s,i)=>{const d=document.createElement('div');d.className='genstep';d.textContent=s;box.appendChild(d)});
+  const tok=window._genTok=(window._genTok||0)+1;
   let i=0;
   const tick=()=>{
+    if(tok!==window._genTok)return;
     if(i>0)box.children[i-1].classList.replace('on','done');
     if(i<GEN_STEPS.length){box.children[i].classList.add('on');i++;setTimeout(tick,620)}
-    else setTimeout(finishGen,500);
+    else setTimeout(()=>{if(tok===window._genTok)finishGen()},500);
   };
   tick();
 }
+function genWait(eid){
+  $('gen').classList.add('open');
+  $('genTitle').textContent='🛠️ Ton parcours se construit…';
+  $('genSub').textContent='Les 5 niveaux sont en préparation. Tu recevras une notification dès que c est prêt.';
+  $('genSteps').style.display='none';
+  const w=$('genWait');w.style.display='block';
+  w.innerHTML=`<div class="pct" id="genCd" style="font-size:34px;color:var(--gold)">5:00</div>
+    <div class="track" style="margin:12px 0 14px"><div id="genBar" style="width:0%;transition:width .5s"></div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn ghost" style="flex:1" onclick="closeOv('gen')">Continuer en attendant</button>
+      <button class="btn" style="flex:1" onclick="skipGen('${eid}')">Passer l attente →</button>
+    </div>`;
+  startGenTick();
+}
+function fmtLeft(ms){const r=Math.max(0,Math.ceil(ms/1000));return Math.floor(r/60)+':'+String(r%60).padStart(2,'0')}
+function startGenTick(){
+  if(window._gt)clearInterval(window._gt);
+  if(window.__NOEXAMTIMER)return;
+  window._gt=setInterval(genTick,500);
+}
+function genTick(){
+  const e=S.controls.find(c=>c.gen);
+  if(!e){if(window._gt)clearInterval(window._gt);return}
+  const left=e.gen.end-Date.now();
+  const cd=document.getElementById('genCd');if(cd)cd.textContent=fmtLeft(left);
+  const bar=document.getElementById('genBar');if(bar)bar.style.width=Math.min(100,(1-left/e.gen.total)*100)+'%';
+  const hc=document.getElementById('gencd-'+e.id);if(hc)hc.textContent=fmtLeft(left);
+  if(left<=0)completeGen(e.id);
+}
+function skipGen(eid){const e=getCtrl(eid);if(e&&e.gen){e.gen.end=Date.now()-1;completeGen(eid)}}
+function completeGen(eid){
+  const e=getCtrl(eid);if(!e||!e.gen)return;
+  e.gen=null;save();
+  const others=S.controls.find(c=>c.gen);if(!others&&window._gt)clearInterval(window._gt);
+  if($('gen').classList.contains('open')){
+    $('genTitle').textContent='✅ Ton parcours a été créé !';
+    $('genSub').textContent='Les 5 niveaux sont prêts : Comprendre la leçon → Contrôle blanc.';
+    $('genSteps').style.display='none';
+    const w=$('genWait');w.style.display='block';
+    w.innerHTML=`<div style="font-size:52px;animation:pop .5s cubic-bezier(.34,1.5,.64,1)">🎉</div>
+      <p class="sub" style="margin:10px 0 14px">Bonne révision !</p>
+      <button class="btn" onclick="closeOv('gen');showScreen('scr-parcours');renderParcours()">Voir mon parcours →</button>`;
+  }
+  confetti(26);
+  toast('🔔 Ton parcours a été créé ! 5 niveaux prêts ✨');
+  try{if(window.Notification&&Notification.permission==='granted')new Notification('Scolazio',{body:'✅ Ton parcours a été créé : les 5 niveaux sont prêts !'})}catch(err){}
+  if($('scr-parcours').classList.contains('on'))renderParcours();
+}
 function finishGen(){
+  if(!W)return;
+  window._genTok=(window._genTok||0)+1;
   $('gen').classList.remove('open');
   let s;
   if(W.newSub||!W.sid||!getSub(W.sid)){s={id:uid(),name:W.subName.trim()||'Nouvelle matière',icon:W.icon,color:W.color,courses:[]};S.subjects.push(s)}
   else s=getSub(W.sid);
   let c=W.courseId&&getCourse(s.id,W.courseId)?getCourse(s.id,W.courseId):null;
+  const pasted=W.text?parseLessonText(W.text):[];
   if(!c){
     const base=W.title.trim()||'Nouveau cours';
-    c={id:uid(),title:base,docs:W.docs.slice(),lesson:[
+    c={id:uid(),title:base,docs:W.docs.slice(),lesson:pasted.length>=3?pasted:[
       `Définition : ${base} — notion principale étudiée dans ce cours.`,
       'Définition : Point clé 1 — à compléter avec le contenu exact du cours importé.',
       'Définition : Point clé 2 — à compléter avec le contenu exact du cours importé.',
       'Règle : règle essentielle du chapitre.',
       'Exemple : exemple type vu en classe.']};
     s.courses.push(c);
-  }else if(W.docs.length){c.docs=c.docs.concat(W.docs)}
+  }else{
+    if(W.docs.length)c.docs=c.docs.concat(W.docs);
+    if(pasted.length)c.lesson=c.lesson.concat(pasted);
+  }
   const e={id:uid(),name:`Contrôle de ${s.name}`,subjectId:s.id,courseId:c.id,date:W.date,
     target:W.target,minutes:W.minutes,difficulties:W.difficulties,mastery:{},errors:[],done:0,
-    levels:LEVELS_DEF.map(L=>({name:L.name,icon:L.icon,desc:L.desc,niv:mkNiv()}))};
+    levels:LEVELS_DEF.map(L=>({name:L.name,icon:L.icon,desc:L.desc,niv:mkNiv()})),
+    gen:{end:Date.now()+300000,total:300000}};
   S.controls.unshift(e);S.lastControl=e.id;save();
-  W=null;confetti(24);
+  W=null;
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='parcours'));
-  showScreen('scr-parcours');renderParcours();
-  toast('🌌 Parcours généré ! Bonne révision ✨');
+  genWait(e.id);
 }
 
 function nebulaFx(){
