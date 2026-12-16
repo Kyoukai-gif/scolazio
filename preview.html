@@ -26,10 +26,11 @@
     border:9px solid #10121e;box-shadow:0 40px 90px rgba(10,8,40,.5),0 0 0 1px rgba(255,255,255,.06);
     overflow:hidden;display:flex;flex-direction:column;position:relative;isolation:isolate}
   /* aurores de fond */
-  .aur{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;z-index:0;pointer-events:none}
-  .aur.a{width:340px;height:340px;background:radial-gradient(circle,#6d28d9,transparent 65%);top:-120px;left:-90px;animation:drift1 14s ease-in-out infinite alternate}
-  .aur.b{width:300px;height:300px;background:radial-gradient(circle,#0e7490,transparent 65%);top:22%;right:-110px;animation:drift2 17s ease-in-out infinite alternate}
-  .aur.c{width:280px;height:280px;background:radial-gradient(circle,#4c1d95,transparent 65%);bottom:-100px;left:-60px;animation:drift1 19s ease-in-out infinite alternate-reverse}
+  .aur{position:absolute;border-radius:50%;filter:blur(70px);opacity:.66;z-index:0;pointer-events:none}
+  .aur.a{width:340px;height:340px;background:radial-gradient(circle,#8b5cf6,transparent 65%);top:-120px;left:-90px;animation:drift1 14s ease-in-out infinite alternate}
+  .aur.b{width:300px;height:300px;background:radial-gradient(circle,#22d3ee,transparent 65%);top:22%;right:-110px;animation:drift2 17s ease-in-out infinite alternate}
+  .aur.c{width:280px;height:280px;background:radial-gradient(circle,#a855f7,transparent 65%);bottom:-100px;left:-60px;animation:drift1 19s ease-in-out infinite alternate-reverse}
+  .aur.d{width:260px;height:260px;background:radial-gradient(circle,#fbbf24,transparent 65%);top:46%;left:-110px;opacity:.3;animation:drift2 23s ease-in-out infinite alternate}
   @keyframes drift1{to{transform:translate(60px,50px) scale(1.15)}}
   @keyframes drift2{to{transform:translate(-50px,-60px) scale(1.1)}}
   .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.18;z-index:0;animation:twk 3.4s ease-in-out infinite}
@@ -44,7 +45,8 @@
   .logo-badge::after{content:"";position:absolute;inset:3px;border-radius:9px;background:#0b0e1c}
   .logo-badge i{position:relative;font-style:normal;font-size:13px;font-weight:900;background:var(--grad);
     -webkit-background-clip:text;background-clip:text;color:transparent}
-  .gradtx{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .gradtx{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:gshift 5s ease-in-out infinite}
+  @keyframes gshift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
   .stats{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:800}
   .gchip{display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;cursor:pointer;
     background:var(--card);border:1px solid var(--line);backdrop-filter:blur(6px)}
@@ -106,6 +108,41 @@
   .hero .tags{display:flex;flex-wrap:wrap;gap:7px;font-size:12px;font-weight:700;margin-bottom:14px}
   .hero .tag{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);padding:5px 11px;border-radius:999px;backdrop-filter:blur(6px)}
   .track{height:11px;background:rgba(255,255,255,.09);border-radius:999px;overflow:hidden;position:relative}
+  .hero{animation:heroGlow 6s ease-in-out infinite}
+  @keyframes heroGlow{0%,100%{box-shadow:0 18px 44px rgba(10,8,40,.5)}50%{box-shadow:0 18px 54px rgba(88,44,190,.55),0 0 36px rgba(139,92,246,.2)}}
+  h1.title{position:relative}
+  h1.title::after{content:"";position:absolute;left:0;bottom:-7px;width:46px;height:4px;border-radius:4px;
+    background:var(--grad);background-size:200% 100%;animation:gshift 4s ease-in-out infinite}
+  .gchip.xp{animation:xpPulse 3.4s ease-in-out infinite}
+  @keyframes xpPulse{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}50%{box-shadow:0 0 14px 2px rgba(251,191,36,.3)}}
+  .acc-card{background:var(--card2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .acc-head{display:flex;align-items:center;gap:13px;padding:15px 16px}
+  .acc-ava{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(34,211,238,.18));
+    display:flex;align-items:center;justify-content:center;font-size:27px;cursor:pointer;transition:transform .15s}
+  .acc-ava:active{transform:scale(.9)}
+  .acc-id{flex:1;min-width:0;cursor:pointer}
+  .acc-name{font-weight:900;font-size:16px}
+  .acc-mail{font-size:12px;color:var(--mut);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .acc-lvl{text-align:center;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.3);border-radius:12px;padding:8px 13px}
+  .acc-lvl b{display:block;font-size:20px;color:#c4b5fd}
+  .acc-lvl span{font-size:9px;font-weight:800;letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
+  .acc-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:10px 0 4px}
+  .acc-stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 6px;text-align:center}
+  .acc-stat b{display:block;font-size:16px}
+  .acc-stat span{font-size:9.5px;font-weight:800;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+  .acc-sec{font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:16px 2px 7px}
+  .acc-list{padding:2px 0}
+  .acc-row{display:flex;align-items:center;gap:12px;padding:13px 15px;border-bottom:1px solid var(--line)}
+  .acc-row:last-child{border-bottom:none}
+  .acc-row>span:first-child{font-size:17px}
+  .acc-grow{flex:1;min-width:0}
+  .acc-grow b{display:block;font-size:13.5px;font-weight:800}
+  .acc-grow small{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+  .acc-btn{background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35);color:#c4b5fd;font-weight:800;
+    font-size:12.5px;padding:9px 14px;border-radius:10px;cursor:pointer;font-family:inherit;transition:all .15s}
+  .acc-btn:active{transform:scale(.95)}
+  .acc-btn-main{width:100%;background:var(--vio);color:#fff;border:none;padding:13px;margin-top:10px;font-size:14px}
+  .acc-col{flex-direction:column;align-items:stretch;gap:9px}
   .track>div{height:100%;background:var(--grad);border-radius:999px;position:relative;transition:width 1.1s cubic-bezier(.22,1,.36,1)}
   .track>div::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);
     animation:sheen 2.6s ease-in-out infinite;background-size:200% 100%}
@@ -371,7 +408,7 @@
 <div class="banner">🌙 <b>Aperçu interactif v3</b> — maquette autonome de Scolazio (nouvelle identité « Nuit académique »). La vraie application Next.js + IA est dans la <b>Pull Request #1</b>.</div>
 
 <div class="phone" id="phone">
-  <div class="aur a"></div><div class="aur b"></div><div class="aur c"></div>
+  <div class="aur a"></div><div class="aur b"></div><div class="aur c"></div><div class="aur d"></div>
   <div id="stars"></div>
 
   <div class="topbar">
@@ -455,7 +492,9 @@ function seed(){
                  'Vocabulaire : Triplet pythagoricien — trois nombres entiers qui vérifient le théorème, comme (3, 4, 5).',
                  'Attention : Triangle quelconque — le théorème ne s applique pas si le triangle n est pas rectangle.',
                  'Attention : Confusion classique — ne pas confondre l hypoténuse avec un côté de l angle droit.',
-                 'Personnage : Pythagore — mathématicien grec de l Antiquité, VIe siècle av. J.-C.']},
+                 'Personnage : Pythagore — mathématicien grec de l Antiquité, VIe siècle av. J.-C.',
+                 'Méthode : Vérifier un triangle rectangle — on calcule BC² et AB² + AC² séparément, puis on compare les deux résultats.',
+                 'Exemple : Triangle 6-8-10 — un autre triplet pythagoricien, le double du 3-4-5.']},
         {id:'c2',title:'Trigonométrie',docs:['lecon_trigo.pdf'],
          lesson:['Définition : Cosinus — cos = côté adjacent divisé par hypoténuse.',
                  'Définition : Sinus — sin = côté opposé divisé par hypoténuse.',
@@ -467,7 +506,10 @@ function seed(){
                  'Exemple : cos(60°) = 0,5 — valeur à connaître par cœur.',
                  'Exemple : sin(30°) = 0,5 — valeur à connaître par cœur.',
                  'Méthode : Calculer un angle — on utilise les touches inverses cos⁻¹, sin⁻¹ ou tan⁻¹ de la calculatrice.',
-                 'Attention : CAH SOH TOA — moyen mnémotechnique : Cosinus Adjacent Hypoténuse, Sinus Opposé Hypoténuse, Tangente Opposé Adjacent.']}
+                 'Attention : CAH SOH TOA — moyen mnémotechnique : Cosinus Adjacent Hypoténuse, Sinus Opposé Hypoténuse, Tangente Opposé Adjacent.',
+                 'Méthode : Calculer un côté — côté = cos(angle) × hypoténuse, ou côté = sin(angle) × hypoténuse.',
+                 'Exemple : Un angle de 45° a un cosinus d environ 0,707.',
+                 'Définition : Arccos (cos⁻¹) — la touche de la calculatrice qui retrouve l angle à partir d un cosinus.']}
       ]},
       {id:'s2',name:'Histoire-Géographie',icon:'🌍',color:'#22d3ee',courses:[
         {id:'c3',title:'La Révolution française',docs:['chrono.pdf','carte_1789.png'],
@@ -481,7 +523,12 @@ function seed(){
                  'Définition : États généraux — assemblée convoquée par le roi en 1789 pour voter de nouveaux impôts.',
                  'Définition : Serment du Jeu de Paume — les députés jurent de ne pas se séparer avant d avoir donné une constitution à la France.',
                  'Cause : Crise financière — la France est très endettée après les guerres et les dépenses de la cour.',
-                 'Conséquence : Fin de la monarchie absolue — en 1791 la France devient une monarchie constitutionnelle.']}
+                 'Conséquence : Fin de la monarchie absolue — en 1791 la France devient une monarchie constitutionnelle.',
+                 'Date : 20 juin 1789 — Serment du Jeu de Paume, les députés s opposent au roi.',
+                 'Date : 10 août 1792 — prise des Tuileries, la monarchie est suspendue.',
+                 'Définition : Montagnards — députés radicaux de la Convention, menés par Robespierre.',
+                 'Vocabulaire : Guillotine — machine utilisée pour les exécutions pendant la Terreur.',
+                 'Conséquence : Découpage administratif — la France est divisée en 83 départements en 1790.']}
       ]},
       {id:'s3',name:'Anglais',icon:'🇬🇧',color:'#34d399',courses:[
         {id:'c4',title:'Present perfect',docs:['grammar_sheet.pdf'],
@@ -494,7 +541,11 @@ function seed(){
                  'Règle : Ever et never — ever dans les questions, never pour dire jamais.',
                  'Expression : Just, already, yet — les marqueurs typiques du present perfect.',
                  'Exemple : Have you ever been to London ? — question avec ever.',
-                 'Attention : Past simple — on l utilise pour une action passée sans lien avec le présent.']}
+                 'Attention : Past simple — on l utilise pour une action passée sans lien avec le présent.',
+                 'Règle : For et since — for + une durée (for three years), since + un point de départ (since 2020).',
+                 'Exemple : I have lived here for three years. — présent parfait avec for.',
+                 'Définition : Participe passé irrégulier — written, made, taken, seen, done.',
+                 'Attention : Since et la durée — on dit depuis 2020, jamais depuis trois ans avec since.']}
       ]}
     ],
     controls:[
@@ -1355,6 +1406,7 @@ function buildRecupQs(){
 }
 function startRecup(){
   const qs=buildRecupQs();
+  if(!qs.length){toast('📚 Aucun exercice disponible pour le moment.');return}
   QZ={eid:S.lastControl||S.controls[0].id,pi:null,ni:null,qs,i:0,score:0,combo:0,xp:0,lives:0,start:Date.now(),sel:null,lock:false,err:true,recup:true,hearts0:S.hearts,intro:false};
   quizShell('Séance de rattrapage · gagne tes vies','#34d399',false);
   $('quizOverlay').classList.add('open','full');
@@ -1379,49 +1431,63 @@ function renderCompte(){
   const lvl=1+Math.floor(S.xp/150),into=S.xp%150;
   const titles=['Débutant','Apprenti','Étudiant','Érudit','Maître','Légende'];
   const title=titles[Math.min(titles.length-1,lvl-1)];
-  sc.innerHTML=`<h1 class="title">Mon compte</h1>
-    <div class="card glow" style="display:flex;align-items:center;gap:14px">
-      <div style="width:58px;height:58px;border-radius:50%;background:rgba(139,92,246,.18);display:flex;align-items:center;justify-content:center;font-size:30px">${p.emoji}</div>
-      <div style="flex:1;min-width:0">
-        <div style="font-weight:900;font-size:17px">${esc(p.name)}</div>
-        <div class="sub" style="margin:2px 0 0">Niveau ${lvl} · ${title} · ${S.xp} XP</div>
-        <div class="track" style="margin-top:8px"><div style="width:${Math.round(into/150*100)}%"></div></div>
+  sc.innerHTML=`<h1 class="title">Compte</h1>
+    <div class="acc-card acc-head">
+      <div class="acc-ava" onclick="editProAvatar()" title="Changer l avatar">${p.emoji}</div>
+      <div class="acc-id" onclick="editProName()">
+        <div class="acc-name">${esc(p.name)} <span style="font-size:11px;color:var(--mut)">✏️</span></div>
+        <div class="acc-mail">${S.session?esc(S.session):'Non connecté'}</div>
       </div>
-      <button class="btn ghost" style="padding:8px 12px" onclick="editProName()">✏️</button>
+      <div class="acc-lvl"><b>${lvl}</b><span>${title}</span></div>
     </div>
-    <span class="kicker" style="display:block;margin:18px 0 8px">Profils</span>
-    <div class="stagger">
-      ${S.profiles.map((pr,i)=>`<div class="card tap" style="display:flex;align-items:center;gap:12px;${i===S.pIdx?'border-color:rgba(139,92,246,.6)':''}" onclick="switchProfile(${i})">
-        <div style="width:40px;height:40px;border-radius:50%;background:rgba(139,92,246,.16);display:flex;align-items:center;justify-content:center;font-size:21px">${pr.emoji}</div>
-        <div style="flex:1;font-weight:800">${esc(pr.name)}${i===S.pIdx?' <span class="tag" style="margin-left:6px">actif</span>':''}</div>
-        ${i===S.pIdx?`<button class="btn ghost" style="padding:6px 10px" onclick="event.stopPropagation();editProAvatar()">🎨</button>`:''}
-      </div>`).join('')}
-      <button class="btn ghost" onclick="addProfile()">+ Ajouter un profil</button>
+    <div class="acc-stats">
+      <div class="acc-stat"><b>${S.xp}</b><span>XP</span></div>
+      <div class="acc-stat"><b>${S.streak} 🔥</b><span>Série</span></div>
+      <div class="acc-stat"><b>${S.hearts}/5</b><span>Vies</span></div>
     </div>
-    <span class="kicker" style="display:block;margin:18px 0 8px">Connexion</span>
-    <div class="card">
-      ${S.session?`<div style="display:flex;align-items:center;gap:10px">
-          <div style="font-size:22px">🔐</div>
-          <div style="flex:1;min-width:0"><div style="font-weight:800">Connecté</div><div class="sub" style="margin:0">${esc(S.session)}</div></div>
-          <button class="btn ghost" style="padding:8px 12px" onclick="logout()">Sortir</button>
-        </div>`
-      :`<div class="field"><label>E-mail</label><input class="input" id="acc-email" placeholder="exemple@mail.com"></div>
-        <div class="field"><label>Mot de passe</label><input class="input" id="acc-pass" type="password" placeholder="••••••••"></div>
-        <button class="btn" style="margin-top:12px" onclick="doLogin()">Se connecter</button>
-        <p class="note" style="margin-top:10px">Aperçu local : la connexion est simulée, rien n est envoyé sur Internet. Une vraie authentification (Auth.js / Supabase) sera branchée dans l application finale.</p>`}
+    <div class="acc-sec">Session</div>
+    <div class="acc-card acc-list">
+      ${S.session
+        ?`<div class="acc-row"><span>🔐</span><div class="acc-grow"><b>${esc(S.session)}</b><small>Connecté localement — aperçu</small></div><button class="acc-btn" onclick="logout()">Déconnexion</button></div>`
+        :`<div class="acc-row acc-col">
+            <div class="acc-row" style="padding:0;border:none"><span>🔐</span><div class="acc-grow"><b>Connexion</b><small>Simulée dans l aperçu, rien n est envoyé</small></div></div>
+            <input class="input" id="acc-email" placeholder="E-mail" style="border-radius:10px">
+            <input class="input" id="acc-pass" type="password" placeholder="Mot de passe" style="border-radius:10px">
+            <button class="acc-btn acc-btn-main" onclick="doLogin()">Se connecter</button>
+          </div>`}
     </div>
-    <span class="kicker" style="display:block;margin:18px 0 8px">Abonnement</span>
-    <div class="card glow" style="border-color:rgba(251,191,36,.35)">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="font-size:24px">👑</span>
-        <div><div style="font-weight:900;font-size:16px;color:var(--gold)">Scolazio Premium</div>
-        <div class="sub" style="margin:0">Vies illimitées · contrôles illimités · analyses IA avancées · statistiques détaillées</div></div></div>
-      <div class="grid2" style="margin:12px 0">
-        <button class="btn" style="background:linear-gradient(135deg,#fbbf24,#d97706);color:#1a1302" onclick="choosePlan('Mensuel · 4,99 €/mois')">Mensuel<br><small>4,99 €/mois</small></button>
-        <button class="btn" style="background:linear-gradient(135deg,#fbbf24,#d97706);color:#1a1302" onclick="choosePlan('Annuel · 39,99 €/an')">Annuel<br><small>39,99 €/an · -33 %</small></button>
+    <div class="acc-sec">Abonnement</div>
+    <div class="acc-card acc-list">
+      <div class="acc-row" onclick="openPremium()" style="cursor:pointer">
+        <span>👑</span><div class="acc-grow"><b>Scolazio Premium</b><small>Vies illimitées · IA avancée · hors-ligne</small></div>
+        <span style="color:var(--mut)">›</span>
       </div>
-      <p class="note">Aperçu : le paiement n est pas activé. Dans l application finale, il sera branché sur un vrai service (ex. Stripe) avec validation serveur.</p>
     </div>
-    <button class="btn ghost danger" style="margin-top:16px" onclick="if(confirm('Réinitialiser tout l aperçu (matières, contrôles, progression) ?')){localStorage.removeItem('scolazio_v4');location.reload()}">🔄 Réinitialiser l aperçu</button>`;
+    <div class="acc-sec">Données</div>
+    <div class="acc-card acc-list">
+      <div class="acc-row" style="cursor:pointer" onclick="if(confirm('Réinitialiser tout l aperçu (matières, contrôles, progression) ?')){localStorage.removeItem('scolazio_v4');location.reload()}">
+        <span>🔄</span><div class="acc-grow"><b>Réinitialiser l aperçu</b><small>Efface matières, contrôles et progression</small></div>
+        <span style="color:var(--mut)">›</span>
+      </div>
+    </div>
+    <p class="note" style="margin-top:14px;text-align:center">Aperçu local · authentification et paiement à brancher dans l application finale</p>`;
+}
+function openPremium(){
+  $('formSheet').innerHTML=`
+    <div class="sheet-head"><h3>👑 Scolazio Premium</h3><button class="close" onclick="closeOv('formOverlay')">✕</button></div>
+    <p class="sub" style="text-align:center;margin:10px 0 14px">Tout Scolazio, sans limites.</p>
+    <div class="acc-card acc-list" style="margin-bottom:14px">
+      <div class="acc-row"><span>💖</span><div class="acc-grow"><b>Vies illimitées</b></div></div>
+      <div class="acc-row"><span>🎯</span><div class="acc-grow"><b>Contrôles illimités</b></div></div>
+      <div class="acc-row"><span>🤖</span><div class="acc-grow"><b>Analyses IA avancées</b></div></div>
+      <div class="acc-row"><span>📶</span><div class="acc-grow"><b>Révision hors-ligne</b></div></div>
+    </div>
+    <div class="grid2">
+      <button class="acc-btn acc-btn-main" onclick="choosePlan('Mensuel · 4,99 €/mois')">Mensuel<br><small>4,99 €/mois</small></button>
+      <button class="acc-btn acc-btn-main" onclick="choosePlan('Annuel · 39,99 €/an')">Annuel<br><small>39,99 €/an · -33 %</small></button>
+    </div>
+    <p class="note" style="margin-top:10px;text-align:center">Paiement non activé dans l aperçu (à brancher sur Stripe)</p>`;
+  $('formOverlay').classList.add('open');
 }
 function editProName(){
   const n=prompt('Nom du profil :',pCur().name);
@@ -1430,16 +1496,6 @@ function editProName(){
 function editProAvatar(){
   const p=pCur();const i=(AVATARS.indexOf(p.emoji)+1)%AVATARS.length;p.emoji=AVATARS[i];
   save();updateTop();renderCompte();
-}
-function addProfile(){
-  const n=prompt('Nom du nouveau profil :','Élève '+((S.profiles.length||0)+1));
-  if(!n||!n.trim())return;
-  S.profiles.push({name:n.trim(),emoji:AVATARS[S.profiles.length%AVATARS.length]});
-  S.pIdx=S.profiles.length-1;save();updateTop();renderCompte();toast('👋 Bienvenue, '+esc(n.trim())+' !');
-}
-function switchProfile(i){
-  if(i===S.pIdx)return;
-  S.pIdx=i;save();updateTop();renderCompte();toast('👤 Profil actif : '+esc(S.profiles[i].name));
 }
 function doLogin(){
   const em=$('acc-email').value.trim(),pw=$('acc-pass').value;
