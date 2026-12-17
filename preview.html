@@ -199,7 +199,13 @@
   .orb.th4{background:radial-gradient(circle at 32% 28%,#34d399,#059669)}
   .orb.locked{filter:grayscale(.95) brightness(.65);cursor:default}
   .orb.locked::before{filter:blur(18px);opacity:.2}
-  .orb.cur{animation:glowring 2.4s ease-in-out infinite}
+  .orb.locked::after{border-style:dashed;border-color:rgba(255,255,255,.18)}
+  .orb{animation:orbfloat 5s ease-in-out infinite}
+  @keyframes orbfloat{0%,100%{margin-top:0}50%{margin-top:-7px}}
+  .orb.cur{animation:glowring 2.4s ease-in-out infinite,orbfloat 5s ease-in-out infinite}
+  .orb.cur::after{border:none;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 2.5px));background:conic-gradient(from 0deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,.9) 90deg,rgba(255,255,255,0) 200deg);animation:spinring 3.2s linear infinite}
+  @keyframes spinring{to{transform:rotate(360deg)}}
+  .orb.done::after{border-color:rgba(255,255,255,.55);box-shadow:inset 0 0 14px rgba(255,255,255,.25)}
   @keyframes glowring{0%,100%{box-shadow:0 0 0 0 rgba(167,139,250,.5),0 0 34px rgba(139,92,246,.5)}
     50%{box-shadow:0 0 0 13px rgba(167,139,250,0),0 0 50px rgba(139,92,246,.75)}}
   .sat{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--cyan);
@@ -466,6 +472,30 @@ select.input{max-width:100%}
 @keyframes llvig{0%{opacity:0}28%{opacity:1}100%{opacity:0}}
 .shake{animation:pshake .5s cubic-bezier(.36,.07,.19,.97)}
 @keyframes pshake{0%,100%{transform:translateX(0)}18%{transform:translateX(-10px)}36%{transform:translateX(9px)}54%{transform:translateX(-6px)}72%{transform:translateX(4px)}86%{transform:translateX(-2px)}}
+.rowc{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:17px;padding:12px 13px;margin-bottom:9px}
+.rowc .ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.rowc .nm2{font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowc .ct2{font-size:10.5px;color:var(--mut);font-weight:600;margin-top:1px}
+.rowc .mini-track{height:6px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:6px}
+.rowc .mini-track>div{height:100%;background:linear-gradient(90deg,#8b5cf6,#22d3ee);border-radius:999px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.iconbtn{width:32px;height:32px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.06);font-size:13px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:transform .12s}
+.iconbtn:active{transform:scale(.85)}
+.uptiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.uptile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:13px 6px;border-radius:16px;border:1.5px solid var(--line2);background:rgba(255,255,255,.045);cursor:pointer;transition:transform .15s cubic-bezier(.34,1.4,.64,1),border-color .2s,background .2s;font-family:inherit;color:#fff}
+.uptile:active{transform:scale(.93)}
+.uptile:hover{border-color:rgba(167,139,250,.55);background:rgba(139,92,246,.1)}
+.uptile .ui{font-size:23px}
+.uptile b{font-size:11.5px;font-weight:800}
+.uptile .uc{font-size:10px;font-weight:800;color:#a7f3d0}
+.rng{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:999px;outline:none;background:linear-gradient(90deg,#8b5cf6 var(--p,50%),#22d3ee var(--p,50%),rgba(255,255,255,.12) var(--p,50%));cursor:pointer}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#e9d5ff,#7c3aed);border:2.5px solid #fff;box-shadow:0 3px 12px rgba(139,92,246,.65);transition:transform .15s cubic-bezier(.34,1.5,.64,1)}
+.rng::-webkit-slider-thumb:active{transform:scale(1.3)}
+.rngval{text-align:center;font-weight:900;font-size:16px;color:#d6c9ff;margin-top:9px}
+.gbub{position:absolute;bottom:-24px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),rgba(139,92,246,.4));animation:gbub 7s linear infinite;pointer-events:none}
+@keyframes gbub{0%{transform:translateY(0) scale(1);opacity:0}12%{opacity:.9}100%{transform:translateY(-760px) scale(.5);opacity:0}}
+.gen h1.title{animation:tflow 8s linear infinite,gfloat 3.6s ease-in-out infinite alternate}
+@keyframes gfloat{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.genstep.done::after{content:'✓';margin-left:auto;color:#34d399;font-weight:900;font-size:15px;animation:pop .45s cubic-bezier(.34,1.5,.64,1)}
 #printArea{display:none}
 @media print{
   body *{visibility:hidden}
@@ -507,6 +537,7 @@ select.input{max-width:100%}
   <div class="overlay" id="formOverlay"><div class="sheet" id="formSheet"></div></div>
 
   <div class="gen" id="gen">
+    <span class="gbub" style="left:14%;animation-delay:0s"></span><span class="gbub" style="left:38%;animation-delay:1.7s"></span><span class="gbub" style="left:63%;animation-delay:3.1s"></span><span class="gbub" style="left:84%;animation-delay:.9s"></span>
     <div class="orb-spin"><i>✨</i></div>
     <h1 class="title" style="margin:18px 0 8px" id="genTitle">Génération du parcours…</h1>
     <p class="sub" style="margin-bottom:14px" id="genSub">L'IA analyse tes documents et construit ton programme.</p>
@@ -815,7 +846,7 @@ function renderParcours(){
     const em=st==='locked'?'🔒':st==='done'?'✅':l.icon;
     const nd=l.niv.filter(n=>n.st==='done').length;
     const sub=st==='done'?'Terminé':st==='locked'?'Verrouillé · test':(nd+'/5 niveaux');
-    orbs+=`<button class="orb ${cls}" style="left:${x}px;top:${y}px" onclick="openParcours('${e.id}',${i},event)">
+    orbs+=`<button class="orb ${cls}" style="left:${x}px;top:${y}px;animation-delay:${(i*0.45).toFixed(2)}s" onclick="openParcours('${e.id}',${i},event)">
       ${st==='cur'?'<span class="sat"></span>':''}
       <span class="em">${em}</span><span class="nm">${esc(l.name)}</span><span class="xt">${sub}</span></button>`;
   });
@@ -1399,10 +1430,11 @@ function pKinds(pi,ni){
   ];
   return T[pi][ni];
 }
+function lvCount(mins){return mins<=10?6:mins<=15?7:mins<=20?9:mins<=30?10:mins<=45?12:14}
 function buildNiveauQs(e,pi,ni){
   const pool=buildPool(e);
   const prof=pKinds(pi,ni);
-  const count=ni===4?20:10;
+  const count=ni===4?Math.min(20,lvCount(e.minutes)*2):lvCount(e.minutes);
   const idxs=[...new Set(pool.map(q=>q.idx))].sort((a,b)=>a-b);
   const step=Math.max(1,Math.ceil(idxs.length/5));
   const focusSet=new Set(idxs.slice(ni*step,(ni+1)*step));
@@ -1440,11 +1472,15 @@ function renderMatieres(){
   sc.innerHTML=`<h1 class="title">Mes matières</h1>
     <div class="stagger">
       ${S.subjects.map(s=>`
-        <div class="card tap" onclick="openSubject('${s.id}')">
-          <div class="subj">
-            <div class="sw" style="background:linear-gradient(140deg,${s.color}55,${s.color}22)">${s.icon}</div>
-            <div style="flex:1"><div class="nm">${esc(s.name)}</div>
-            <div class="ct">${s.courses.length} cours · ${S.controls.filter(e=>e.subjectId===s.id).length} contrôle(s)</div></div>
+        <div class="rowc tap" onclick="openSubject('${s.id}')">
+          <div class="ic" style="background:linear-gradient(140deg,${s.color}55,${s.color}22)">${s.icon}</div>
+          <div style="flex:1;min-width:0">
+            <div class="nm2">${esc(s.name)}</div>
+            <div class="ct2">${s.courses.length} cours · ${S.controls.filter(e=>e.subjectId===s.id).length} contrôle(s)</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;align-items:center">
+            <button class="iconbtn" onclick="event.stopPropagation();subjectForm('${s.id}')">✏️</button>
+            <button class="iconbtn" style="color:var(--rose)" onclick="event.stopPropagation();delSubject('${s.id}')">🗑️</button>
             <span class="arrow">›</span>
           </div>
         </div>`).join('')}
@@ -1857,14 +1893,15 @@ function aiMapQ(q){
 function aiGenParcours(eid,pi){
   const e=getCtrl(eid);const c=getCourse(e.subjectId,e.courseId);
   if(!c||!c.lesson||c.lesson.length<3)return Promise.reject(new Error('leçon indisponible'));
+  const NQ=lvCount(e.minutes);
   const spec=[
-    'Niveau 1: d abord 1 à 3 cartes d explication (points essentiels), puis des questions très simples pour vérifier la compréhension',
+    'Niveau 1: découpe la leçon en 5 petits groupes ; chaque niveau fait COMPRENDRE un groupe du cours (1 à 3 cartes d explication de ce groupe, puis des questions très simples sur ce groupe uniquement)',
     'Niveau 2: UNIQUEMENT les mots-clés et définitions du cours : associations terme/définition, textes à trous, reconnaître la bonne définition',
     'Niveau 3: contrôle de tout ce qui précède, avec des exercices plus difficiles (intrus, raisonnement)',
     'Niveau 4: approfondir : liens entre les notions, pourquoi c est correct, pièges classiques, questions ouvertes de réflexion',
     'Niveau 5: bilan global qui reprend toute la leçon'
   ][pi];
-  const prompt='Voici la leçon extraite des documents de l élève (photos et texte) :\n\n'+c.lesson.join('\n').slice(0,9000)+'\n\nTu crées le parcours de révision « '+LEVELS_DEF[pi].name+' » à partir de CE COURS UNIQUEMENT (n invente aucune information absente). Contraintes : '+spec+'.\nRéponds UNIQUEMENT avec un JSON valide, sans texte autour, de la forme exacte :\n{"levels":[{"cards":[{"term":"terme","def":"détail","tag":"Définition"}],"qs":[{"type":"vf","q":"énoncé","answer":"Vrai","exp":"explication"},{"type":"qcm","q":"question","choices":["a","b","c"],"answer":1,"exp":"explication"},{"type":"cloze","q":"phrase avec ␣␣␣␣","answer":"mot attendu","exp":"explication"},{"type":"open","q":"question ouverte","answer":"réponse attendue en quelques mots","exp":"explication"}]}]}\nExactement 5 niveaux. 6 questions par niveau, types variés (mélange vf, qcm, cloze, open). Cartes uniquement pour les niveaux 1 et 2.';
+  const prompt='Voici la leçon extraite des documents de l élève (photos et texte) :\n\n'+c.lesson.join('\n').slice(0,9000)+'\n\nL élève révise '+e.minutes+' minutes par jour : crée EXACTEMENT '+NQ+' questions par niveau.\nTu crées le parcours de révision « '+LEVELS_DEF[pi].name+' » à partir de CE COURS UNIQUEMENT (n invente aucune information absente). Contraintes : '+spec+'.\nRéponds UNIQUEMENT avec un JSON valide, sans texte autour, de la forme exacte :\n{"levels":[{"cards":[{"term":"terme","def":"détail","tag":"Définition"}],"qs":[{"type":"vf","q":"énoncé","answer":"Vrai","exp":"explication"},{"type":"qcm","q":"question","choices":["a","b","c"],"answer":1,"exp":"explication"},{"type":"cloze","q":"phrase avec ␣␣␣␣","answer":"mot attendu","exp":"explication"},{"type":"open","q":"question ouverte","answer":"réponse attendue en quelques mots","exp":"explication"}]}]}\nExactement 5 niveaux. '+NQ+' questions par niveau, types variés (mélange vf, qcm, cloze, open). Cartes uniquement pour les niveaux 1 et 2.';
   return aiCall([{role:'user',content:prompt}],{max:3800,temp:0.3}).then(r=>{
     const m=r.match(/\{[\s\S]*\}/);
     if(!m)throw new Error('réponse IA non exploitable');
@@ -1872,7 +1909,7 @@ function aiGenParcours(eid,pi){
     const out={};
     (j.levels||[]).slice(0,5).forEach((lv,ni)=>{
       if(!lv)return;
-      const qs=(lv.qs||[]).map(aiMapQ).filter(Boolean).slice(0,12);
+      const qs=(lv.qs||[]).map(aiMapQ).filter(Boolean).slice(0,Math.max(8,NQ+2));
       const cards=(lv.cards||[]).filter(cd=>cd&&cd.term&&cd.def).slice(0,4).map(cd=>({term:String(cd.term).slice(0,80),def:String(cd.def).slice(0,220),tag:String(cd.tag||'Définition')}));
       if(qs.length>=4)out[ni]={qs,cards};
     });
@@ -2000,19 +2037,19 @@ function renderControles(){
   sc.innerHTML=`<h1 class="title">Mes contrôles</h1>
     <div class="stagger">
       ${S.controls.map(e=>{const p=ctrlProgress(e);const s=getSub(e.subjectId);
-        return `<div class="card glow">
-          <div style="display:flex;align-items:center;gap:11px">
-            <div class="sw" style="width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:19px;background:linear-gradient(140deg,${s?s.color:'#8b5cf6'}55,transparent)">${s?s.icon:'🎯'}</div>
-            <div style="flex:1"><div style="font-weight:800;font-size:14.5px">${esc(e.name)}</div>
-            <div class="ct" style="font-size:11.5px;color:var(--mut);font-weight:600">📅 ${fmt(new Date(e.date))} · J-${daysTo(e)} · 🎯 ${esc(e.target)}</div></div>
+        return `<div class="rowc tap" onclick="S.lastControl='${e.id}';save();switchTab('parcours')">
+          <div class="ic" style="background:linear-gradient(140deg,${s?s.color:'#8b5cf6'}55,transparent)">${s?s.icon:'🎯'}</div>
+          <div style="flex:1;min-width:0">
+            <div class="nm2">${esc(e.name)}</div>
+            <div class="ct2">📅 ${fmt(new Date(e.date))} · J-${daysTo(e)} · 🎯 ${esc(e.target)}</div>
+            <div class="mini-track"><div style="width:${p}%"></div></div>
           </div>
-          <div class="lbl" style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut);font-weight:700;margin:12px 0 6px"><span>Progression</span><span>${p} %</span></div>
-          <div class="track" style="margin-bottom:12px"><div style="width:${p}%"></div></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="fab hi" onclick="S.lastControl='${e.id}';save();switchTab('parcours')">🚀 Ouvrir le parcours</button>
-            <button class="fab" onclick="ctrlEdit('${e.id}')">✏️ Modifier</button>
-            <button class="fab" onclick="ctrlRestart('${e.id}')">🔁 Recommencer</button>
-            <button class="fab" style="color:var(--rose)" onclick="ctrlDelete('${e.id}')">🗑️</button>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
+            <span style="font-weight:900;font-size:12px;color:#a7f3d0">${p} %</span>
+            <div style="display:flex;gap:6px">
+              <button class="iconbtn" onclick="event.stopPropagation();ctrlEdit('${e.id}')">✏️</button>
+              <button class="iconbtn" style="color:var(--rose)" onclick="event.stopPropagation();ctrlDelete('${e.id}')">🗑️</button>
+            </div>
           </div>
         </div>`}).join('')}
       ${!S.controls.length?`<div class="card" style="text-align:center;padding:30px"><div style="font-size:40px">🎯</div>
@@ -2032,7 +2069,8 @@ function ctrlEdit(id){
       ${[10,15,20,30,45,60].map(m=>`<button class="chipbtn ${e.minutes===m?'sel':''}" data-m="${m}" onclick="document.querySelectorAll('#e-mins .chipbtn').forEach(b=>b.classList.remove('sel'));this.classList.add('sel')">${m} min</button>`).join('')}</div></div>
     <div class="field"><label>Durée du contrôle blanc</label><div class="chips" id="e-exam">
       ${EXAM_DURS.map(d=>`<button class="chipbtn ${(e.examMin||60)===d[0]?'sel':''}" data-m="${d[0]}" onclick="document.querySelectorAll('#e-exam .chipbtn').forEach(b=>b.classList.remove('sel'));this.classList.add('sel')">${d[1]}</button>`).join('')}</div></div>
-    <button class="btn" onclick="saveCtrl('${id}')">Enregistrer</button>`;
+    <button class="btn" onclick="saveCtrl('${id}')">Enregistrer</button>
+    <button class="btn ghost" style="margin-top:8px" onclick="closeOv('formOverlay');ctrlRestart('${id}')">🔁 Recommencer le parcours</button>`;
   window.CTG=e.target;
   $('formOverlay').classList.add('open');
 }
@@ -2063,33 +2101,42 @@ function ctrlDelete(id){
 let W=null;
 function startWizard(sid,cid){
   W={step:1,sid:sid||'',newSub:false,subName:'',icon:'📐',color:'#8b5cf6',
-     title:'',docs:[],date:'',target:'18/20',minutes:20,difficulties:'',courseId:cid||'',examMin:60,files:[],text:''};
+     title:'',docs:[],date:'',target:'18/20',minutes:20,difficulties:'',courseId:cid||'',examMin:60,files:[],text:'',nPhoto:0,nDoc:0};
   renderWizard();
 }
 function wDoc(t){W.docs.push((t==='p'?'Photo_':'PDF_')+(W.docs.length+1)+(t==='p'?'.jpg':'.pdf'));renderWizard()}
 function wFiles(inp){
   const fs=Array.from(inp.files||[]);
   if(!fs.length)return;
+  const lim=S.premium?50:10;
+  let np=0,nd=0,blocked=0;
   fs.forEach(f=>{
+    const isImg=f.type&&f.type.indexOf('image')===0;
+    if(isImg){if((W.nPhoto||0)>=lim){blocked++;return}W.nPhoto=(W.nPhoto||0)+1;np++}
+    else{if((W.nDoc||0)>=lim){blocked++;return}W.nDoc=(W.nDoc||0)+1;nd++}
     W.docs.push(f.name);
-    if(f.type&&f.type.indexOf('image')===0&&f.size<=5*1024*1024&&W.files.length<8){
+    if(isImg&&f.size<=5*1024*1024&&W.files.length<8){
       const rd=new FileReader();
       rd.onload=()=>{W.files.push({name:f.name,type:f.type,data:rd.result});};
       rd.readAsDataURL(f);
     }
   });
   renderWizard();
-  toast('📎 '+fs.length+' document'+(fs.length>1?'s':'')+' ajouté'+(fs.length>1?'s':''));
+  if(blocked)toast('🔒 Limite du plan '+(S.premium?'Premium':'gratuit')+' atteinte ('+lim+') — '+blocked+' fichier(s) ignoré(s)');
+  else toast('📎 '+(np+nd)+' document'+(np+nd>1?'s':'')+' ajouté'+(np+nd>1?'s':''));
 }
 function wPaste(){
   $('formSheet').innerHTML=`
     <div class="sheet-head"><h3 style="font-size:17px">📋 Coller le texte du cours</h3><button class="close" onclick="closeOv('formOverlay')">✕</button></div>
     <p class="sub" style="margin:10px 0 8px">Copie-colle le contenu de ta leçon (depuis ton PDF, ton manuel numérique ou tes notes). Chaque ligne devient une notion du cours.</p>
-    <textarea class="input" id="pasteta" rows="8" style="width:100%" placeholder="Ex :
+    <textarea class="input" id="pasteta" rows="8" style="width:100%" maxlength="${S.premium?10000:1000}" oninput="document.getElementById('pastecnt').textContent=this.value.length+'/'+${S.premium?10000:1000}" placeholder="Ex :
 Définition : Masse molaire — masse d une mole d atomes…
 Formule : n = m / M
 En 1789, la Révolution française…"></textarea>
-    <p class="note">Astuce : mets « Définition : », « Formule : », « Date : » en début de ligne pour un meilleur classement.</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+      <p class="note" style="margin:0">Astuce : « Définition : », « Formule : », « Date : » en début de ligne.</p>
+      <span class="note" style="margin:0;font-weight:800" id="pastecnt">${(W.text||'').length}/${S.premium?10000:1000}</span>
+    </div>
     <button class="btn" style="margin-top:10px" onclick="wPasteSave()">Importer le texte →</button>`;
   $('formOverlay').classList.add('open');
 }
@@ -2114,6 +2161,11 @@ function wTarget(t){W.target=t;renderWizard()}
 function wMin(m){W.minutes=m;renderWizard()}
 function wExam(m){W.examMin=m;renderWizard()}
 const EXAM_DURS=[[30,'30 min'],[45,'45 min'],[60,'1 h'],[90,'1 h 30'],[120,'2 h'],[180,'3 h']];
+function fmtExam(m){const d=EXAM_DURS.find(x=>x[0]===m);return d?d[1]:(m>=60?Math.floor(m/60)+' h '+(m%60?(m%60)+' min':''):m+' min')}
+const TGT=['15/20','15,5/20','16/20','16,5/20','17/20','17,5/20','18/20','18,5/20','19/20','19,5/20','20/20','20++'];
+function wTgt(el){const i=+el.value;W.target=TGT[i]||'18/20';el.style.setProperty('--p',(i/11*100)+'%');const v=document.getElementById('tgtval');if(v)v.textContent='🎯 '+(TGT[i]||'')}
+function wMinLive(el){const V=[10,15,20,30,45,60];const m=V[+el.value];W.minutes=m;el.style.setProperty('--p',(el.value/5*100)+'%');const v=document.getElementById('minval');if(v)v.textContent='⏱️ '+m+' min / jour'}
+function wExamLive(el){const m=30+(+el.value);W.examMin=m;el.style.setProperty('--p',(el.value/90*100)+'%');const v=document.getElementById('examval');if(v)v.textContent='📝 '+fmtExam(m)}
 function renderWizard(){
   showScreen('scr-wizard');
   const sc=$('scr-wizard');
@@ -2142,31 +2194,39 @@ function renderWizard(){
         <div class="field"><label>Titre du cours${W.courseId?' (déjà choisi ci-dessus)':''}</label>
           <input class="input" value="${esc(W.title)}" oninput="W.title=this.value" placeholder="Ex : Le théorème de Thalès" ${W.courseId?'disabled':''}></div>
         <div class="field"><label>Documents du cours</label>
-          <div style="margin-bottom:10px">${W.docs.map(d=>`<span class="doc">📎 ${esc(d)}</span>`).join('')||'<span class="note" style="margin:0">Aucun document importé</span>'}</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <label class="fab">📷 Photo / caméra<input type="file" accept="image/*" capture="environment" multiple style="display:none" onchange="wFiles(this)"></label>
-            <label class="fab">📄 PDF / image<input type="file" accept="application/pdf,image/*" multiple style="display:none" onchange="wFiles(this)"></label>
-            <button class="fab" onclick="wPaste()">📋 Coller le texte du cours</button>
+          <div style="margin-bottom:10px;max-height:88px;overflow-y:auto">${W.docs.map(d=>`<span class="doc">📎 ${esc(d)}</span>`).join('')||'<span class="note" style="margin:0">Aucun document importé</span>'}</div>
+          <div class="uptiles">
+            <label class="uptile"><span class="ui">📷</span><b>Photos</b><span class="uc">${W.nPhoto||0}/${S.premium?50:10}</span><input type="file" accept="image/*" capture="environment" multiple style="display:none" onchange="wFiles(this)"></label>
+            <label class="uptile"><span class="ui">📄</span><b>Documents</b><span class="uc">${W.nDoc||0}/${S.premium?50:10}</span><input type="file" accept="application/pdf,image/*" multiple style="display:none" onchange="wFiles(this)"></label>
+            <button class="uptile" onclick="wPaste()"><span class="ui">📋</span><b>Texte</b><span class="uc">${(W.text||'').length}/${S.premium?10000:1000}</span></button>
           </div>
-          <p class="note" style="text-align:left">JPG, PNG et PDF. Dans la vraie app, photos et PDF sont analysés par l IA (OCR). Pour un parcours exact dès maintenant, colle aussi le texte de ton cours.</p></div>
+          ${!S.premium?`<p class="note" style="text-align:left">Plan gratuit : 10 photos · 10 documents · 1 000 caractères. <b style="color:#fbbf24">Passe Premium</b> (Compte → Abonnement) pour 50 et 10 000.</p>`:`<p class="note" style="text-align:left">Plan Premium : 50 photos · 50 documents · 10 000 caractères.</p>`}
+          <p class="note" style="text-align:left">JPG, PNG et PDF. Avec une clé IA (Compte → 🤖), tes photos sont vraiment analysées. Sinon, colle le texte pour un parcours exact.</p></div>
       </div>`;
   }else if(W.step===2){
+    const ti=Math.max(0,TGT.indexOf(W.target));
     body=`<span class="kicker">Étape 2 · Les objectifs</span>
       <div class="card" style="margin-top:10px">
         <div class="field"><label>Date du contrôle</label>
           <input class="input" type="date" value="${W.date}" onchange="W.date=this.value"></div>
-        <div class="field"><label>Note souhaitée</label>
-          <div class="chips">${['15/20','16/20','17/20','18/20','19/20','20/20'].map(t=>`<button class="chipbtn ${W.target===t?'sel':''}" onclick="wTarget('${t}')">${t}</button>`).join('')}</div></div>
-        <button class="chipbtn" style="width:100%;margin-top:2px ${W.target==='20++'?';border-color:#8b5cf6;background:rgba(139,92,246,.16);color:#d6c9ff':''}" onclick="wTarget('20++')">🚀 20++ · maîtrise approfondie</button>
+        <div class="field"><label>Note visée — glisse pour choisir</label>
+          <input type="range" class="rng" min="0" max="11" step="1" value="${ti}" style="--p:${(ti/11*100).toFixed(1)}%" oninput="wTgt(this)">
+          <div class="rngval" id="tgtval">🎯 ${esc(W.target)}</div>
+          <p class="note" style="text-align:left">De 15/20 (minimum) à 20++ (maîtrise approfondie). Plus la note est haute, plus le parcours est exigeant.</p></div>
       </div>`;
   }else if(W.step===3){
+    const mi=[10,15,20,30,45,60].indexOf(W.minutes);
+    const xi=(W.examMin||60)-30;
     body=`<span class="kicker">Étape 3 · Le temps de révision</span>
       <div class="card" style="margin-top:10px">
-        <div class="field"><label>Temps par jour</label>
-          <div class="chips">${[10,15,20,30,45,60].map(m=>`<button class="chipbtn ${W.minutes===m?'sel':''}" onclick="wMin(${m})">${m} min</button>`).join('')}</div></div>
+        <div class="field"><label>Temps par jour — glisse pour choisir</label>
+          <input type="range" class="rng" min="0" max="5" step="1" value="${Math.max(0,mi)}" style="--p:${(Math.max(0,mi)/5*100).toFixed(1)}%" oninput="wMinLive(this)">
+          <div class="rngval" id="minval">⏱️ ${W.minutes} min / jour</div>
+          <p class="note" style="text-align:left">Plus tu révises longtemps, plus les niveaux contiennent de questions.</p></div>
         <div class="field"><label>Durée du contrôle blanc (parcours 📝)</label>
-          <div class="chips">${EXAM_DURS.map(d=>`<button class="chipbtn ${W.examMin===d[0]?'sel':''}" onclick="wExam(${d[0]})">${d[1]}</button>`).join('')}</div>
-          <p class="note" style="text-align:left">L épreuve est découpée en 5 parties chronométrées de ${Math.round(W.examMin/5)} min chacune.</p></div>
+          <input type="range" class="rng" min="0" max="90" step="5" value="${xi}" style="--p:${(xi/90*100).toFixed(1)}%" oninput="wExamLive(this)">
+          <div class="rngval" id="examval">📝 ${fmtExam(W.examMin||60)}</div>
+          <p class="note" style="text-align:left">5 parties chronométrées de ${Math.round((W.examMin||60)/5)} min chacune, de 30 min à 2 h.</p></div>
         <div class="field"><label style="font-weight:700">Y a-t-il des notions particulièrement difficiles ? <span style="color:var(--dim);font-weight:600">(facultatif)</span></label>
           <textarea class="input" oninput="W.difficulties=this.value" placeholder="Ex : je confonds sinus et cosinus…">${esc(W.difficulties)}</textarea></div>
       </div>`;
@@ -2180,7 +2240,7 @@ function renderWizard(){
           <span class="tag" style="background:rgba(255,255,255,.08);border:1px solid var(--line);padding:5px 11px;border-radius:999px">🎯 ${esc(W.target)}</span>
           <span class="tag" style="background:rgba(255,255,255,.08);border:1px solid var(--line);padding:5px 11px;border-radius:999px">⏱️ ${W.minutes} min/jour</span>
         </div>
-        <p class="note">Le parcours sera composé de 5 niveaux et 25 activités, réparties selon ta date de contrôle.</p>
+        <p class="note">5 parcours · 25 niveaux · ${lvCount(W.minutes)} questions par niveau (adapté à tes ${W.minutes} min/jour) · réparties selon ta date de contrôle.</p>
       </div>`;
   }
   const nav=`<div style="display:flex;gap:10px;margin-top:6px">
@@ -2200,7 +2260,7 @@ function wNext(){
   if(W.step===2&&!W.date){toast('⚠️ Choisis la date du contrôle');return}
   W.step++;renderWizard();
 }
-const GEN_STEPS=['📥 Réception des documents','🔍 Extraction du texte','🧠 Analyse des notions','📋 Organisation du cours','❓ Création des exercices','🛤️ Construction du parcours'];
+const GEN_STEPS=['📥 Réception des documents','🔍 Lecture de la leçon','🧠 Analyse des notions','📚 Découpage en groupes','❓ Création des questions','✅ Vérification du contenu','🎯 Adaptation à ton objectif','🛤️ Construction du parcours'];
 function runGen(){
   closeOv('formOverlay');
   try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
@@ -2215,7 +2275,7 @@ function runGen(){
   const tick=()=>{
     if(tok!==window._genTok)return;
     if(i>0)box.children[i-1].classList.replace('on','done');
-    if(i<GEN_STEPS.length){box.children[i].classList.add('on');i++;setTimeout(tick,620)}
+    if(i<GEN_STEPS.length){box.children[i].classList.add('on');i++;setTimeout(tick,900)}
     else setTimeout(()=>{if(tok===window._genTok)finishGen()},500);
   };
   tick();
