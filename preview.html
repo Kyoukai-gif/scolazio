@@ -1356,26 +1356,47 @@ function buildPool(e){
   pairs.forEach((p,i)=>{
     const others=shuffle(pairs.filter(x=>x!==p));
     const d2=others.slice(0,2);
+    const noTerm=!p.term||p.term===p.tag||/^Date/.test(p.term);
+    const isDate=/^date/i.test(p.tag);
+    const yM=p.def.match(/\b(1[0-9]{3}|20[0-9]{2})\b/);
+    if(!noTerm){
     qs.push({kind:'recognition',t:'qcm',cat:'QCM · Compréhension',q:tpl('recognition',i).replace('{T}',p.term),
       a:shuffle([p.def,...d2.map(x=>x.def)]),correct:-1,exp:`📌 ${p.term} — ${p.def}`,term:p.term,idx:p.idx});
     qs.push({kind:'reverse',t:'qcm',cat:'Association · terme à retrouver',q:tpl('reverse',i).replace('{D}',p.def),
       a:shuffle([p.term,...d2.map(x=>x.term)]),correct:-1,exp:`📌 La réponse était « ${p.term} » : ${p.def}`,term:p.term,idx:p.idx});
     qs.push({kind:'recall',t:'input',cat:'Rappel · sans indice',q:tpl('recall',i).replace('{T}',p.term),
       expect:p.def,exp:`📌 ${p.term} — ${p.def}`,term:p.term,idx:p.idx});
+    }
     const words=p.def.split(' ');
     const key=words.slice().sort((a,b)=>b.length-a.length).find(w=>w.length>4)||words[words.length-1];
     qs.push({kind:'cloze',t:'input',cat:'Texte à trous',q:tpl('cloze',i).replace('{C}',p.def.replace(key,'␣␣␣␣')),
       expect:key,exp:`📌 Le mot manquant était « ${key} ». ${p.term} — ${p.def}`,term:p.term,idx:p.idx});
+    if(!noTerm){
     qs.push({kind:'open',t:'input',cat:'Question ouverte · explication',q:tpl('open',i).replace('{T}',p.term),
       expect:p.def,open:true,exp:`💡 Réponse attendue : ${p.term} — ${p.def}. Tes mots-clés devaient revenir.`,term:p.term,idx:p.idx});
-    if(pairs.length>1){
-      const other=pairs[(i+1)%pairs.length];
-      const falseDef=p.tag==='Date'?other.def:other.term+' : '+other.def;
-      const truthy=i%2===0;
-      qs.push({kind:'vf',t:'vf',cat:'Vrai ou faux · vigilance',q:tpl('vf',i).replace('{Q}',`${p.term} — ${truthy?p.def:falseDef}`),a:['Vrai','Faux'],correct:truthy?0:1,
-        exp:truthy?`✅ Exact : ${p.term} — ${p.def}`:`❌ Faux ! La vraie définition : ${p.term} — ${p.def}`,term:p.term,idx:p.idx});
     }
-    if(pairs.length>3){
+    if(isDate&&yM){
+      const yr=yM[1];
+      const yrs=[...new Set(others.map(x=>{const m=x.def.match(/\b(1[0-9]{3}|20[0-9]{2})\b/);return m?m[1]:null}).filter(y=>y&&y!==yr))];
+      if(yrs.length){
+        const arr=shuffle([yr,...yrs.slice(0,3)]);
+        qs.push({kind:'dateq',t:'qcm',cat:'📅 Quelle est la bonne date ?',q:'📅 Complète : '+p.def.replace(yr,'␣␣␣␣'),
+          a:arr,correct:arr.indexOf(yr),exp:`📌 ${p.def}`,term:p.term,idx:p.idx});
+        qs.push({kind:'vf',t:'vf',cat:'Vrai ou faux · vigilance',q:tpl('vf',i).replace('{Q}',p.def.replace(yr,yrs[0])),a:['Vrai','Faux'],correct:1,
+          exp:`❌ Faux ! L année est fausse. Vrai : ${p.def}`,term:p.term,idx:p.idx});
+      }
+      qs.push({kind:'vf',t:'vf',cat:'Vrai ou faux · vigilance',q:tpl('vf',i).replace('{Q}',p.def),a:['Vrai','Faux'],correct:0,
+        exp:`✅ Exact : ${p.def}`,term:p.term,idx:p.idx});
+    }else if(pairs.length>1){
+      const other=pairs[(i+1)%pairs.length];
+      const truthy=i%2===0;
+      if(!noTerm||truthy){
+        const stmt=noTerm?p.def:`${p.term} — ${truthy?p.def:(other.term+' : '+other.def)}`;
+        qs.push({kind:'vf',t:'vf',cat:'Vrai ou faux · vigilance',q:tpl('vf',i).replace('{Q}',stmt),a:['Vrai','Faux'],correct:truthy?0:1,
+          exp:truthy?`✅ Exact : ${noTerm?p.def:p.term+' — '+p.def}`:`❌ Faux ! La vraie définition : ${p.term} — ${p.def}`,term:p.term,idx:p.idx});
+      }
+    }
+    if(pairs.length>3&&!noTerm&&!isDate){
       const w=others[0];
       const wrong=`${p.term} — ${w.def}`;
       const goods=others.slice(1,4).map(x=>`${x.term} — ${x.def}`);
@@ -1383,7 +1404,7 @@ function buildPool(e){
       qs.push({kind:'intrus',t:'qcm',cat:'Trouve l intrus · réflexion',q:tpl('intrus',i),a:opts,correct:opts.indexOf(wrong),
         exp:`❌ L intrus : « ${wrong} ». En réalité, ${w.term} — ${w.def}`,term:p.term,idx:p.idx});
     }
-    if(pairs.length>2){
+    if(pairs.length>2&&!noTerm&&!isDate){
       const o1=others[0],o2=others[1]||others[0];
       const good=`${p.term} — ${p.def}`;
       const w1=`${p.term} — ${o1.def}`;
@@ -1402,10 +1423,10 @@ function buildPool(e){
 }
 function buildQuestions(e){return shuffle(buildPool(e)).slice(0,5)}
 function pKinds(pi,ni){
-  const all=['recognition','reverse','recall','cloze','open','vf','intrus','exact'];
+  const all=['recognition','reverse','recall','cloze','open','vf','intrus','exact','dateq'];
   const T=[
     [ /* P1 · Comprendre la leçon : grosse leçon, questions d accès */
-      {cards:8,kinds:['recognition','vf','reverse','exact']},
+      {cards:8,kinds:['recognition','vf','reverse','exact','dateq']},
       {cards:5,kinds:['recognition','reverse','vf']},
       {cards:4,kinds:['reverse','recognition','cloze']},
       {cards:3,kinds:['cloze','reverse','intrus']},
@@ -1413,13 +1434,13 @@ function pKinds(pi,ni){
     ],
     [ /* P2 · Mots-clés & définitions */
       {cards:6,kinds:['recognition','reverse','cloze']},
-      {cards:4,kinds:['reverse','cloze','recognition']},
+      {cards:4,kinds:['reverse','cloze','recognition','dateq']},
       {cards:0,kinds:['reverse','cloze','intrus']},
       {cards:0,kinds:['cloze','reverse','recall']},
       {cards:0,kinds:['recognition','reverse','cloze','intrus','recall']}
     ],
     [ /* P3 · Contrôle des acquis : tout, plus difficile */
-      {cards:0,kinds:['intrus','reverse','vf','exact']},
+      {cards:0,kinds:['intrus','reverse','vf','exact','dateq']},
       {cards:0,kinds:['cloze','intrus','recall']},
       {cards:0,kinds:['open','recall','intrus']},
       {cards:0,kinds:['intrus','open','cloze']},
@@ -2372,7 +2393,7 @@ async function runGen(){
       if(!ocrs.filter(o=>o.text).length)toast('⚠️ Aucune photo retranscrite — le texte collé sera utilisé');
     }
     const d1=phase('🔍 Analyse du texte du cours…');
-    await new Promise(r=>setTimeout(r,400));
+    await new Promise(r=>setTimeout(r,900));
     if(!alive())return;
     const allTxt=((W.text||'')+'\n'+ocrs.filter(o=>o.text).map(o=>o.text).join('\n')).trim();
     const pasted=allTxt?parseLessonText(allTxt):[];
@@ -2396,10 +2417,14 @@ async function runGen(){
       levels:LEVELS_DEF.map(L=>({name:L.name,icon:L.icon,desc:L.desc,niv:mkNiv()})),qcache:{}};
     const d2=phase('🧠 Création des 25 niveaux et des questions…');
     for(let pi=0;pi<5;pi++){
-      d2.textContent='🧠 Parcours '+(pi+1)+'/5 · '+LEVELS_DEF[pi].name+'…';
-      for(let ni=0;ni<5;ni++)e.qcache['p'+pi+'n'+ni]=buildNiveauQs(e,pi,ni);
-      await new Promise(r=>setTimeout(r,150));
-      if(!alive())return;
+      const prow=document.createElement('div');prow.className='genstep';prow.textContent='· '+LEVELS_DEF[pi].name;box.appendChild(prow);
+      for(let ni=0;ni<5;ni++){
+        d2.textContent='🧠 Parcours '+(pi+1)+'/5 · '+LEVELS_DEF[pi].name+' — niveau '+(ni+1)+'/5…';
+        e.qcache['p'+pi+'n'+ni]=buildNiveauQs(e,pi,ni);
+        await new Promise(r=>setTimeout(r,520));
+        if(!alive())return;
+      }
+      prow.classList.remove('on');prow.classList.add('done');
     }
     finish(d2);
     S.controls.unshift(e);S.lastControl=e.id;save();
