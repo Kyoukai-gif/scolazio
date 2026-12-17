@@ -1349,6 +1349,7 @@ function buildPool(e){
     const def=di>0?rest.slice(di+1).trim():rest;
     pairs.push({tag,term,def,idx});
   });
+  const seenT={};pairs.forEach(pp=>{if(seenT[pp.term]){seenT[pp.term]++;pp.term=pp.term+' ('+seenT[pp.term]+')'}else seenT[pp.term]=1});
   POOLPAIRS=pairs;
   const qs=[];
   pairs.forEach((p,i)=>{
@@ -1381,6 +1382,16 @@ function buildPool(e){
       qs.push({kind:'intrus',t:'qcm',cat:'Trouve l intrus · réflexion',q:tpl('intrus',i),a:opts,correct:opts.indexOf(wrong),
         exp:`❌ L intrus : « ${wrong} ». En réalité, ${w.term} — ${w.def}`,term:p.term,idx:p.idx});
     }
+    if(pairs.length>2){
+      const o1=others[0],o2=others[1]||others[0];
+      const good=`${p.term} — ${p.def}`;
+      const w1=`${p.term} — ${o1.def}`;
+      let w2=`${o2.term} — ${p.def}`;
+      if(w2===good)w2=`${o1.term} — ${o1.def}`;
+      const opts=shuffle([good,w1,w2]);
+      qs.push({kind:'exact',t:'qcm',cat:'Quelle phrase est exacte ?',q:'Quelle phrase correspond exactement à ton cours ?',
+        a:opts,correct:opts.indexOf(good),exp:`📌 Exact : ${good}`,term:p.term,idx:p.idx});
+    }
   });
   qs.forEach(q=>{
     if(q.kind==='recognition')q.correct=q.a.indexOf(pairs.find(x=>x.term===q.term).def);
@@ -1390,10 +1401,10 @@ function buildPool(e){
 }
 function buildQuestions(e){return shuffle(buildPool(e)).slice(0,5)}
 function pKinds(pi,ni){
-  const all=['recognition','reverse','recall','cloze','open','vf','intrus'];
+  const all=['recognition','reverse','recall','cloze','open','vf','intrus','exact'];
   const T=[
     [ /* P1 · Comprendre la leçon : grosse leçon, questions d accès */
-      {cards:8,kinds:['recognition','vf','reverse']},
+      {cards:8,kinds:['recognition','vf','reverse','exact']},
       {cards:5,kinds:['recognition','reverse','vf']},
       {cards:4,kinds:['reverse','recognition','cloze']},
       {cards:3,kinds:['cloze','reverse','intrus']},
@@ -1407,7 +1418,7 @@ function pKinds(pi,ni){
       {cards:0,kinds:['recognition','reverse','cloze','intrus','recall']}
     ],
     [ /* P3 · Contrôle des acquis : tout, plus difficile */
-      {cards:0,kinds:['intrus','reverse','vf']},
+      {cards:0,kinds:['intrus','reverse','vf','exact']},
       {cards:0,kinds:['cloze','intrus','recall']},
       {cards:0,kinds:['open','recall','intrus']},
       {cards:0,kinds:['intrus','open','cloze']},
@@ -2110,9 +2121,10 @@ function wFiles(inp){
   if(!fs.length)return;
   const lim=S.premium?50:10;
   let np=0,nd=0,blocked=0;
+  const imgs=[];
   fs.forEach(f=>{
     const isImg=f.type&&f.type.indexOf('image')===0;
-    if(isImg){if((W.nPhoto||0)>=lim){blocked++;return}W.nPhoto=(W.nPhoto||0)+1;np++}
+    if(isImg){if((W.nPhoto||0)>=lim){blocked++;return}W.nPhoto=(W.nPhoto||0)+1;np++;imgs.push(f)}
     else{if((W.nDoc||0)>=lim){blocked++;return}W.nDoc=(W.nDoc||0)+1;nd++}
     W.docs.push(f.name);
     if(isImg&&f.size<=5*1024*1024&&W.files.length<8){
@@ -2121,9 +2133,50 @@ function wFiles(inp){
       rd.readAsDataURL(f);
     }
   });
+  if(!W.ocr)W.ocr=[];
+  imgs.forEach(f=>{if(f.size<=5*1024*1024)W.ocr.push({name:f.name,done:false,queued:true,file:f,text:''})});
   renderWizard();
   if(blocked)toast('🔒 Limite du plan '+(S.premium?'Premium':'gratuit')+' atteinte ('+lim+') — '+blocked+' fichier(s) ignoré(s)');
-  else toast('📎 '+(np+nd)+' document'+(np+nd>1?'s':'')+' ajouté'+(np+nd>1?'s':''));
+  else toast('📎 '+(np+nd)+' document'+(np+nd>1?'s':'')+' ajouté'+(np+nd>1?'s':'')+(imgs.length?' · retranscription lancée ⏳':''));
+  runOcrQueue();
+}
+function loadTess(){
+  if(window.Tesseract)return Promise.resolve();
+  if(window._tessP)return window._tessP;
+  window._tessP=new Promise((res,rej)=>{
+    const sc=document.createElement('script');
+    sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    sc.onload=()=>res();sc.onerror=()=>rej(new Error('offline'));
+    document.head.appendChild(sc);
+    setTimeout(()=>rej(new Error('timeout')),20000);
+  });
+  return window._tessP;
+}
+let _ocrChain=Promise.resolve();
+function runOcrQueue(){
+  if(!W||!W.ocr)return;
+  const next=W.ocr.find(o=>o.queued&&!o.started);
+  if(!next)return;
+  next.started=true;W.ocrBusy=(W.ocrBusy||0)+1;renderWizard();
+  _ocrChain=_ocrChain.then(()=>ocrOne(next)).catch(()=>{});
+}
+async function ocrOne(o){
+  try{
+    await loadTess();
+    const r=await Tesseract.recognize(o.file,'fra');
+    o.text=(r.data.text||'').trim();
+    if(o.text.split(/\s+/).length>8)toast('🖼️ Photo retranscrite : '+o.text.split(/\s+/).length+' mots reconnus');
+    else toast('⚠️ Peu de texte reconnu sur cette photo — elle est floue ?');
+  }catch(e){
+    o.fail=true;
+    toast('⚠️ Retranscription impossible (connexion ?) — colle le texte de ton cours');
+  }
+  o.queued=false;o.done=true;
+  if(W){W.ocrBusy=Math.max(0,(W.ocrBusy||0)-1);renderWizard()}
+  else{
+    const e2=S.controls[0];const c=e2&&getCourse(e2.subjectId,e2.courseId);
+    if(c&&o.text){const L=parseLessonText(o.text);if(L.length){c.lesson=c.lesson.concat(L);save()}}
+  }
 }
 function wPaste(){
   $('formSheet').innerHTML=`
@@ -2141,11 +2194,38 @@ En 1789, la Révolution française…"></textarea>
   $('formOverlay').classList.add('open');
 }
 function parseLessonText(t){
-  return (t||'').split(/\n+/).map(l=>l.trim()).filter(l=>l.length>2).map(l=>{
-    const ci=l.indexOf(':');
-    if(ci>0&&ci<45)return l.replace(/\s+/g,' ');
-    const w=l.split(/\s+/);
-    return 'Notion : '+w.slice(0,4).join(' ')+' — '+l.replace(/\s+/g,' ');
+  const raw=(t||'').replace(/\r/g,'');
+  const chunks=raw.split(/\n+/).flatMap(l=>{const x=l.trim();return x.length>180?x.replace(/([.;!?])\s+/g,'$1\n').split(/\n/):[x]});
+  const out=[];
+  chunks.map(l=>l.trim()).filter(l=>l.length>3).forEach(l=>{
+    const clean=l.replace(/\s+/g,' ');
+    const ci=clean.indexOf(':');
+    if(ci>0&&ci<45){out.push(clean);return}
+    const low=clean.toLowerCase();
+    if(/définit|définition|désigne|signifie|appelé/.test(low)){
+      const m=clean.match(/^(.{2,60}?)\s+(?:est|sont|était|désigne|signifie|se définit)\b/i);
+      if(m){const term=m[1].replace(/^(la|le|les|l|un|une|des|du|de la|de l)\s+/i,'');out.push('Définition : '+term+' — '+clean);return}
+      out.push('Définition : '+clean);return}
+    if(/=|formule|équation/.test(low)){out.push('Formule : '+clean);return}
+    if(/règle|toujours|jamais|il faut|obligatoir|doit /.test(low)){out.push('Règle : '+clean);return}
+    if(/exemple|par exemple|notamment/.test(low)){out.push('Exemple : '+clean);return}
+    if(/^(en|au|le|l an|en l an)\s+\d/i.test(low)&&/\d{3,4}/.test(clean)){out.push('Date : '+clean);return}
+    const md=clean.match(/^(.{2,60}?)\s+(?:est|sont|était)\b/i);
+    if(md){const term0=md[1].replace(/^(la|le|les|l|un|une|des|du|de la|de l)\s+/i,'');
+      if(term0.split(/\s+/).length<=6){out.push('Définition : '+term0+' — '+clean);return}}
+    if(/\d{3,4}/.test(clean)&&/(1[0-9]{3}|20[0-9]{2}|siècle|av\. J|apr\. J)/.test(low)){out.push('Date : '+clean);return}
+    const w=clean.split(/\s+/);
+    out.push('Notion : '+w.slice(0,4).join(' ')+' — '+clean);
+  });
+  const seenT={};
+  return out.map(l=>{
+    const ci=l.indexOf(':');if(ci<0)return l;
+    const tag=l.slice(0,ci).trim();const rest=l.slice(ci+1).trim();
+    const di=rest.indexOf('—');
+    if(di<=0)return l;
+    let term=rest.slice(0,di).trim();
+    if(seenT[term])term=term+' ('+(++seenT[term])+')';else seenT[term]=1;
+    return tag+' : '+term+' — '+rest.slice(di+1).trim();
   });
 }
 function wPasteSave(){
@@ -2194,14 +2274,14 @@ function renderWizard(){
         <div class="field"><label>Titre du cours${W.courseId?' (déjà choisi ci-dessus)':''}</label>
           <input class="input" value="${esc(W.title)}" oninput="W.title=this.value" placeholder="Ex : Le théorème de Thalès" ${W.courseId?'disabled':''}></div>
         <div class="field"><label>Documents du cours</label>
-          <div style="margin-bottom:10px;max-height:88px;overflow-y:auto">${W.docs.map(d=>`<span class="doc">📎 ${esc(d)}</span>`).join('')||'<span class="note" style="margin:0">Aucun document importé</span>'}</div>
+          <div style="margin-bottom:10px;max-height:110px;overflow-y:auto">${(W.docs.map(d=>`<span class="doc">📎 ${esc(d)}</span>`).join('')+(W.ocr||[]).map(o=>`<span class="doc">🖼️ ${esc(o.name)} ${o.done?(o.text?'· ✓':'· ⚠️'):'· ⏳ OCR…'}</span>`).join(''))||'<span class="note" style="margin:0">Aucun document importé</span>'}</div>
           <div class="uptiles">
             <label class="uptile"><span class="ui">📷</span><b>Photos</b><span class="uc">${W.nPhoto||0}/${S.premium?50:10}</span><input type="file" accept="image/*" capture="environment" multiple style="display:none" onchange="wFiles(this)"></label>
             <label class="uptile"><span class="ui">📄</span><b>Documents</b><span class="uc">${W.nDoc||0}/${S.premium?50:10}</span><input type="file" accept="application/pdf,image/*" multiple style="display:none" onchange="wFiles(this)"></label>
-            <button class="uptile" onclick="wPaste()"><span class="ui">📋</span><b>Texte</b><span class="uc">${(W.text||'').length}/${S.premium?10000:1000}</span></button>
+            <button class="uptile" onclick="wPaste()"><span class="ui">📋</span><b>Texte</b><span class="uc">${((W.text||'').length+(W.ocr||[]).reduce((a,o)=>a+(o.text||'').length,0))}/${S.premium?10000:1000}</span></button>
           </div>
           ${!S.premium?`<p class="note" style="text-align:left">Plan gratuit : 10 photos · 10 documents · 1 000 caractères. <b style="color:#fbbf24">Passe Premium</b> (Compte → Abonnement) pour 50 et 10 000.</p>`:`<p class="note" style="text-align:left">Plan Premium : 50 photos · 50 documents · 10 000 caractères.</p>`}
-          <p class="note" style="text-align:left">JPG, PNG et PDF. Avec une clé IA (Compte → 🤖), tes photos sont vraiment analysées. Sinon, colle le texte pour un parcours exact.</p></div>
+          <p class="note" style="text-align:left">Tes photos sont <b>retranscrites en texte automatiquement</b> (OCR intégré, sans clé) : le parcours est ensuite créé à partir de <b>ton</b> cours. Photo floue ? Colle aussi le texte.</p></div>
       </div>`;
   }else if(W.step===2){
     const ti=Math.max(0,TGT.indexOf(W.target));
@@ -2275,7 +2355,7 @@ function runGen(){
   const tick=()=>{
     if(tok!==window._genTok)return;
     if(i>0)box.children[i-1].classList.replace('on','done');
-    if(i<GEN_STEPS.length){box.children[i].classList.add('on');i++;setTimeout(tick,900)}
+    if(i<GEN_STEPS.length){box.children[i].classList.add('on');i++;setTimeout(tick,1100)}
     else setTimeout(()=>{if(tok===window._genTok)finishGen()},500);
   };
   tick();
@@ -2336,7 +2416,8 @@ function finishGen(){
   if(W.newSub||!W.sid||!getSub(W.sid)){s={id:uid(),name:W.subName.trim()||'Nouvelle matière',icon:W.icon,color:W.color,courses:[]};S.subjects.push(s)}
   else s=getSub(W.sid);
   let c=W.courseId&&getCourse(s.id,W.courseId)?getCourse(s.id,W.courseId):null;
-  const pasted=W.text?parseLessonText(W.text):[];
+  const allTxt=((W.text||'')+'\n'+(W.ocr||[]).filter(o=>o.text).map(o=>o.text).join('\n')).trim();
+  const pasted=allTxt?parseLessonText(allTxt):[];
   if(!c){
     const base=W.title.trim()||'Nouveau cours';
     c={id:uid(),title:base,docs:W.docs.slice(),lesson:pasted.length>=3?pasted:[
@@ -2355,6 +2436,7 @@ function finishGen(){
     levels:LEVELS_DEF.map(L=>({name:L.name,icon:L.icon,desc:L.desc,niv:mkNiv()})),
     gen:{end:Date.now()+300000,total:300000}};
   S.controls.unshift(e);S.lastControl=e.id;save();
+  if(pasted.length<3)toast('⚠️ Peu de contenu détecté : ouvre la leçon et colle le texte pour des quiz exacts');
   const wref=W;
   W=null;
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='parcours'));
