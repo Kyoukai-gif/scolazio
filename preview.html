@@ -689,6 +689,7 @@ function seed(){
 }
 let S;
 try{const raw=localStorage.getItem('scolazio_v4');S=raw?JSON.parse(raw):seed();}catch(e){S=seed()}
+(S.controls||[]).forEach(ec=>{if(ec.gen)ec.gen=null});
 const LEVELS_DEF=[
  {name:'Comprendre la leçon',icon:'📖',desc:'Toute ta leçon expliquée d après tes photos et tes documents, puis des questions pour vérifier que tu as tout compris.'},
  {name:'Mots-clés & définitions',icon:'📕',desc:'Tous les mots-clés et définitions du cours, appris avec des quiz variés : associations, textes à trous, intrus.'},
@@ -1009,7 +1010,7 @@ function savePending(adv){
 }
 function startNiveau(eid,pi,ni){
   const e=getCtrl(eid);const n=e.levels[pi].niv[ni];
-  if(e.gen){toast('⏳ La génération se termine encore… utilise « Passer l attente »');return}
+  if(e.gen){toast('⏳ La génération se termine encore…');return}
   if(n.st==='locked')return;
   let qs,resume=false;
   if(n.pending&&n.pending.qs&&n.pending.qs.length){
@@ -1020,7 +1021,7 @@ function startNiveau(eid,pi,ni){
   }else{
     const ai=(e.aiQs&&e.aiQs['p'+pi]&&e.aiQs['p'+pi][ni]);
     if(ai&&ai.qs&&ai.qs.length>=4){qs=shuffle(ai.qs.slice());qs.cards=(ai.cards||[]).slice();qs.byAI=true}
-    else{const built=buildNiveauQs(e,pi,ni);qs=built}
+    else{const cached=e.qcache&&e.qcache['p'+pi+'n'+ni];qs=(cached&&cached.length)?cached.slice():buildNiveauQs(e,pi,ni)}
   }
   QZ={eid,pi,ni,qs,i:0,score:0,combo:0,xp:0,lives:0,start:Date.now(),sel:null,lock:false,wrong:[],resume,intro:!resume&&qs.cards&&qs.cards.length>0,cards:qs.cards||[],byAI:!!qs.byAI};
   quizShell(`P${pi+1} · ${e.levels[pi].name} · ${QZ.byAI?'🤖 ':''}${resume?'⏯ Reprendre':nivLabel(pi,ni)}`,pi===4?'#fbbf24':'#8b5cf6',ni===4);
@@ -1109,7 +1110,7 @@ function printSubject(eid){
   const old=document.getElementById('printArea');if(old)old.remove();
   let secs='';
   for(let ni=0;ni<5;ni++){
-    const qs=buildNiveauQs(e,4,ni);
+    const cached4=e.qcache&&e.qcache['p4n'+ni];const qs=(cached4&&cached4.length)?cached4.slice():buildNiveauQs(e,4,ni);
     secs+=`<h2 style="font-size:14pt;margin:18pt 0 6pt">${esc(EXAM_PARTS[ni])}</h2><ol style="font-size:11pt;line-height:1.5">`
       +qs.map(q=>`<li style="margin-bottom:10pt">${esc(q.q)}<div style="border-bottom:1px dotted #999;height:16pt"></div></li>`).join('')
       +'</ol>';
@@ -2158,12 +2159,13 @@ function runOcrQueue(){
   const next=W.ocr.find(o=>o.queued&&!o.started);
   if(!next)return;
   next.started=true;W.ocrBusy=(W.ocrBusy||0)+1;renderWizard();
-  _ocrChain=_ocrChain.then(()=>ocrOne(next)).catch(()=>{});
+  next.p=_ocrChain.then(()=>ocrOne(next)).catch(()=>{});
 }
 async function ocrOne(o){
+  const iv=setInterval(()=>{if(!W)return;const oi=W.ocr.indexOf(o);const el=document.getElementById('ocrspan-'+oi);if(el)el.textContent='🖼️ '+o.name+' · ⏳ '+(o.prog||0)+' %'},400);
   try{
     await loadTess();
-    const r=await Tesseract.recognize(o.file,'fra');
+    const r=await Tesseract.recognize(o.file,'fra',{logger:m=>{if(m.status==='recognizing text')o.prog=Math.round(m.progress*100)}});
     o.text=(r.data.text||'').trim();
     if(o.text.split(/\s+/).length>8)toast('🖼️ Photo retranscrite : '+o.text.split(/\s+/).length+' mots reconnus');
     else toast('⚠️ Peu de texte reconnu sur cette photo — elle est floue ?');
@@ -2171,6 +2173,7 @@ async function ocrOne(o){
     o.fail=true;
     toast('⚠️ Retranscription impossible (connexion ?) — colle le texte de ton cours');
   }
+  clearInterval(iv);
   o.queued=false;o.done=true;
   if(W){W.ocrBusy=Math.max(0,(W.ocrBusy||0)-1);renderWizard()}
   else{
@@ -2274,7 +2277,7 @@ function renderWizard(){
         <div class="field"><label>Titre du cours${W.courseId?' (déjà choisi ci-dessus)':''}</label>
           <input class="input" value="${esc(W.title)}" oninput="W.title=this.value" placeholder="Ex : Le théorème de Thalès" ${W.courseId?'disabled':''}></div>
         <div class="field"><label>Documents du cours</label>
-          <div style="margin-bottom:10px;max-height:110px;overflow-y:auto">${(W.docs.map(d=>`<span class="doc">📎 ${esc(d)}</span>`).join('')+(W.ocr||[]).map(o=>`<span class="doc">🖼️ ${esc(o.name)} ${o.done?(o.text?'· ✓':'· ⚠️'):'· ⏳ OCR…'}</span>`).join(''))||'<span class="note" style="margin:0">Aucun document importé</span>'}</div>
+          <div style="margin-bottom:10px;max-height:110px;overflow-y:auto">${(W.docs.map(d=>`<span class="doc">📎 ${esc(d)}</span>`).join('')+(W.ocr||[]).map((o,oi)=>`<span class="doc" id="ocrspan-${oi}">🖼️ ${esc(o.name)} ${o.done?(o.text?'· ✓':'· ⚠️'):'· ⏳ '+(o.prog||0)+' %'}</span>`).join(''))||'<span class="note" style="margin:0">Aucun document importé</span>'}</div>
           <div class="uptiles">
             <label class="uptile"><span class="ui">📷</span><b>Photos</b><span class="uc">${W.nPhoto||0}/${S.premium?50:10}</span><input type="file" accept="image/*" capture="environment" multiple style="display:none" onchange="wFiles(this)"></label>
             <label class="uptile"><span class="ui">📄</span><b>Documents</b><span class="uc">${W.nDoc||0}/${S.premium?50:10}</span><input type="file" accept="application/pdf,image/*" multiple style="display:none" onchange="wFiles(this)"></label>
@@ -2341,24 +2344,81 @@ function wNext(){
   W.step++;renderWizard();
 }
 const GEN_STEPS=['📥 Réception des documents','🔍 Lecture de la leçon','🧠 Analyse des notions','📚 Découpage en groupes','❓ Création des questions','✅ Vérification du contenu','🎯 Adaptation à ton objectif','🛤️ Construction du parcours'];
-function runGen(){
+async function runGen(){
   closeOv('formOverlay');
   try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
   $('gen').classList.add('open');
-  $('genTitle').textContent='Génération du parcours…';
-  $('genSub').textContent='L IA analyse tes documents et construit ton programme.';
+  $('genTitle').textContent='Génération réelle de ton parcours…';
+  $('genSub').textContent='Retranscription, analyse, création des questions : tout se fait ici, vraiment.';
   $('genWait').style.display='none';
+  $('genSteps').style.display='block';
   const box=$('genSteps');box.innerHTML='';
-  GEN_STEPS.forEach((s,i)=>{const d=document.createElement('div');d.className='genstep';d.textContent=s;box.appendChild(d)});
+  const phase=l=>{const d=document.createElement('div');d.className='genstep on';d.textContent=l;box.appendChild(d);return d};
+  const finish=d=>{d.classList.remove('on');d.classList.add('done')};
   const tok=window._genTok=(window._genTok||0)+1;
-  let i=0;
-  const tick=()=>{
-    if(tok!==window._genTok)return;
-    if(i>0)box.children[i-1].classList.replace('on','done');
-    if(i<GEN_STEPS.length){box.children[i].classList.add('on');i++;setTimeout(tick,1100)}
-    else setTimeout(()=>{if(tok===window._genTok)finishGen()},500);
-  };
-  tick();
+  const alive=()=>tok===window._genTok;
+  try{
+    const ocrs=(W.ocr||[]);
+    if(ocrs.length){
+      const d0=phase('📷 Retranscription des photos (OCR)…');
+      ocrs.forEach((o,oi)=>{const r=document.createElement('div');r.className='genstep';r.id='ocrrow-'+oi;r.style.fontSize='11px';r.innerHTML='🖼️ '+esc(o.name)+' — <span>'+(o.done?(o.text?'✓':'⚠️'):'0 %')+'</span>';box.appendChild(r)});
+      runOcrQueue();
+      const upd=()=>{if(!alive())return;ocrs.forEach((o,oi)=>{const el=document.getElementById('ocrrow-'+oi);if(el)el.querySelector('span').textContent=o.done?(o.text?'✓ '+(o.text.split(/\s+/).length)+' mots':'⚠️ échec'):((o.prog||0)+' %')})};
+      const iv=setInterval(upd,300);
+      await Promise.all(ocrs.map(o=>o.p||Promise.resolve()));
+      clearInterval(iv);upd();
+      if(!alive())return;
+      finish(d0);
+      if(!ocrs.filter(o=>o.text).length)toast('⚠️ Aucune photo retranscrite — le texte collé sera utilisé');
+    }
+    const d1=phase('🔍 Analyse du texte du cours…');
+    await new Promise(r=>setTimeout(r,400));
+    if(!alive())return;
+    const allTxt=((W.text||'')+'\n'+ocrs.filter(o=>o.text).map(o=>o.text).join('\n')).trim();
+    const pasted=allTxt?parseLessonText(allTxt):[];
+    finish(d1);
+    const exC=(W.sid&&W.courseId)?getCourse(W.sid,W.courseId):null;
+    if(pasted.length<3&&(!exC||!exC.lesson||exC.lesson.length<3)){
+      $('genTitle').textContent='⚠️ Aucun texte exploitable';
+      $('genSub').textContent='Les photos n ont pas pu être retranscrites (floues ou hors ligne ?). Reprends-les plus nettes, ou colle le texte de ton cours.';
+      $('genSteps').style.display='none';
+      const wErr=$('genWait');wErr.style.display='block';
+      wErr.innerHTML='<div style="font-size:46px">📷</div><p class="sub" style="margin:10px 0 14px">Rien n a été inventé : Scolazio crée le parcours uniquement à partir de ton vrai cours.</p><button class="btn" onclick="closeOv(\'gen\');showScreen(\'scr-wizard\');renderWizard()">← Retour et ajouter du texte</button>';
+      return;
+    }
+    let s;
+    if(W.newSub||!W.sid||!getSub(W.sid)){s={id:uid(),name:W.subName.trim()||'Nouvelle matière',icon:W.icon,color:W.color,courses:[]};S.subjects.push(s)}
+    else s=getSub(W.sid);
+    const c=exC&&getCourse(s.id,exC.id)?exC:(()=>{const nc={id:uid(),title:W.title.trim()||'Nouveau cours',docs:W.docs.slice(),lesson:pasted};s.courses.push(nc);return nc})();
+    if(exC&&getCourse(s.id,exC.id)){if(W.docs.length)c.docs=c.docs.concat(W.docs);if(pasted.length)c.lesson=c.lesson.concat(pasted)}
+    const e={id:uid(),name:`Contrôle de ${s.name}`,subjectId:s.id,courseId:c.id,date:W.date,
+      target:W.target,minutes:W.minutes,difficulties:W.difficulties,examMin:W.examMin||60,mastery:{},errors:[],done:0,
+      levels:LEVELS_DEF.map(L=>({name:L.name,icon:L.icon,desc:L.desc,niv:mkNiv()})),qcache:{}};
+    const d2=phase('🧠 Création des 25 niveaux et des questions…');
+    for(let pi=0;pi<5;pi++){
+      d2.textContent='🧠 Parcours '+(pi+1)+'/5 · '+LEVELS_DEF[pi].name+'…';
+      for(let ni=0;ni<5;ni++)e.qcache['p'+pi+'n'+ni]=buildNiveauQs(e,pi,ni);
+      await new Promise(r=>setTimeout(r,150));
+      if(!alive())return;
+    }
+    finish(d2);
+    S.controls.unshift(e);S.lastControl=e.id;save();
+    const wref=W;W=null;
+    document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='parcours'));
+    $('genTitle').textContent='✅ Ton parcours est prêt !';
+    $('genSub').textContent=S.ai.key?'25 niveaux créés à partir de ton cours. L IA les affine en arrière-plan.':'25 niveaux créés à partir de TON cours, sans rien inventer.';
+    $('genSteps').style.display='none';
+    const wOk=$('genWait');wOk.style.display='block';
+    wOk.innerHTML='<div style="font-size:52px;animation:pop .5s cubic-bezier(.34,1.5,.64,1)">🎉</div><p class="sub" style="margin:10px 0 14px">Bonne révision !</p><button class="btn" onclick="closeOv(\'gen\');showScreen(\'scr-parcours\');renderParcours()">Commencer la révision →</button>';
+    confetti(26);
+    toast('🔔 Parcours créé : 5 parcours · 25 niveaux prêts ✨');
+    try{if(window.Notification&&Notification.permission==='granted')new Notification('Scolazio',{body:'✅ Ton parcours a été créé : les 5 parcours sont prêts !'})}catch(err){}
+    if($('scr-parcours').classList.contains('on'))renderParcours();
+    window.W=wref;runAiGen(e.id,c);window.W=null;
+  }catch(err){
+    $('genTitle').textContent='⚠️ Petit problème pendant la génération';
+    $('genSub').textContent='Réessaie dans un instant.';
+  }
 }
 function genWait(eid){
   $('gen').classList.add('open');
@@ -2407,41 +2467,6 @@ function completeGen(eid){
   toast('🔔 Ton parcours a été créé ! 5 niveaux prêts ✨');
   try{if(window.Notification&&Notification.permission==='granted')new Notification('Scolazio',{body:'✅ Ton parcours a été créé : les 5 niveaux sont prêts !'})}catch(err){}
   if($('scr-parcours').classList.contains('on'))renderParcours();
-}
-function finishGen(){
-  if(!W)return;
-  window._genTok=(window._genTok||0)+1;
-  $('gen').classList.remove('open');
-  let s;
-  if(W.newSub||!W.sid||!getSub(W.sid)){s={id:uid(),name:W.subName.trim()||'Nouvelle matière',icon:W.icon,color:W.color,courses:[]};S.subjects.push(s)}
-  else s=getSub(W.sid);
-  let c=W.courseId&&getCourse(s.id,W.courseId)?getCourse(s.id,W.courseId):null;
-  const allTxt=((W.text||'')+'\n'+(W.ocr||[]).filter(o=>o.text).map(o=>o.text).join('\n')).trim();
-  const pasted=allTxt?parseLessonText(allTxt):[];
-  if(!c){
-    const base=W.title.trim()||'Nouveau cours';
-    c={id:uid(),title:base,docs:W.docs.slice(),lesson:pasted.length>=3?pasted:[
-      `Définition : ${base} — notion principale étudiée dans ce cours.`,
-      'Définition : Point clé 1 — à compléter avec le contenu exact du cours importé.',
-      'Définition : Point clé 2 — à compléter avec le contenu exact du cours importé.',
-      'Règle : règle essentielle du chapitre.',
-      'Exemple : exemple type vu en classe.']};
-    s.courses.push(c);
-  }else{
-    if(W.docs.length)c.docs=c.docs.concat(W.docs);
-    if(pasted.length)c.lesson=c.lesson.concat(pasted);
-  }
-  const e={id:uid(),name:`Contrôle de ${s.name}`,subjectId:s.id,courseId:c.id,date:W.date,
-    target:W.target,minutes:W.minutes,difficulties:W.difficulties,examMin:W.examMin||60,mastery:{},errors:[],done:0,
-    levels:LEVELS_DEF.map(L=>({name:L.name,icon:L.icon,desc:L.desc,niv:mkNiv()})),
-    gen:{end:Date.now()+300000,total:300000}};
-  S.controls.unshift(e);S.lastControl=e.id;save();
-  if(pasted.length<3)toast('⚠️ Peu de contenu détecté : ouvre la leçon et colle le texte pour des quiz exacts');
-  const wref=W;
-  W=null;
-  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='parcours'));
-  genWait(e.id);
-  window.W=wref;runAiGen(e.id,c);window.W=null;
 }
 
 function nebulaFx(){
