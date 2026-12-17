@@ -199,7 +199,13 @@
   .orb.th4{background:radial-gradient(circle at 32% 28%,#34d399,#059669)}
   .orb.locked{filter:grayscale(.95) brightness(.65);cursor:default}
   .orb.locked::before{filter:blur(18px);opacity:.2}
-  .orb.locked::after{border-style:dashed;border-color:rgba(255,255,255,.18)}
+  .orb.locked::after{border-style:dashed;border-color:rgba(255,255,255,.28);animation:spinring 9s linear infinite}
+  .orb.locked .em{animation:lockpulse 1.7s ease-in-out infinite;display:inline-block}
+  @keyframes lockpulse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.28) rotate(-9deg)}}
+  .orb.locked{animation:orbfloat 5s ease-in-out infinite,lockglow 2.8s ease-in-out infinite}
+  @keyframes lockglow{0%,100%{box-shadow:0 0 0 0 rgba(167,139,250,0)}50%{box-shadow:0 0 26px 5px rgba(167,139,250,.3)}}
+  .orb.locked:active{animation:orbshake .45s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes orbshake{10%,90%{transform:translate(calc(-50% - 2px),-50%)}20%,80%{transform:translate(calc(-50% + 3px),-50%)}30%,50%,70%{transform:translate(calc(-50% - 5px),-50%)}40%,60%{transform:translate(calc(-50% + 5px),-50%)}}
   .orb{animation:orbfloat 5s ease-in-out infinite}
   @keyframes orbfloat{0%,100%{margin-top:0}50%{margin-top:-7px}}
   .orb.cur{animation:glowring 2.4s ease-in-out infinite,orbfloat 5s ease-in-out infinite}
@@ -496,6 +502,24 @@ select.input{max-width:100%}
 .gen h1.title{animation:tflow 8s linear infinite,gfloat 3.6s ease-in-out infinite alternate}
 @keyframes gfloat{from{transform:translateY(0)}to{transform:translateY(-6px)}}
 .genstep.done::after{content:'✓';margin-left:auto;color:#34d399;font-weight:900;font-size:15px;animation:pop .45s cubic-bezier(.34,1.5,.64,1)}
+h1.title{animation:tflow 5s linear infinite,gfloat 3.6s ease-in-out infinite alternate}
+.nav button.on .ic{animation:icbob 2.4s ease-in-out infinite}
+@keyframes icbob{0%,100%{transform:translateY(-2px) scale(1.14)}50%{transform:translateY(-5px) scale(1.22)}}
+.track>div{position:relative;overflow:hidden}
+.track>div::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:200% 100%;animation:sweep 2.4s linear infinite;pointer-events:none}
+@keyframes sweep{from{background-position:200% 0}to{background-position:-200% 0}}
+.rowc .mini-track>div::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);background-size:200% 100%;animation:sweep 2.2s linear infinite}
+.btn.hi,.fab.hi{position:relative;overflow:hidden}
+.btn.hi::after,.fab.hi::after{content:'';position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);animation:shine 3.4s linear infinite;pointer-events:none}
+@keyframes shine{to{left:135%}}
+.rowc{transition:transform .15s,box-shadow .2s}
+.rowc:active{transform:scale(.97)}
+.uptile{animation:uptin .5s cubic-bezier(.22,1,.36,1) backwards}
+.uptile:nth-child(2){animation-delay:.06s}
+.uptile:nth-child(3){animation-delay:.12s}
+@keyframes uptin{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1}}
+.genstep.on{animation:genpulse 1.1s ease-in-out infinite}
+@keyframes genpulse{0%,100%{opacity:.75}50%{opacity:1}}
 #printArea{display:none}
 @media print{
   body *{visibility:hidden}
@@ -598,21 +622,37 @@ function seed(){
                  'Personnage : Pythagore — mathématicien grec de l Antiquité, VIe siècle av. J.-C.',
                  'Méthode : Vérifier un triangle rectangle — on calcule BC² et AB² + AC² séparément, puis on compare les deux résultats.',
                  'Exemple : Triangle 6-8-10 — un autre triplet pythagoricien, le double du 3-4-5.']},
-        {id:'c2',title:'Trigonométrie',docs:['lecon_trigo.pdf'],
-         lesson:['Définition : Cosinus — cos = côté adjacent divisé par hypoténuse.',
+        {id:'c2',title:'Trigonométrie',docs:['lecon_trigo.pdf','cercle_trigonometrique.png','exercices_angles.pdf'],
+         lesson:['Définition : Trigonométrie — branche des mathématiques qui étudie les relations entre les angles et les côtés d un triangle rectangle.',
+                 'Définition : Hypoténuse — le côté opposé à l angle droit, toujours le plus long du triangle.',
+                 'Définition : Côté adjacent — le côté qui touche l angle étudié et qui n est pas l hypoténuse.',
+                 'Définition : Côté opposé — le côté qui fait face à l angle étudié, il ne le touche pas.',
+                 'Définition : Cosinus — cos = côté adjacent divisé par hypoténuse.',
                  'Définition : Sinus — sin = côté opposé divisé par hypoténuse.',
                  'Définition : Tangente — tan = côté opposé divisé par côté adjacent.',
-                 'Formule : sin² + cos² = 1 — pour tout angle.',
-                 'Formule : tan = sin divisé par cos — pour tout angle.',
-                 'Définition : Côté adjacent — le côté qui touche l angle et qui n est pas l hypoténuse.',
-                 'Définition : Côté opposé — le côté qui fait face à l angle considéré.',
+                 'Formule : tan = sin divisé par cos — pour tout angle aigu.',
+                 'Formule : cos² + sin² = 1 — la relation fondamentale, vraie pour tout angle.',
+                 'Méthode : SOH CAH TOA — Sinus = Opposé sur Hypoténuse, Cosinus = Adjacent sur Hypoténuse, Tangente = Opposé sur Adjacent.',
+                 'Méthode : Calculer un côté — côté = cos(angle) × hypoténuse, ou côté = sin(angle) × hypoténuse.',
+                 'Méthode : Calculer l hypoténuse — hypoténuse = côté divisé par cos(angle) ou par sin(angle).',
+                 'Méthode : Calculer un angle — on utilise les touches inverses cos⁻¹, sin⁻¹ ou tan⁻¹ de la calculatrice.',
+                 'Méthode : Choisir la bonne formule — repère d abord l angle, l hypoténuse et le côté connu, puis choisis la relation qui les relie.',
                  'Exemple : cos(60°) = 0,5 — valeur à connaître par cœur.',
                  'Exemple : sin(30°) = 0,5 — valeur à connaître par cœur.',
-                 'Méthode : Calculer un angle — on utilise les touches inverses cos⁻¹, sin⁻¹ ou tan⁻¹ de la calculatrice.',
-                 'Attention : CAH SOH TOA — moyen mnémotechnique : Cosinus Adjacent Hypoténuse, Sinus Opposé Hypoténuse, Tangente Opposé Adjacent.',
-                 'Méthode : Calculer un côté — côté = cos(angle) × hypoténuse, ou côté = sin(angle) × hypoténuse.',
-                 'Exemple : Un angle de 45° a un cosinus d environ 0,707.',
-                 'Définition : Arccos (cos⁻¹) — la touche de la calculatrice qui retrouve l angle à partir d un cosinus.']}
+                 'Exemple : sin(90°) = 1 et cos(90°) = 0 — l angle droit est le cas limite.',
+                 'Exemple : cos(45°) ≈ 0,707 — comme sin(45°), car dans ce cas les deux côtés sont égaux.',
+                 'Exemple : Triangle 3-4-5 — l angle opposé au côté de 4 mesure environ 53°, car tan⁻¹(4 divisé par 3) ≈ 53°.',
+                 'Vocabulaire : Valeurs remarquables — les cosinus et sinus des angles 0°, 30°, 45°, 60° et 90°, à mémoriser.',
+                 'Vocabulaire : Arccos (cos⁻¹) — la touche de la calculatrice qui retrouve l angle à partir d un cosinus.',
+                 'Vocabulaire : Arcsin (sin⁻¹) — la touche qui retrouve l angle à partir d un sinus.',
+                 'Vocabulaire : Arctan (tan⁻¹) — la touche qui retrouve l angle à partir d une tangente.',
+                 'Règle : la calculatrice doit être en mode degrés (DEG) — sinon tous les résultats sont faux.',
+                 'Règle : le cosinus et le sinus d un angle aigu sont toujours compris entre 0 et 1.',
+                 'Attention : CAH SOH TOA — ne pas inverser adjacent et opposé, c est l erreur la plus fréquente.',
+                 'Attention : l hypoténuse n est jamais un côté de l angle droit — elle fait face à l angle droit.',
+                 'Attention : tan(90°) n existe pas — ce serait une division par zéro.',
+                 'Définition : Cercle trigonométrique — cercle de rayon 1 qui permet de lire le cosinus et le sinus d un angle.',
+                 'Notion : Pythagore et trigo — la formule cos² + sin² = 1 vient du théorème de Pythagore appliqué dans le cercle trigonométrique.']}
       ]},
       {id:'s2',name:'Histoire-Géographie',icon:'🌍',color:'#22d3ee',courses:[
         {id:'c3',title:'La Révolution française',docs:['chrono.pdf','carte_1789.png'],
@@ -688,7 +728,7 @@ function seed(){
   return sd;
 }
 let S;
-try{const raw=localStorage.getItem('scolazio_v4');S=raw?JSON.parse(raw):seed();}catch(e){S=seed()}
+try{const raw=localStorage.getItem('scolazio_v5');S=raw?JSON.parse(raw):seed();}catch(e){S=seed()}
 (S.controls||[]).forEach(ec=>{if(ec.gen)ec.gen=null});
 const LEVELS_DEF=[
  {name:'Comprendre la leçon',icon:'📖',desc:'Toute ta leçon expliquée d après tes photos et tes documents, puis des questions pour vérifier que tu as tout compris.'},
@@ -728,7 +768,7 @@ S.controls.forEach(c=>{
   const all=c.levels.flatMap(l=>l.niv);
   if(!all.some(n=>n.st==='avail'||n.st==='done'))c.levels[0].niv[0].st='avail';
 });
-function save(){try{localStorage.setItem('scolazio_v4',JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem('scolazio_v5',JSON.stringify(S))}catch(e){}}
 
 let toastT;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
@@ -1825,7 +1865,7 @@ function renderCompte(){
       <div class="mini-line" onclick="openPremium()" style="cursor:pointer">
         <span>Abonnement</span><span class="mini-dim">›</span>
       </div>
-      <div class="mini-line" style="cursor:pointer" onclick="if(confirm('Réinitialiser tout l aperçu ?')){localStorage.removeItem('scolazio_v4');location.reload()}">
+      <div class="mini-line" style="cursor:pointer" onclick="if(confirm('Réinitialiser tout l aperçu ?')){localStorage.removeItem('scolazio_v5');location.reload()}">
         <span>Réinitialiser</span><span class="mini-dim">›</span>
       </div>
       <div class="mini-line" style="cursor:pointer" onclick="openAi()">
@@ -2059,7 +2099,7 @@ function openProfile(){
       <div class="stat"><div class="v">${S.subjects.length}</div><div class="l">Matières</div></div>
       <div class="stat"><div class="v">${S.controls.length}</div><div class="l">Contrôles</div></div>
     </div>
-    <button class="btn ghost danger" style="margin-top:4px" onclick="if(confirm('Réinitialiser tout l aperçu (matières, contrôles, progression) ?')){localStorage.removeItem('scolazio_v4');location.reload()}">🔄 Réinitialiser l aperçu</button>
+    <button class="btn ghost danger" style="margin-top:4px" onclick="if(confirm('Réinitialiser tout l aperçu (matières, contrôles, progression) ?')){localStorage.removeItem('scolazio_v5');location.reload()}">🔄 Réinitialiser l aperçu</button>
     <button class="btn ghost" style="margin-top:8px" onclick="closeOv('formOverlay')">Fermer</button>`;
   $('formOverlay').classList.add('open');
 }
