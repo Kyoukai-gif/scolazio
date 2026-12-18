@@ -147,6 +147,21 @@ body {
 
 .disclaimer { color: var(--muted); font-size: 0.7rem; text-align: center; margin-top: 16px; line-height: 1.5; }
 
+.secret-row { display: flex; justify-content: center; margin-top: 12px; }
+.secret-row input {
+  width: 130px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-align: center;
+  outline: none;
+  backdrop-filter: blur(12px);
+}
+.secret-row input:focus { border-color: var(--violet); color: var(--text); }
+
 /* ---------- Quiz ---------- */
 #screen-quiz { justify-content: flex-start; padding-top: 8px; overflow-y: auto; }
 

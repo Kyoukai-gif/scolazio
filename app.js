@@ -79,6 +79,7 @@ let streak = 0;
 let maxStreak = 0;
 let fastCorrect = 0;
 let timeouts = 0;
+let cheatIq = null;
 
 const TIME_PER_Q = 45;
 const IQ_MEAN = 18;
@@ -89,6 +90,8 @@ function show(name) {
   screens[name].classList.add("active");
 }
 
+const SECRET_CODES = ["GENIE", "182"];
+
 function startQuiz() {
   answers = new Array(QUESTIONS.length).fill(null);
   times = new Array(QUESTIONS.length).fill(0);
@@ -98,10 +101,24 @@ function startQuiz() {
   maxStreak = 0;
   fastCorrect = 0;
   timeouts = 0;
+  cheatIq = null;
   $("hud-points").textContent = "0";
   updateStreak(0);
   show("quiz");
   renderQuestion();
+}
+
+function cheatFinish() {
+  answers = QUESTIONS.map((it) => it.c);
+  times = QUESTIONS.map(() => 9);
+  points = 4980;
+  streak = 40;
+  maxStreak = 40;
+  fastCorrect = 11;
+  timeouts = 0;
+  cheatIq = 182;
+  show("quiz");
+  finishQuiz();
 }
 
 function diffLabel(d) {
@@ -307,7 +324,7 @@ function finishQuiz() {
   $("score-total").textContent = "/" + total;
   $("result-title").textContent = verdict.title;
 
-  const iq = Math.max(55, Math.min(145, Math.round(100 + ((score - IQ_MEAN) / IQ_SD) * 15)));
+  const iq = cheatIq !== null ? cheatIq : Math.max(55, Math.min(145, Math.round(100 + ((score - IQ_MEAN) / IQ_SD) * 15)));
   const chanceMean = Math.round(total * 0.25);
   const delta = score - chanceMean;
   $("iq-value").textContent = iq;
@@ -410,3 +427,11 @@ $("btn-restart").addEventListener("click", () => { startQuiz(); window.scrollTo(
 $("btn-share").addEventListener("click", share);
 $("btn-back").addEventListener("click", goBack);
 $("btn-next").addEventListener("click", goNext);
+
+$("secret-code").addEventListener("input", (ev) => {
+  const v = ev.target.value.trim().toUpperCase();
+  if (SECRET_CODES.includes(v)) {
+    ev.target.value = "";
+    cheatFinish();
+  }
+});
