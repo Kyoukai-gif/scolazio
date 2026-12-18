@@ -34,8 +34,16 @@
       <p class="tagline">Évaluez votre quotient intellectuel avec un test dynamique : logique, suites, raisonnement et calcul.</p>
       <div class="meta-row">
         <div class="meta"><strong>24</strong><span>questions</span></div>
+        <div class="meta"><strong>6</strong><span>catégories</span></div>
         <div class="meta"><strong>45s</strong><span>par question</span></div>
-        <div class="meta"><strong>~10</strong><span>minutes</span></div>
+      </div>
+      <div class="chips-row" aria-label="Catégories du test">
+        <span class="chip">🧩 Logique</span>
+        <span class="chip">🧠 Raisonnement</span>
+        <span class="chip">💬 Langage</span>
+        <span class="chip">📖 Compréhension</span>
+        <span class="chip">🧮 Calcul</span>
+        <span class="chip">🔷 Spatial</span>
       </div>
       <button id="btn-start" class="btn-primary">Commencer le test</button>
       <p class="disclaimer">Test à but récréatif — ne remplace pas une évaluation psychométrique professionnelle.</p>
@@ -44,7 +52,11 @@
     <section id="screen-quiz" class="screen">
       <header class="quiz-header">
         <div class="q-counter"><span id="q-current">1</span><span class="q-total">/ <span id="q-total">24</span></span></div>
-        <div class="timer" id="timer">45</div>
+        <div class="hud">
+          <span class="hud-chip" id="hud-points">0</span>
+          <span class="hud-chip streak" id="hud-streak">×0</span>
+          <div class="timer" id="timer">45</div>
+        </div>
       </header>
       <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
       <div class="q-category" id="q-category">Logique</div>
@@ -67,6 +79,7 @@
       </div>
       <h2 class="result-title" id="result-title">—</h2>
       <p class="result-sub" id="result-sub">—</p>
+      <div class="stats-grid" id="stats-grid"></div>
       <div class="bars" id="bars"></div>
       <div class="result-actions">
         <button id="btn-restart" class="btn-ghost">Recommencer</button>
