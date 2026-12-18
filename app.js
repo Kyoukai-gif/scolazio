@@ -1,86 +1,76 @@
 "use strict";
 
+const CATS = {
+  la: "Logique abstraite",
+  n: "Raisonnement numérique",
+  v: "Raisonnement verbal",
+  s: "Raisonnement spatial",
+  m: "Mémoire de travail",
+  p: "Détection de patterns",
+  d: "Raisonnement déductif",
+  vf: "Vitesse & flexibilité"
+};
+
+const DIFF_LABELS = ["Facile", "Intermédiaire", "Avancé", "Expert"];
+
 const QUESTIONS = [
-  { cat: "Logique", q: "Quel nombre complète la suite ? 2, 4, 8, 16, ?", a: ["18", "24", "32", "30"], c: 2, e: "Chaque terme double le précédent." },
-  { cat: "Logique", q: "Quel nombre complète la suite ? 3, 6, 11, 18, 27, ?", a: ["36", "38", "40", "35"], c: 1, e: "Les écarts augmentent de 2 : +3, +5, +7, +9, +11." },
-  { cat: "Logique", q: "Quel nombre complète la suite ? 1, 1, 2, 3, 5, 8, ?", a: ["11", "12", "13", "16"], c: 2, e: "Suite de Fibonacci : chaque terme est la somme des deux précédents." },
-  { cat: "Logique", q: "Quel nombre complète la suite ? 81, 27, 9, 3, ?", a: ["0", "1", "2", "6"], c: 1, e: "On divise par 3 à chaque étape." },
-  { cat: "Logique", q: "Quel nombre complète la suite ? 4, 9, 16, 25, ?", a: ["30", "32", "36", "49"], c: 2, e: "Ce sont les carrés parfaits : 2², 3², 4², 5², 6²." },
-  { cat: "Logique", q: "Quel nombre complète la suite ? 2, 3, 5, 7, 11, 13, ?", a: ["15", "16", "17", "19"], c: 2, e: "Ce sont les nombres premiers consécutifs." },
-  { cat: "Logique", q: "Suite de lettres : A, C, F, J, O, ?", a: ["S", "T", "U", "V"], c: 2, e: "On saute 1, 2, 3, 4 puis 5 lettres entre chaque." },
-  { cat: "Logique", q: "Si aujourd'hui est mercredi, quel jour sera-t-on dans 100 jours ?", a: ["Jeudi", "Vendredi", "Samedi", "Dimanche"], c: 1, e: "100 = 14 × 7 + 2, donc 2 jours après mercredi." },
-  { cat: "Logique", q: "Julien est plus grand que Sara. Sara est plus grande que Léa. Léa est plus grande que Marc. Qui est le plus grand ?", a: ["Marc", "Léa", "Sara", "Julien"], c: 3, e: "En chaînant les inégalités : Julien > Sara > Léa > Marc." },
-  { cat: "Raisonnement", q: "Si tous les Blips sont des Blops, et aucun Blop n'est un Blup, alors :", a: ["Certains Blips sont des Blups", "Aucun Blip n'est un Blup", "Tous les Blups sont des Blips", "On ne peut rien conclure"], c: 1, e: "Syllogisme : les Blips sont des Blops, et aucun Blop n'est un Blup." },
-  { cat: "Raisonnement", q: "S'il pleut, le sol est mouillé. Le sol est mouillé. On peut conclure :", a: ["Il a plu", "Il n'a pas plu", "Rien de certain sur la pluie", "Le sol a été arrosé"], c: 2, e: "Le sol peut être mouillé pour une autre raison : on ne conclut rien." },
-  { cat: "Raisonnement", q: "Chien : chiot :: Chat : ?", a: ["Chien", "Chaton", "Félin", "Couleur"], c: 1, e: "Relation parent → petit." },
-  { cat: "Raisonnement", q: "Oiseau : air :: Poisson : ?", a: ["Eau", "Nageoire", "Écaille", "Mer"], c: 0, e: "Relation animal → milieu de déplacement." },
-  { cat: "Raisonnement", q: "Quel mot est l'intrus ?", a: ["Pomme", "Banane", "Carotte", "Cerise"], c: 2, e: "La carotte est un légume, les trois autres sont des fruits." },
-  { cat: "Raisonnement", q: "Quel élément est l'intrus ?", a: ["Triangle", "Carré", "Cercle", "Cube"], c: 3, e: "Le cube est la seule forme en 3 dimensions." },
-  { cat: "Raisonnement", q: "Une corde est coupée en 2 morceaux à chaque coupe. Combien de coupes pour obtenir 8 morceaux ?", a: ["3", "4", "7", "8"], c: 2, e: "n morceaux demandent n − 1 coupes." },
-  { cat: "Langage", q: "Quel mot est le synonyme de « rapide » ?", a: ["Vif", "Lent", "Lourd", "Triste"], c: 0, e: "Vif et rapide ont le même sens." },
-  { cat: "Langage", q: "Quel mot est le contraire de « provisoire » ?", a: ["Temporaire", "Définitif", "Fragile", "Court"], c: 1, e: "Provisoire ≠ définitif : ce sont des antonymes." },
-  { cat: "Langage", q: "Quel mot ne désigne pas une émotion ?", a: ["Colère", "Joie", "Table", "Peur"], c: 2, e: "La table est un objet, les autres sont des émotions." },
-  { cat: "Langage", q: "Livre : chapitre :: Film : ?", a: ["Acteur", "Scène", "Écran", "Réalisateur"], c: 1, e: "Relation tout → partie : un film se compose de scènes." },
-  { cat: "Langage", q: "Pied : chaussure :: Main : ?", a: ["Bague", "Montre", "Gant", "Doigt"], c: 2, e: "On chausse son pied, on gante sa main." },
-  { cat: "Langage", q: "Quelle phrase est correctement écrite ?", a: ["Il mange beaucoup.", "Il mange beaucoups.", "Il mangent beaucoup.", "Il mange beaucoupe."], c: 0, e: "« Beaucoup » est invariable et ne prend jamais de s." },
-  { cat: "Langage", q: "Quel est le pluriel de « cheval » ?", a: ["Chevals", "Chevaux", "Chevales", "Chevaus"], c: 1, e: "Les noms en -al font leur pluriel en -aux." },
-  { cat: "Compréhension", q: "Marie a 3 fois plus de billes que Paul. Ensemble ils en ont 48. Combien Paul en a-t-il ?", a: ["8", "12", "16", "24"], c: 1, e: "Paul a x, Marie 3x : 4x = 48, donc x = 12." },
-  { cat: "Compréhension", q: "Léa part à 9 h, marche 2 h jusqu'au lac, y reste 1 h 30, puis rentre en 1 h. À quelle heure est-elle de retour ?", a: ["12 h 30", "13 h", "13 h 30", "14 h"], c: 2, e: "9 h + 2 h + 1 h 30 + 1 h = 13 h 30." },
-  { cat: "Compréhension", q: "Dans une course, tu dépasses le deuxième. Quelle est ta position ?", a: ["Premier", "Deuxième", "Troisième", "Impossible à dire"], c: 1, e: "En dépassant le 2ᵉ, tu prends sa place : 2ᵉ." },
-  { cat: "Compréhension", q: "Un médecin te donne 3 comprimés, à prendre un toutes les 30 minutes. Combien de temps dure le traitement ?", a: ["30 min", "1 h", "1 h 30", "2 h"], c: 1, e: "Comprimés à 0 min, 30 min et 60 min : 1 heure au total." },
-  { cat: "Compréhension", q: "Un fermier a 17 moutons. Tous sauf 9 meurent. Combien lui en reste-t-il ?", a: ["8", "9", "17", "0"], c: 1, e: "« Tous sauf 9 » : les 9 survivent." },
-  { cat: "Compréhension", q: "« Ce film est à ne pas manquer » signifie :", a: ["Le film est interdit", "Il faut le voir", "Le film est mauvais", "Il est introuvable"], c: 1, e: "C'est une recommandation : le film vaut le détour." },
-  { cat: "Compréhension", q: "Tu prêtes 20 € à Karim. Il te rend 15 €. Combien te doit-il encore ?", a: ["3 €", "5 €", "15 €", "35 €"], c: 1, e: "20 − 15 = 5 € restants." },
-  { cat: "Calcul", q: "5 ouvriers construisent un mur en 6 heures. Combien de temps pour 10 ouvriers (même rythme) ?", a: ["12 heures", "3 heures", "2 heures", "6 heures"], c: 1, e: "Deux fois plus d'ouvriers → deux fois moins de temps." },
-  { cat: "Calcul", q: "Un article à 80 € bénéficie de 25 % de réduction. Quel est le nouveau prix ?", a: ["55 €", "60 €", "65 €", "75 €"], c: 1, e: "25 % de 80 = 20, donc 80 − 20 = 60 €." },
-  { cat: "Calcul", q: "Combien font 7 × 8 + 4 ?", a: ["52", "56", "60", "64"], c: 2, e: "La multiplication est prioritaire : 56 + 4 = 60." },
-  { cat: "Calcul", q: "Quelle est la moitié de 2¹⁰ ?", a: ["128", "256", "512", "1024"], c: 2, e: "2¹⁰ = 1024, donc la moitié est 2⁹ = 512." },
-  { cat: "Calcul", q: "Un train parcourt 120 km en 1 h 30. Quelle est sa vitesse moyenne ?", a: ["60 km/h", "75 km/h", "80 km/h", "90 km/h"], c: 2, e: "120 ÷ 1,5 = 80 km/h." },
-  { cat: "Calcul", q: "Quel est l'intrus dans cette liste ? 3, 5, 7, 9, 11", a: ["3", "7", "9", "11"], c: 2, e: "9 = 3 × 3 n'est pas premier, contrairement aux autres." },
-  { cat: "Calcul", q: "Paire logique : (3, 15), (5, 35), (7, 63), (9, ?)", a: ["81", "90", "99", "108"], c: 2, e: "Le second nombre vaut n × (n + 2) : 9 × 11 = 99." },
-  { cat: "Spatial", q: "Séquence : ◆ ▲ ● / ▲ ● ◆ / ● ◆ ?", a: ["◆", "▲", "●", "■"], c: 1, e: "Chaque ligne regroupe les 3 mêmes symboles, décalés d'un cran." },
-  { cat: "Spatial", q: "Rotation : ↑ → ↓ ← … puis ?", a: ["↑", "→", "↓", "↗"], c: 0, e: "La flèche tourne de 90° à chaque étape : après ←, elle remonte." },
-  { cat: "Spatial", q: "Motif : ⬛⬜⬛ / ⬜⬛⬜ / ⬛⬜ ?", a: ["⬜", "⬛", "◆", "⬤"], c: 1, e: "Les lignes alternent : noir-blanc-noir, puis blanc-noir-blanc." }
+  { cat: "la", diff: 0, q: "Quelle figure complète la suite ? ● / ●● / ●●● / ?", a: ["●", "●●", "●●●", "●●●●"], c: 3, e: "On ajoute un point à chaque étape." },
+  { cat: "n", diff: 0, q: "Quel nombre complète la suite ? 2, 4, 6, 8, ?", a: ["9", "10", "12", "16"], c: 1, e: "Suite des nombres pairs : on ajoute 2 à chaque fois." },
+  { cat: "v", diff: 0, q: "Quel mot est le synonyme de « rapide » ?", a: ["Vif", "Lent", "Lourd", "Triste"], c: 0, e: "« Vif » et « rapide » partagent le même sens." },
+  { cat: "v", diff: 0, q: "Oiseau : air :: Poisson : ?", a: ["Eau", "Nageoire", "Écaille", "Mer"], c: 0, e: "Relation animal → milieu dans lequel il se déplace." },
+  { cat: "s", diff: 0, q: "Une flèche pointe vers le haut (↑) et tourne d'un quart de tour dans le sens horaire à chaque étape : ↑, →, ↓, ←, puis ?", a: ["↑", "→", "↓", "↘"], c: 0, e: "Quatre orientations possibles : après ←, la rotation ramène vers le haut." },
+  { cat: "m", diff: 0, q: "Mémorisez ces trois nombres : 7, 2, 9. Quel est le plus petit ?", a: ["2", "7", "9", "Aucun"], c: 0, e: "Il fallait retenir la séquence et comparer : 2 < 7 < 9." },
+  { cat: "m", diff: 0, q: "Mémorisez ces lettres : K, F, M. Quelle lettre venait immédiatement après F ?", a: ["K", "M", "F", "Aucune"], c: 1, e: "La séquence était K, F, M : la lettre qui suit F est M." },
+  { cat: "p", diff: 0, q: "Quel mot est l'intrus ?", a: ["Pomme", "Banane", "Carotte", "Cerise"], c: 2, e: "La carotte est un légume ; les trois autres sont des fruits." },
+  { cat: "d", diff: 0, q: "Tous les Blips sont des Blops. Aucun Blop n'est un Blup. On peut donc conclure :", a: ["Certains Blips sont des Blups", "Aucun Blip n'est un Blup", "Tous les Blups sont des Blips", "On ne peut rien conclure"], c: 1, e: "Les Blips appartiennent aux Blops, et aucun Blop n'est un Blup : donc aucun Blip n'est un Blup." },
+  { cat: "vf", diff: 0, q: "Suite avec règle alternée (+1 puis ×2) : 1, 2, 3, 6, 7, ?", a: ["8", "12", "13", "14"], c: 3, e: "On alterne +1 et ×2 : 1(+1)=2, 2(+1)=3, 3(×2)=6, 6(+1)=7, 7(×2)=14." },
+
+  { cat: "la", diff: 1, q: "Suite de lettres : A, C, F, J, O, ?", a: ["S", "T", "U", "V"], c: 2, e: "Les sauts augmentent : +2 (B), +3 (D), +4 (E), +5 (T), +6 (U)." },
+  { cat: "n", diff: 1, q: "Quel nombre complète la suite ? 3, 6, 11, 18, 27, ?", a: ["36", "38", "40", "35"], c: 1, e: "Les écarts augmentent de 2 à chaque étape : +3, +5, +7, +9, +11." },
+  { cat: "v", diff: 1, q: "Livre : chapitre :: Film : ?", a: ["Acteur", "Scène", "Écran", "Réalisateur"], c: 1, e: "Relation tout → partie : un film se compose de scènes comme un livre de chapitres." },
+  { cat: "s", diff: 1, q: "Une feuille de papier est pliée en deux, puis un trou unique y est percé à travers les deux épaisseurs. Combien de trous quand on la déplie ?", a: ["1", "2", "3", "4"], c: 1, e: "Le trou traverse deux épaisseurs : deux trous symétriques apparaissent au dépliage." },
+  { cat: "m", diff: 1, q: "Mémorisez : B, 4, R, 9. Quel élément venait juste avant le 9 ?", a: ["4", "B", "R", "9"], c: 2, e: "La séquence était B, 4, R, 9 : l'élément précédant 9 est R." },
+  { cat: "p", diff: 1, q: "Quel est l'intrus dans cette liste ? 3, 5, 7, 9, 11", a: ["3", "7", "9", "11"], c: 2, e: "9 = 3 × 3 n'est pas premier, contrairement aux quatre autres." },
+  { cat: "p", diff: 1, q: "Motif à compléter : ●●■ / ■●● / ●■ ?", a: ["●", "■", "▲", "◆"], c: 0, e: "Chaque ligne est la précédente décalée d'un cran vers la droite : ■●● décalé donne ●■●." },
+  { cat: "d", diff: 1, q: "S'il pleut, le sol est mouillé. Le sol est mouillé. On peut conclure :", a: ["Il a plu", "Il n'a pas plu", "Rien de certain sur la pluie", "Le sol a été arrosé"], c: 2, e: "Le sol peut être mouillé pour une autre raison : conclure qu'il a plu serait une erreur logique." },
+  { cat: "d", diff: 1, q: "Dans une course, vous doublez le coureur qui est deuxième. Quelle est votre position ?", a: ["Premier", "Deuxième", "Troisième", "Impossible à dire"], c: 1, e: "En dépassant le deuxième, vous prenez sa place : vous êtes deuxième, pas premier." },
+  { cat: "vf", diff: 1, q: "Règle qui change à chaque tour — tour 1 « les pairs gagnent » : parmi 7, 4, 9, le gagnant est 4. Tour 2 « les impairs gagnent » : parmi 3, 6, 8, le gagnant est :", a: ["3", "6", "8", "Aucun"], c: 0, e: "Il faut basculer de règle : au tour 2, seul 3 est impair." },
+
+  { cat: "la", diff: 2, q: "Matrice à compléter : ◆ ▲ ● / ▲ ● ◆ / ● ◆ ?", a: ["◆", "▲", "●", "■"], c: 1, e: "Chaque ligne regroupe les trois mêmes symboles, décalés d'un cran : le manque est ▲." },
+  { cat: "la", diff: 2, q: "Double série entrelacée : A, Z, B, Y, C, X, ?", a: ["D", "W", "V", "E"], c: 0, e: "Deux séries alternées : A, B, C… en avant et Z, Y, X… en arrière. Après C vient D." },
+  { cat: "n", diff: 2, q: "5 ouvriers construisent un mur en 6 heures. À rythme égal, combien de temps pour 10 ouvriers ?", a: ["12 heures", "6 heures", "3 heures", "2 heures"], c: 2, e: "Temps et nombre d'ouvriers sont inversement proportionnels : doubler les ouvriers divise le temps par 2." },
+  { cat: "v", diff: 2, q: "Sorcière : sorcellerie :: Alchimiste : ?", a: ["Or", "Laboratoire", "Alchimie", "Chaudron"], c: 2, e: "Relation praticien → discipline : l'alchimiste pratique l'alchimie." },
+  { cat: "s", diff: 2, q: "Quel mot apparaît dans un miroir (lecture de droite à gauche) si l'on écrit « NEZ » ?", a: ["ZEN", "NEZ", "ZNE", "ENZ"], c: 0, e: "Le miroir inverse l'ordre latéral : les lettres se lisent Z, E, N." },
+  { cat: "m", diff: 2, q: "Mémorisez : 4, 9, 2, 7, 5. Additionnez mentalement le 2ᵉ et le 4ᵉ chiffres.", a: ["11", "13", "14", "16"], c: 3, e: "2ᵉ chiffre = 9, 4ᵉ chiffre = 7 : 9 + 7 = 16." },
+  { cat: "p", diff: 2, q: "Carré incomplet où chaque ligne, colonne et diagonale donne la même somme : 8, 1, 6 / 3, 5, 7 / 4, 9, ?", a: ["1", "2", "3", "5"], c: 1, e: "Chaque ligne somme à 15 : 4 + 9 + 2 = 15." },
+  { cat: "d", diff: 2, q: "Un médecin vous donne 3 comprimés à prendre un toutes les 30 minutes, le premier immédiatement. Combien de temps dure le traitement ?", a: ["30 min", "1 h", "1 h 30", "2 h"], c: 1, e: "Prises à 0, 30 et 60 minutes : l'intervalle entre le premier et le dernier est d'une heure." },
+  { cat: "vf", diff: 2, q: "Règle : si le nombre est pair, ajoutez 3 ; s'il est impair, multipliez-le par 2. On applique la règle deux fois de suite à partir de 5. Résultat final ?", a: ["10", "13", "15", "26"], c: 1, e: "5 est impair → ×2 = 10 ; 10 est pair → +3 = 13." },
+  { cat: "vf", diff: 2, q: "Compteur de séquence : partez de 0 et parcourez B, A, E, C, F. Les voyelles ajoutent +2, les consonnes +1. Total final ?", a: ["5", "6", "7", "8"], c: 2, e: "Consonnes B, C, F : +1 chacune ; voyelles A, E : +2 chacune → 3 + 4 = 7." },
+
+  { cat: "la", diff: 3, q: "Suite experte : 42, 21, 64, 32, 16, 8, ?", a: ["4", "5", "6", "24"], c: 0, e: "Règle de Collatz : si le nombre est pair on divise par 2, s'il est impair on applique ×3 + 1. 42÷2=21, 21×3+1=64, 64÷2=32, 16, 8, 4." },
+  { cat: "n", diff: 3, q: "Paires logiques : (3, 15), (5, 35), (7, 63), (9, ?)", a: ["81", "90", "99", "108"], c: 2, e: "Le second nombre vaut n × (n + 2) : 3×5, 5×7, 7×9, donc 9 × 11 = 99." },
+  { cat: "v", diff: 3, q: "« Rustre » signifie grossier, impoli. Quel mot en est le contraire ?", a: ["Rude", "Affable", "Bref", "Sombre"], c: 1, e: "« Affable » désigne une personne aimable et accueillante : l'antonyme exact de rustre." },
+  { cat: "s", diff: 3, q: "Dé standard (faces opposées : 1–6, 2–5, 3–4). Le 1 est face à vous, le 2 au-dessus, le 3 à droite. Vous basculez le dé d'un quart de tour vers la droite, puis d'un quart de tour vers vous. Quelle face vous fait face à la fin ?", a: ["1", "2", "4", "5"], c: 2, e: "Bascule à droite : le dessus devient la droite (le 4, opposé du 3, monte au-dessus). Bascule vers vous : le dessus (4) vient à l'avant." },
+  { cat: "p", diff: 3, q: "Chaque ligne suit la même règle : 3, 5, 16 / 2, 7, 18 / 4, 6, ?", a: ["18", "20", "22", "24"], c: 1, e: "La règle est (a + b) × 2 : (3+5)×2 = 16, (2+7)×2 = 18, (4+6)×2 = 20." },
+  { cat: "d", diff: 3, q: "Trois boîtes portent les étiquettes « Pommes », « Oranges », « Mélangé ». Toutes les étiquettes sont fausses. Vous tirez un fruit de la boîte « Mélangé » : c'est une pomme. Que contient chaque boîte ?", a: ["Mélangé→pommes, Pommes→oranges, Oranges→mélange", "Mélangé→pommes, Pommes→mélange, Oranges→oranges", "Mélangé→oranges, Pommes→pommes, Oranges→mélange", "Impossible à déterminer"], c: 0, e: "« Mélangé » ne peut pas être le mélange (étiquette fausse) → c'est un fruit pur : les pommes. « Pommes » est donc fausse → oranges. La dernière contient le mélange." },
+
+  { cat: "n", diff: 3, q: "Deux robinets remplissent ensemble une cuve en 4 heures. Seul, le premier met 6 heures. Combien de temps met le second seul ?", a: ["2 heures", "8 heures", "10 heures", "12 heures"], c: 3, e: "Débits : 1/4 et 1/6 par heure. Le second : 1/4 − 1/6 = 1/12 → 12 heures." },
+  { cat: "s", diff: 3, q: "Un cube porte un point sur sa face avant et un triangle sur sa face supérieure. On le retourne deux fois d'un quart de tour vers l'arrière. Où se trouvent les symboles à la fin ?", a: ["Point dessus, triangle devant", "Point arrière, triangle dessous", "Point dessous, triangle derrière", "Point devant, triangle dessus"], c: 1, e: "Chaque bascule arrière envoie dessus→arrière puis arrière→dessous, et devant→dessus puis dessus→arrière : le point finit à l'arrière, le triangle en dessous." },
+  { cat: "vf", diff: 3, q: "Alternance de deux règles ×2 puis −3, en commençant par ×2, à partir de 5 : 5, 10, 7, 14, 11, ?", a: ["8", "18", "22", "33"], c: 2, e: "5×2=10, 10−3=7, 7×2=14, 14−3=11, 11×2=22." },
+  { cat: "m", diff: 3, q: "Mémorisez : A3, C7, E2, G9. Quelle est la somme des nombres associés aux lettres qui viennent après D ?", a: ["9", "11", "16", "18"], c: 1, e: "Les lettres après D sont E et G : 2 + 9 = 11." }
 ];
 
-const CATEGORIES = ["Logique", "Raisonnement", "Langage", "Compréhension", "Calcul", "Spatial"];
 const QUIZ_SIZE = 40;
-const TIME_PER_Q = 45;
-const IQ_MEAN = 13;
-const IQ_SD = 4;
+const MILESTONES = { 10: "💪 10 questions franchies — la difficulté monte d'un cran.", 20: "🔥 À mi-parcours ! Niveau avancé : concentre-toi.", 30: "🧠 Dernière ligne droite — niveau expert." };
 
 const $ = (id) => document.getElementById(id);
 const screens = { home: $("screen-home"), quiz: $("screen-quiz"), result: $("screen-result") };
 
-let order = [];
+let answers = [];
+let times = [];
 let index = 0;
-let score = 0;
-let points = 0;
-let streak = 0;
-let maxStreak = 0;
-let fastest = null;
-let perCat = {};
-let timeouts = 0;
-let fastCorrect = 0;
-let lastGrade = "—";
-let answered = false;
-let timeLeft = TIME_PER_Q;
-let timerId = null;
-let questionStart = 0;
-let totalTime = 0;
-
-function shuffle(arr) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function pickQuestions() {
-  return shuffle(QUESTIONS.map((_, i) => i)).slice(0, QUIZ_SIZE);
-}
+let qStart = 0;
+let transitionLock = false;
 
 function show(name) {
   Object.values(screens).forEach((s) => s.classList.remove("active"));
@@ -88,169 +78,164 @@ function show(name) {
 }
 
 function startQuiz() {
-  order = pickQuestions();
+  answers = new Array(QUESTIONS.length).fill(null);
+  times = new Array(QUESTIONS.length).fill(0);
   index = 0;
-  score = 0;
-  points = 0;
-  streak = 0;
-  maxStreak = 0;
-  fastest = null;
-  totalTime = 0;
-  timeouts = 0;
-  fastCorrect = 0;
-  perCat = {};
-  CATEGORIES.forEach((c) => { perCat[c] = { ok: 0, total: 0 }; });
-  $("q-total").textContent = order.length;
-  $("hud-points").textContent = "0";
-  updateStreak(0);
   show("quiz");
   renderQuestion();
 }
 
-function updateStreak(value) {
-  const chip = $("hud-streak");
-  chip.textContent = value >= 3 ? "🔥 " + value : "×" + value;
-  chip.classList.toggle("hot", value >= 3);
+function diffLabel(d) {
+  return DIFF_LABELS[d] || "";
 }
 
 function renderQuestion() {
-  answered = false;
-  const item = QUESTIONS[order[index]];
+  transitionLock = false;
+  const item = QUESTIONS[index];
+  const quiz = $("screen-quiz");
+  quiz.dataset.tier = item.diff;
+
   $("q-current").textContent = index + 1;
-  $("progress-fill").style.width = (index / order.length) * 100 + "%";
-  $("q-category").textContent = item.cat;
+  $("progress-fill").style.width = (index / QUESTIONS.length) * 100 + "%";
+  $("progress-pct").textContent = Math.round((index / QUESTIONS.length) * 100) + " %";
+  $("q-category").textContent = CATS[item.cat];
+  $("q-diff").textContent = diffLabel(item.diff);
+  $("q-diff").className = "q-diff diff-" + item.diff;
   $("q-text").textContent = item.q;
-  const fb = $("feedback");
-  fb.className = "feedback";
-  fb.innerHTML = "";
+  $("btn-back").disabled = index === 0;
+  $("btn-next").textContent = index === QUESTIONS.length - 1 ? "Terminer ✔" : "Continuer →";
 
   const wrap = $("options");
   wrap.innerHTML = "";
   item.a.forEach((text, i) => {
     const btn = document.createElement("button");
-    btn.className = "option";
+    btn.className = "option" + (answers[index] === i ? " selected" : "");
     btn.innerHTML = '<span class="key">' + String.fromCharCode(65 + i) + "</span>" + text;
-    btn.addEventListener("click", () => answer(i));
+    btn.addEventListener("click", () => select(i));
     wrap.appendChild(btn);
   });
 
-  timeLeft = TIME_PER_Q;
-  updateTimer();
-  questionStart = Date.now();
-  clearInterval(timerId);
-  timerId = setInterval(tick, 1000);
+  qStart = Date.now();
 }
 
-function tick() {
-  timeLeft--;
-  updateTimer();
-  if (timeLeft <= 0) answer(-1);
-}
-
-function updateTimer() {
-  const el = $("timer");
-  el.textContent = timeLeft;
-  el.classList.toggle("urgent", timeLeft <= 10);
-}
-
-function qualification(ok, fast, timedOut) {
-  if (timedOut) return "⏱ Trop tard";
-  if (ok && fast) return "⚡ Réflexe éclair";
-  if (ok && streak >= 5) return "🚀 En feu !";
-  if (ok && streak >= 3) return "🔥 Série de " + streak;
-  if (ok) return "✅ Bien joué";
-  return "💡 À retenir";
-}
-
-function answer(choice) {
-  if (answered) return;
-  answered = true;
-  clearInterval(timerId);
-
-  const item = QUESTIONS[order[index]];
-  const seconds = Math.min(TIME_PER_Q, Math.max(1, Math.round((Date.now() - questionStart) / 1000)));
-  const ok = choice === item.c;
-  const timedOut = choice < 0;
-  const fast = seconds <= 8;
-
-  perCat[item.cat].total++;
-  totalTime += seconds;
-  if (timedOut) timeouts++;
-  if (ok) {
-    score++;
-    streak++;
-    maxStreak = Math.max(maxStreak, streak);
-    perCat[item.cat].ok++;
-    if (fast) fastCorrect++;
-    const gained = 100 + timeLeft * 2;
-    points += gained;
-    $("hud-points").textContent = String(points);
-    if (fastest === null || seconds < fastest) fastest = seconds;
-  } else {
-    streak = 0;
-  }
-  updateStreak(streak);
-
+function select(i) {
+  if (transitionLock) return;
+  transitionLock = true;
+  answers[index] = i;
   const buttons = Array.from(document.querySelectorAll(".option"));
-  buttons.forEach((b) => { b.disabled = true; });
-  if (item.c < buttons.length) buttons[item.c].classList.add("correct");
-  if (choice >= 0 && choice !== item.c) buttons[choice].classList.add("wrong");
+  buttons.forEach((b, k) => b.classList.toggle("selected", k === i));
+  setTimeout(goNext, 350);
+}
 
-  const fb = $("feedback");
-  const badge = qualification(ok, fast, timedOut);
-  fb.innerHTML = '<span class="badge ' + (ok ? "ok" : "ko") + '">' + badge + "</span>" +
-    (ok ? "" : '<span class="answer-ref">Réponse : ' + item.a[item.c] + "</span>") +
-    '<span class="explain">' + item.e + "</span>" +
-    (ok ? '<span class="gained">+' + (100 + timeLeft * 2) + " pts</span>" : "");
-  fb.classList.add("show");
-
-  setTimeout(() => {
+function goNext() {
+  const spent = Math.round((Date.now() - qStart) / 1000);
+  times[index] = (times[index] || 0) + Math.min(spent, 600);
+  if (index < QUESTIONS.length - 1) {
     index++;
-    if (index < order.length) renderQuestion();
-    else finishQuiz();
-  }, 1800);
+    if (MILESTONES[index]) {
+      showMilestone(index);
+      return;
+    }
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function goBack() {
+  if (index === 0 || transitionLock) return;
+  const spent = Math.round((Date.now() - qStart) / 1000);
+  times[index] = (times[index] || 0) + Math.min(spent, 600);
+  index--;
+  renderQuestion();
+}
+
+function showMilestone(at) {
+  const ov = $("milestone");
+  $("milestone-text").textContent = MILESTONES[at];
+  ov.classList.add("show");
+  $("milestone-btn").onclick = () => {
+    ov.classList.remove("show");
+    renderQuestion();
+  };
+}
+
+function fmtSecs(total) {
+  const m = Math.floor(total / 60);
+  const s = String(total % 60).padStart(2, "0");
+  return m + " min " + s + " s";
 }
 
 function finishQuiz() {
-  clearInterval(timerId);
-  $("progress-fill").style.width = "100%";
-
-  const total = order.length;
+  const total = QUESTIONS.length;
+  const answeredCount = answers.filter((a) => a !== null).length;
+  const score = answers.reduce((n, a, i) => n + (a === QUESTIONS[i].c ? 1 : 0), 0);
   const accuracy = Math.round((score / total) * 100);
-  const avgSec = total ? Math.round(totalTime / total) : 0;
-  const mm = Math.floor(totalTime / 60);
-  const ss = String(totalTime % 60).padStart(2, "0");
-  const grade = accuracy >= 90 ? "A+" : accuracy >= 75 ? "A" : accuracy >= 60 ? "B" : accuracy >= 45 ? "C" : "D";
-  lastGrade = grade;
-  const speedLabel = avgSec <= 6 ? "⚡ Éclair" : avgSec <= 12 ? "🚀 Rapide" : avgSec <= 20 ? "🚶 Réfléchi" : "🐢 Méthodique";
-  const iq = Math.max(70, Math.min(145, Math.round(100 + ((score - IQ_MEAN) / IQ_SD) * 15)));
-  const pct = Math.max(1, Math.min(99, Math.round(50 + ((score - IQ_MEAN) / IQ_SD) * 34)));
+  const totalTime = times.reduce((a, b) => a + b, 0);
+  const avgSec = Math.round(totalTime / total);
 
-  const levels = [
-    { min: 130, title: "Très supérieur", sub: "Raisonnement exceptionnel — le haut du classement." },
-    { min: 115, title: "Supérieur", sub: "Excellente agilité mentale, au-dessus de la majorité." },
-    { min: 100, title: "Au-dessus de la moyenne", sub: "Bel équilibre entre logique, langage et calcul." },
-    { min: 85, title: "Moyenne", sub: "Un score solide et régulier sur l'ensemble du test." },
-    { min: 0, title: "À développer", sub: "La logique, ça s'entraîne : retente ta chance !" }
+  let fastestIdx = -1;
+  let slowestIdx = -1;
+  times.forEach((t, i) => {
+    if (answers[i] !== null) {
+      if (fastestIdx === -1 || t < times[fastestIdx]) fastestIdx = i;
+      if (slowestIdx === -1 || t > times[slowestIdx]) slowestIdx = i;
+    }
+  });
+
+  const perCat = {};
+  Object.keys(CATS).forEach((c) => { perCat[c] = { ok: 0, total: 0 }; });
+  const perDiff = [0, 1, 2, 3].map(() => ({ ok: 0, total: 0 }));
+  answers.forEach((a, i) => {
+    const it = QUESTIONS[i];
+    perCat[it.cat].total++;
+    perDiff[it.diff].total++;
+    if (a === it.c) { perCat[it.cat].ok++; perDiff[it.diff].ok++; }
+  });
+
+  let bestCat = null;
+  let worstCat = null;
+  Object.keys(perCat).forEach((c) => {
+    if (!perCat[c].total) return;
+    const p = perCat[c].ok / perCat[c].total;
+    if (!bestCat || p > bestCat.p) bestCat = { cat: c, p: p };
+    if (!worstCat || p < worstCat.p) worstCat = { cat: c, p: p };
+  });
+
+  const diffAcc = perDiff.map((d) => (d.total ? d.ok / d.total : 0));
+  const bestDiff = diffAcc.indexOf(Math.max(...diffAcc));
+  const worstDiff = diffAcc.indexOf(Math.min(...diffAcc));
+
+  const verdicts = [
+    { min: 85, title: "Profil cognitif exceptionnel", sub: "Tu excelles sur presque tous les domaines : raisonnement rapide et fiable." },
+    { min: 70, title: "Profil cognitif solide", sub: "De bonnes capacités transversales avec quelques domaines d'excellence." },
+    { min: 55, title: "Profil cognitif équilibré", sub: "Des compétences régulières : le potentiel est là, la régularité aussi." },
+    { min: 40, title: "Profil en construction", sub: "Des bases présentes sur certains domaines — les explications du corrigé vont t'aider." },
+    { min: 0, title: "Profil à explorer", sub: "Ce test met en lumière tes marges de progression : chaque domaine est entraînable." }
   ];
-  const level = levels.find((l) => iq >= l.min);
+  const verdict = verdicts.find((v) => accuracy >= v.min);
 
-  $("iq-value").textContent = iq;
-  $("result-title").textContent = level.title;
-  $("result-sub").textContent = level.sub + " Meilleur que " + pct + " % des participants.";
+  $("score-value").textContent = score;
+  $("score-total").textContent = "/" + total;
+  $("result-title").textContent = verdict.title;
+  $("result-sub").textContent =
+    verdict.sub + " Ton point fort : " + CATS[bestCat.cat] + " (" + Math.round(bestCat.p * 100) + " %). " +
+    "Domaine le plus difficile : " + CATS[worstCat.cat] + " (" + Math.round(worstCat.p * 100) + " %).";
 
   const stats = [
-    { k: "🎯", label: "Précision", v: accuracy + " %" },
-    { k: "🏅", label: "Points", v: String(points) },
-    { k: "🎖", label: "Note", v: grade },
+    { k: "🎯", label: "Réussite", v: accuracy + " %" },
     { k: "✅", label: "Bonnes réponses", v: score + "/" + total },
-    { k: "🔥", label: "Série max", v: String(maxStreak) },
-    { k: "⚡", label: "Réponse éclair", v: fastest === null ? "—" : fastest + " s" },
+    { k: "📝", label: "Questions traitées", v: answeredCount + "/" + total },
+    { k: "⏱", label: "Temps total", v: fmtSecs(totalTime) },
     { k: "🧮", label: "Temps moyen", v: avgSec + " s / question" },
-    { k: "⏱", label: "Temps total", v: mm + " min " + ss + " s" },
-    { k: "⏳", label: "Temps écoulés", v: String(timeouts) }
+    { k: "⚡", label: "Plus rapide", v: fastestIdx === -1 ? "—" : "Q" + (fastestIdx + 1) + " (" + times[fastestIdx] + " s)" },
+    { k: "🐢", label: "Plus longue", v: slowestIdx === -1 ? "—" : "Q" + (slowestIdx + 1) + " (" + times[slowestIdx] + " s)" },
+    { k: "💪", label: "Point fort", v: CATS[bestCat.cat] },
+    { k: "🎓", label: "À travailler", v: CATS[worstCat.cat] },
+    { k: "📈", label: "Meilleur niveau", v: diffLabel(bestDiff) },
+    { k: "🧗", label: "Niveau le + dur", v: diffLabel(worstDiff) },
+    { k: "⚙️", label: "Rythme", v: avgSec <= 10 ? "⚡ Éclair" : avgSec <= 20 ? "🚀 Rapide" : avgSec <= 35 ? "🚶 Réfléchi" : "🌀 Méthodique" }
   ];
-
   const grid = $("stats-grid");
   grid.innerHTML = "";
   stats.forEach((s) => {
@@ -260,43 +245,43 @@ function finishQuiz() {
     grid.appendChild(cell);
   });
 
-  let bestCat = null;
-  let worstCat = null;
-  CATEGORIES.forEach((cat) => {
-    const s = perCat[cat];
-    if (!s.total) return;
-    const p = s.ok / s.total;
-    if (!bestCat || p > bestCat.p) bestCat = { cat: cat, p: p, ok: s.ok, total: s.total };
-    if (!worstCat || p < worstCat.p) worstCat = { cat: cat, p: p, ok: s.ok, total: s.total };
-  });
-
-  const profile = $("profile");
-  profile.innerHTML = "";
-  const profItems = [
-    { ico: "💪", label: "Point fort", val: bestCat ? bestCat.cat + " (" + Math.round(bestCat.p * 100) + " %)" : "—" },
-    { ico: "🎓", label: "À travailler", val: worstCat ? worstCat.cat + " (" + Math.round(worstCat.p * 100) + " %)" : "—" },
-    { ico: "⚙️", label: "Rythme", val: speedLabel },
-    { ico: "🧠", label: "Sous pression", val: fastCorrect + " réponse" + (fastCorrect > 1 ? "s" : "") + " éclair(s)" }
-  ];
-  profItems.forEach((p) => {
-    const cell = document.createElement("div");
-    cell.className = "prof-cell";
-    cell.innerHTML = '<span class="prof-ico">' + p.ico + '</span><span class="prof-label">' + p.label + '</span><strong class="prof-val">' + p.val + "</strong>";
-    profile.appendChild(cell);
+  const diffBars = $("diff-bars");
+  diffBars.innerHTML = "";
+  perDiff.forEach((d, di) => {
+    const p = d.total ? Math.round((d.ok / d.total) * 100) : 0;
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    row.innerHTML = '<div class="bar-label"><span>' + diffLabel(di) + "</span><strong>" + d.ok + "/" + d.total + " · " + p + " %</strong></div>" +
+      '<div class="bar-track"><div class="bar-fill tier-' + di + '" data-w="' + p + '"></div></div>';
+    diffBars.appendChild(row);
   });
 
   const bars = $("bars");
   bars.innerHTML = "";
-  CATEGORIES.forEach((cat) => {
-    const s = perCat[cat];
-    if (!s.total) return;
-    const p = Math.round((s.ok / s.total) * 100);
+  Object.keys(CATS).forEach((c) => {
+    const d = perCat[c];
+    const p = d.total ? Math.round((d.ok / d.total) * 100) : 0;
     const row = document.createElement("div");
     row.className = "bar-row";
-    row.innerHTML =
-      '<div class="bar-label"><span>' + cat + "</span><strong>" + p + " %</strong></div>" +
+    row.innerHTML = '<div class="bar-label"><span>' + CATS[c] + "</span><strong>" + d.ok + "/" + d.total + " · " + p + " %</strong></div>" +
       '<div class="bar-track"><div class="bar-fill" data-w="' + p + '"></div></div>';
     bars.appendChild(row);
+  });
+
+  const corr = $("corrige-list");
+  corr.innerHTML = "";
+  QUESTIONS.forEach((it, i) => {
+    const mine = answers[i] === null ? "—" : it.a[answers[i]];
+    const ok = answers[i] === it.c;
+    const row = document.createElement("div");
+    row.className = "corrige-item" + (ok ? "" : " ko");
+    row.innerHTML =
+      '<p class="corrige-q"><strong>Q' + (i + 1) + " · " + CATS[it.cat] + " · " + diffLabel(it.diff) + "</strong></p>" +
+      '<p class="corrige-q">' + it.q + "</p>" +
+      '<p class="corrige-line">' + (ok ? "✅" : "❌") + " Ta réponse : <strong>" + mine + "</strong>" +
+      (ok ? "" : " · Bonne réponse : <strong>" + it.a[it.c] + "</strong>") + "</p>" +
+      '<p class="corrige-e">💡 ' + it.e + "</p>";
+    corr.appendChild(row);
   });
 
   show("result");
@@ -304,16 +289,16 @@ function finishQuiz() {
   const ring = $("ring-fg");
   ring.style.strokeDashoffset = 553;
   setTimeout(() => {
-    ring.style.strokeDashoffset = 553 * (1 - Math.min(1, Math.max(0.08, (iq - 55) / 100)));
+    ring.style.strokeDashoffset = 553 * (1 - Math.min(1, Math.max(0.05, accuracy / 100)));
     document.querySelectorAll(".bar-fill").forEach((b) => { b.style.width = b.dataset.w + "%"; });
   }, 60);
 }
 
 function share() {
-  const iq = $("iq-value").textContent;
-  const text = "🧠 NeuroTest : QI estimé " + iq + " · " + score + "/" + order.length + " (" + lastGrade + ") · " + maxStreak + " réponses d'affilée 🔥 Toi aussi, teste ton cerveau !";
+  const score = $("score-value").textContent;
+  const text = "🧠 J'ai terminé le Test Cognitif Ultime : " + score + "/40 ! Toi aussi, mesure tes 8 capacités cognitives.";
   if (navigator.share) {
-    navigator.share({ title: "NeuroTest", text }).catch(() => {});
+    navigator.share({ title: "Test Cognitif Ultime", text }).catch(() => {});
   } else if (navigator.clipboard) {
     navigator.clipboard.writeText(text);
     const btn = $("btn-share");
@@ -323,5 +308,7 @@ function share() {
 }
 
 $("btn-start").addEventListener("click", startQuiz);
-$("btn-restart").addEventListener("click", startQuiz);
+$("btn-restart").addEventListener("click", () => { startQuiz(); window.scrollTo(0, 0); });
 $("btn-share").addEventListener("click", share);
+$("btn-back").addEventListener("click", goBack);
+$("btn-next").addEventListener("click", goNext);

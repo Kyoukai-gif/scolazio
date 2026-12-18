@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
   <meta name="theme-color" content="#0b0714" />
-  <title>NeuroTest — Test de QI</title>
+  <title>Test Cognitif Ultime — 40 questions</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -30,64 +30,87 @@
           <circle cx="37" cy="18" r="2.4" fill="#8b5cf6"/>
         </svg>
       </div>
-      <h1 class="title">Neuro<span>Test</span></h1>
-      <p class="tagline">Évaluez votre quotient intellectuel avec un test dynamique : logique, suites, raisonnement et calcul.</p>
+      <h1 class="title">Test Cognitif <span>Ultime</span></h1>
+      <p class="tagline">40 questions progressives pour évaluer 8 capacités cognitives : logique, calcul, langage, spatial, mémoire, patterns, déduction et flexibilité. Difficulté croissante jusqu'au niveau expert.</p>
       <div class="meta-row">
         <div class="meta"><strong>40</strong><span>questions</span></div>
-        <div class="meta"><strong>6</strong><span>catégories</span></div>
-        <div class="meta"><strong>45s</strong><span>par question</span></div>
+        <div class="meta"><strong>8</strong><span>domaines cognitifs</span></div>
+        <div class="meta"><strong>4</strong><span>niveaux</span></div>
       </div>
       <div class="chips-row" aria-label="Catégories du test">
-        <span class="chip">🧩 Logique</span>
-        <span class="chip">🧠 Raisonnement</span>
-        <span class="chip">💬 Langage</span>
-        <span class="chip">📖 Compréhension</span>
-        <span class="chip">🧮 Calcul</span>
-        <span class="chip">🔷 Spatial</span>
+        <span class="chip">🧩 Logique abstraite</span>
+        <span class="chip">🔢 Raisonnement numérique</span>
+        <span class="chip">💬 Raisonnement verbal</span>
+        <span class="chip">🧭 Raisonnement spatial</span>
+        <span class="chip">🧠 Mémoire de travail</span>
+        <span class="chip">🔍 Détection de patterns</span>
+        <span class="chip">⚖️ Raisonnement déductif</span>
+        <span class="chip">⚡ Vitesse &amp; flexibilité</span>
       </div>
-      <button id="btn-start" class="btn-primary">Commencer le test</button>
-      <p class="disclaimer">Test à but récréatif — ne remplace pas une évaluation psychométrique professionnelle.</p>
+      <button id="btn-start" class="btn-primary">Commencer le défi</button>
+      <p class="disclaimer">Les réponses ne sont pas révélées pendant le test pour préserver ta concentration. Corrigé détaillé à la fin. Test récréatif — il ne remplace pas un test psychométrique standardisé.</p>
     </section>
 
     <section id="screen-quiz" class="screen">
       <header class="quiz-header">
-        <div class="q-counter"><span id="q-current">1</span><span class="q-total">/ <span id="q-total">24</span></span></div>
-        <div class="hud">
-          <span class="hud-chip" id="hud-points">0</span>
-          <span class="hud-chip streak" id="hud-streak">×0</span>
-          <div class="timer" id="timer">45</div>
-        </div>
+        <div class="q-counter"><span id="q-current">1</span><span class="q-total">/ 40</span></div>
+        <div class="progress-pct" id="progress-pct">0 %</div>
       </header>
       <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
-      <div class="q-category" id="q-category">Logique</div>
+      <div class="q-meta">
+        <span class="q-category" id="q-category">—</span>
+        <span class="q-diff diff-0" id="q-diff">Facile</span>
+      </div>
       <h2 class="q-text" id="q-text">—</h2>
       <div class="options" id="options"></div>
-      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="nav-row">
+        <button id="btn-back" class="btn-ghost btn-nav">← Retour</button>
+        <button id="btn-next" class="btn-ghost btn-nav">Continuer →</button>
+      </div>
     </section>
 
+    <div class="milestone" id="milestone" role="dialog" aria-modal="true">
+      <div class="milestone-card">
+        <p id="milestone-text">—</p>
+        <button id="milestone-btn" class="btn-primary">Continuer</button>
+      </div>
+    </div>
+
     <section id="screen-result" class="screen">
-      <p class="result-kicker">Votre score estimé</p>
+      <p class="result-kicker">Ton profil cognitif</p>
       <div class="ring-wrap">
-        <svg class="ring" viewBox="0 0 200 200" width="220" height="220">
+        <svg class="ring" viewBox="0 0 200 200" width="200" height="200">
           <circle class="ring-bg" cx="100" cy="100" r="88"/>
           <circle class="ring-fg" id="ring-fg" cx="100" cy="100" r="88"/>
         </svg>
         <div class="ring-center">
-          <div class="iq-value" id="iq-value">100</div>
-          <div class="iq-label">QI</div>
+          <div class="score-line"><span class="iq-value" id="score-value">0</span><span class="score-total" id="score-total">/40</span></div>
+          <div class="iq-label">Score</div>
         </div>
       </div>
       <h2 class="result-title" id="result-title">—</h2>
       <p class="result-sub" id="result-sub">—</p>
+
+      <h3 class="section-title">Statistiques de performance</h3>
       <div class="stats-grid" id="stats-grid"></div>
-      <h3 class="section-title">Profil de performance</h3>
-      <div class="profile" id="profile"></div>
+
+      <h3 class="section-title">Réussite par niveau de difficulté</h3>
+      <div class="bars" id="diff-bars"></div>
+
+      <h3 class="section-title">Réussite par domaine cognitif</h3>
       <div class="bars" id="bars"></div>
+
       <div class="result-actions">
         <button id="btn-restart" class="btn-ghost">Recommencer</button>
         <button id="btn-share" class="btn-primary">Partager mon score</button>
       </div>
-      <p class="disclaimer">Estimation récréative basée sur 24 questions. Un vrai test de QI se passe auprès d'un psychologue.</p>
+
+      <details class="corrige">
+        <summary>📖 Voir le corrigé complet des 40 questions</summary>
+        <div id="corrige-list"></div>
+      </details>
+
+      <p class="disclaimer">Statistiques calculées à partir de tes réponses et de tes temps de réponse. Un vrai test de QI nécessite un test psychométrique standardisé administré par un professionnel.</p>
     </section>
   </main>
 
