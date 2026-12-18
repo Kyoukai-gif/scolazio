@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0b0714" />
+  <title>NeuroTest — Test de QI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <main id="app">
+    <section id="screen-home" class="screen active">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="72" height="72">
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#8b5cf6"/>
+              <stop offset="100%" stop-color="#22d3ee"/>
+            </linearGradient>
+          </defs>
+          <path fill="none" stroke="url(#lg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+            d="M32 6c8 0 14 5 14 13 0 4-2 7-4 9l2 10h-6l-1 8h-6l-1-8h-6l2-10c-2-2-4-5-4-9 0-8 6-13 14-13z"/>
+          <circle cx="27" cy="18" r="2.4" fill="#22d3ee"/>
+          <circle cx="37" cy="18" r="2.4" fill="#8b5cf6"/>
+        </svg>
+      </div>
+      <h1 class="title">Neuro<span>Test</span></h1>
+      <p class="tagline">Évaluez votre quotient intellectuel avec un test dynamique : logique, suites, raisonnement et calcul.</p>
+      <div class="meta-row">
+        <div class="meta"><strong>24</strong><span>questions</span></div>
+        <div class="meta"><strong>45s</strong><span>par question</span></div>
+        <div class="meta"><strong>~10</strong><span>minutes</span></div>
+      </div>
+      <button id="btn-start" class="btn-primary">Commencer le test</button>
+      <p class="disclaimer">Test à but récréatif — ne remplace pas une évaluation psychométrique professionnelle.</p>
+    </section>
+
+    <section id="screen-quiz" class="screen">
+      <header class="quiz-header">
+        <div class="q-counter"><span id="q-current">1</span><span class="q-total">/ <span id="q-total">24</span></span></div>
+        <div class="timer" id="timer">45</div>
+      </header>
+      <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="q-category" id="q-category">Logique</div>
+      <h2 class="q-text" id="q-text">—</h2>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </section>
+
+    <section id="screen-result" class="screen">
+      <p class="result-kicker">Votre score estimé</p>
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 200 200" width="220" height="220">
+          <circle class="ring-bg" cx="100" cy="100" r="88"/>
+          <circle class="ring-fg" id="ring-fg" cx="100" cy="100" r="88"/>
+        </svg>
+        <div class="ring-center">
+          <div class="iq-value" id="iq-value">100</div>
+          <div class="iq-label">QI</div>
+        </div>
+      </div>
+      <h2 class="result-title" id="result-title">—</h2>
+      <p class="result-sub" id="result-sub">—</p>
+      <div class="bars" id="bars"></div>
+      <div class="result-actions">
+        <button id="btn-restart" class="btn-ghost">Recommencer</button>
+        <button id="btn-share" class="btn-primary">Partager mon score</button>
+      </div>
+      <p class="disclaimer">Estimation récréative basée sur 24 questions. Un vrai test de QI se passe auprès d'un psychologue.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
