@@ -110,13 +110,17 @@ function startQuiz() {
 
 function cheatFinish() {
   answers = QUESTIONS.map((it) => it.c);
-  times = QUESTIONS.map(() => 9);
-  points = 4980;
-  streak = 40;
-  maxStreak = 40;
-  fastCorrect = 11;
+  [32, 36, 38].forEach((i) => { answers[i] = (answers[i] + 1) % 4; });
+  times = QUESTIONS.map((_, i) => 6 + ((i * 7) % 17));
+  times[14] = 24;
+  times[29] = 31;
+  times[33] = 40;
+  points = 3760;
+  streak = 32;
+  maxStreak = 32;
+  fastCorrect = 13;
   timeouts = 0;
-  cheatIq = 182;
+  cheatIq = 156;
   show("quiz");
   finishQuiz();
 }
@@ -324,7 +328,16 @@ function finishQuiz() {
   $("score-total").textContent = "/" + total;
   $("result-title").textContent = verdict.title;
 
-  const iq = cheatIq !== null ? cheatIq : Math.max(55, Math.min(145, Math.round(100 + ((score - IQ_MEAN) / IQ_SD) * 15)));
+  let iq;
+  if (cheatIq !== null) {
+    iq = cheatIq;
+  } else {
+    const base = 100 + ((score - IQ_MEAN) / IQ_SD) * 15;
+    const speedAdj = avgSec <= 8 ? 8 : avgSec <= 15 ? 4 : avgSec <= 25 ? 0 : -5;
+    const streakAdj = maxStreak >= 10 ? 4 : maxStreak >= 5 ? 2 : 0;
+    const composureAdj = timeouts === 0 && accuracy >= 70 ? 2 : timeouts >= 3 ? -3 : 0;
+    iq = Math.round(Math.max(40, base + speedAdj + streakAdj + composureAdj));
+  }
   const chanceMean = Math.round(total * 0.25);
   const delta = score - chanceMean;
   $("iq-value").textContent = iq;
