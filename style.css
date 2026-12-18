@@ -341,6 +341,42 @@ body {
 .stat strong { display: block; font-size: 0.98rem; letter-spacing: -0.01em; }
 .stat-label { color: var(--muted); font-size: 0.66rem; }
 
+.section-title {
+  align-self: flex-start;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.profile {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.prof-cell {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  text-align: left;
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  animation: slide-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.prof-cell:nth-child(2) { animation-delay: 0.08s; }
+.prof-cell:nth-child(3) { animation-delay: 0.16s; }
+.prof-cell:nth-child(4) { animation-delay: 0.24s; }
+.prof-ico { font-size: 1rem; }
+.prof-label { color: var(--muted); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.1em; }
+.prof-val { font-size: 0.9rem; }
+
 .bars { width: 100%; display: flex; flex-direction: column; gap: 12px; margin-bottom: 26px; }
 .bar-row { text-align: left; }
 .bar-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }

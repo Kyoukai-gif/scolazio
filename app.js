@@ -44,7 +44,7 @@ const QUESTIONS = [
 ];
 
 const CATEGORIES = ["Logique", "Raisonnement", "Langage", "Compréhension", "Calcul", "Spatial"];
-const QUIZ_SIZE = 24;
+const QUIZ_SIZE = 40;
 const TIME_PER_Q = 45;
 const IQ_MEAN = 13;
 const IQ_SD = 4;
@@ -60,6 +60,9 @@ let streak = 0;
 let maxStreak = 0;
 let fastest = null;
 let perCat = {};
+let timeouts = 0;
+let fastCorrect = 0;
+let lastGrade = "—";
 let answered = false;
 let timeLeft = TIME_PER_Q;
 let timerId = null;
@@ -93,6 +96,8 @@ function startQuiz() {
   maxStreak = 0;
   fastest = null;
   totalTime = 0;
+  timeouts = 0;
+  fastCorrect = 0;
   perCat = {};
   CATEGORIES.forEach((c) => { perCat[c] = { ok: 0, total: 0 }; });
   $("q-total").textContent = order.length;
@@ -170,11 +175,13 @@ function answer(choice) {
 
   perCat[item.cat].total++;
   totalTime += seconds;
+  if (timedOut) timeouts++;
   if (ok) {
     score++;
     streak++;
     maxStreak = Math.max(maxStreak, streak);
     perCat[item.cat].ok++;
+    if (fast) fastCorrect++;
     const gained = 100 + timeLeft * 2;
     points += gained;
     $("hud-points").textContent = String(points);
@@ -213,6 +220,9 @@ function finishQuiz() {
   const avgSec = total ? Math.round(totalTime / total) : 0;
   const mm = Math.floor(totalTime / 60);
   const ss = String(totalTime % 60).padStart(2, "0");
+  const grade = accuracy >= 90 ? "A+" : accuracy >= 75 ? "A" : accuracy >= 60 ? "B" : accuracy >= 45 ? "C" : "D";
+  lastGrade = grade;
+  const speedLabel = avgSec <= 6 ? "⚡ Éclair" : avgSec <= 12 ? "🚀 Rapide" : avgSec <= 20 ? "🚶 Réfléchi" : "🐢 Méthodique";
   const iq = Math.max(70, Math.min(145, Math.round(100 + ((score - IQ_MEAN) / IQ_SD) * 15)));
   const pct = Math.max(1, Math.min(99, Math.round(50 + ((score - IQ_MEAN) / IQ_SD) * 34)));
 
@@ -232,10 +242,13 @@ function finishQuiz() {
   const stats = [
     { k: "🎯", label: "Précision", v: accuracy + " %" },
     { k: "🏅", label: "Points", v: String(points) },
+    { k: "🎖", label: "Note", v: grade },
+    { k: "✅", label: "Bonnes réponses", v: score + "/" + total },
     { k: "🔥", label: "Série max", v: String(maxStreak) },
     { k: "⚡", label: "Réponse éclair", v: fastest === null ? "—" : fastest + " s" },
     { k: "🧮", label: "Temps moyen", v: avgSec + " s / question" },
-    { k: "⏱", label: "Temps total", v: mm + " min " + ss + " s" }
+    { k: "⏱", label: "Temps total", v: mm + " min " + ss + " s" },
+    { k: "⏳", label: "Temps écoulés", v: String(timeouts) }
   ];
 
   const grid = $("stats-grid");
@@ -245,6 +258,31 @@ function finishQuiz() {
     cell.className = "stat";
     cell.innerHTML = '<span class="stat-ico">' + s.k + '</span><strong>' + s.v + '</strong><span class="stat-label">' + s.label + "</span>";
     grid.appendChild(cell);
+  });
+
+  let bestCat = null;
+  let worstCat = null;
+  CATEGORIES.forEach((cat) => {
+    const s = perCat[cat];
+    if (!s.total) return;
+    const p = s.ok / s.total;
+    if (!bestCat || p > bestCat.p) bestCat = { cat: cat, p: p, ok: s.ok, total: s.total };
+    if (!worstCat || p < worstCat.p) worstCat = { cat: cat, p: p, ok: s.ok, total: s.total };
+  });
+
+  const profile = $("profile");
+  profile.innerHTML = "";
+  const profItems = [
+    { ico: "💪", label: "Point fort", val: bestCat ? bestCat.cat + " (" + Math.round(bestCat.p * 100) + " %)" : "—" },
+    { ico: "🎓", label: "À travailler", val: worstCat ? worstCat.cat + " (" + Math.round(worstCat.p * 100) + " %)" : "—" },
+    { ico: "⚙️", label: "Rythme", val: speedLabel },
+    { ico: "🧠", label: "Sous pression", val: fastCorrect + " réponse" + (fastCorrect > 1 ? "s" : "") + " éclair(s)" }
+  ];
+  profItems.forEach((p) => {
+    const cell = document.createElement("div");
+    cell.className = "prof-cell";
+    cell.innerHTML = '<span class="prof-ico">' + p.ico + '</span><span class="prof-label">' + p.label + '</span><strong class="prof-val">' + p.val + "</strong>";
+    profile.appendChild(cell);
   });
 
   const bars = $("bars");
@@ -273,7 +311,7 @@ function finishQuiz() {
 
 function share() {
   const iq = $("iq-value").textContent;
-  const text = "J'ai obtenu un QI estimé de " + iq + " sur NeuroTest 🧠 Précision : " + score + "/" + order.length + ". Toi aussi, teste ton cerveau !";
+  const text = "🧠 NeuroTest : QI estimé " + iq + " · " + score + "/" + order.length + " (" + lastGrade + ") · " + maxStreak + " réponses d'affilée 🔥 Toi aussi, teste ton cerveau !";
   if (navigator.share) {
     navigator.share({ title: "NeuroTest", text }).catch(() => {});
   } else if (navigator.clipboard) {
