@@ -48,13 +48,20 @@
         <span class="chip">⚡ Vitesse &amp; flexibilité</span>
       </div>
       <button id="btn-start" class="btn-primary">Commencer le défi</button>
-      <p class="disclaimer">Les réponses ne sont pas révélées pendant le test pour préserver ta concentration. Corrigé détaillé à la fin. Test récréatif — il ne remplace pas un test psychométrique standardisé.</p>
+      <p class="disclaimer">Chaque réponse est corrigée instantanément avec son explication. Bilan complet à la fin : indice estimé, statistiques et corrigé détaillé. Test récréatif — il ne remplace pas un test psychométrique standardisé.</p>
     </section>
 
     <section id="screen-quiz" class="screen">
       <header class="quiz-header">
-        <div class="q-counter"><span id="q-current">1</span><span class="q-total">/ 40</span></div>
-        <div class="progress-pct" id="progress-pct">0 %</div>
+        <div>
+          <div class="q-counter"><span id="q-current">1</span><span class="q-total">/ 40</span></div>
+          <div class="progress-pct" id="progress-pct">0 %</div>
+        </div>
+        <div class="hud">
+          <span class="hud-chip" id="hud-points">0</span>
+          <span class="hud-chip streak" id="hud-streak">×0</span>
+          <div class="timer" id="timer">45</div>
+        </div>
       </header>
       <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
       <div class="q-meta">
@@ -63,9 +70,10 @@
       </div>
       <h2 class="q-text" id="q-text">—</h2>
       <div class="options" id="options"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
       <div class="nav-row">
         <button id="btn-back" class="btn-ghost btn-nav">← Retour</button>
-        <button id="btn-next" class="btn-ghost btn-nav">Continuer →</button>
+        <button id="btn-next" class="btn-ghost btn-nav">Passer →</button>
       </div>
     </section>
 
@@ -90,6 +98,11 @@
       </div>
       <h2 class="result-title" id="result-title">—</h2>
       <p class="result-sub" id="result-sub">—</p>
+      <div class="iq-card">
+        <span class="iq-card-value" id="iq-value">100</span>
+        <span class="iq-card-label">Indice estimé (échelle ~100)</span>
+        <span class="iq-card-note">Estimation récréative — un vrai QI nécessite un test standardisé</span>
+      </div>
 
       <h3 class="section-title">Statistiques de performance</h3>
       <div class="stats-grid" id="stats-grid"></div>

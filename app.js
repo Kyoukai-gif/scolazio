@@ -70,7 +70,19 @@ let answers = [];
 let times = [];
 let index = 0;
 let qStart = 0;
-let transitionLock = false;
+let answered = false;
+let timeLeft = 45;
+let timerId = null;
+let feedbackTimer = null;
+let points = 0;
+let streak = 0;
+let maxStreak = 0;
+let fastCorrect = 0;
+let timeouts = 0;
+
+const TIME_PER_Q = 45;
+const IQ_MEAN = 18;
+const IQ_SD = 7;
 
 function show(name) {
   Object.values(screens).forEach((s) => s.classList.remove("active"));
@@ -81,6 +93,13 @@ function startQuiz() {
   answers = new Array(QUESTIONS.length).fill(null);
   times = new Array(QUESTIONS.length).fill(0);
   index = 0;
+  points = 0;
+  streak = 0;
+  maxStreak = 0;
+  fastCorrect = 0;
+  timeouts = 0;
+  $("hud-points").textContent = "0";
+  updateStreak(0);
   show("quiz");
   renderQuestion();
 }
@@ -90,7 +109,9 @@ function diffLabel(d) {
 }
 
 function renderQuestion() {
-  transitionLock = false;
+  answered = false;
+  clearTimeout(feedbackTimer);
+  clearInterval(timerId);
   const item = QUESTIONS[index];
   const quiz = $("screen-quiz");
   quiz.dataset.tier = item.diff;
@@ -103,7 +124,10 @@ function renderQuestion() {
   $("q-diff").className = "q-diff diff-" + item.diff;
   $("q-text").textContent = item.q;
   $("btn-back").disabled = index === 0;
-  $("btn-next").textContent = index === QUESTIONS.length - 1 ? "Terminer ✔" : "Continuer →";
+
+  const fb = $("feedback");
+  fb.className = "feedback";
+  fb.innerHTML = "";
 
   const wrap = $("options");
   wrap.innerHTML = "";
@@ -115,21 +139,92 @@ function renderQuestion() {
     wrap.appendChild(btn);
   });
 
+  timeLeft = TIME_PER_Q;
+  updateTimer();
   qStart = Date.now();
+  timerId = setInterval(tick, 1000);
+}
+
+function tick() {
+  timeLeft--;
+  updateTimer();
+  if (timeLeft <= 0) reveal(-1);
+}
+
+function updateTimer() {
+  const el = $("timer");
+  el.textContent = timeLeft;
+  el.classList.toggle("urgent", timeLeft <= 10);
+}
+
+function updateStreak(value) {
+  const chip = $("hud-streak");
+  chip.textContent = value >= 3 ? "🔥 " + value : "×" + value;
+  chip.classList.toggle("hot", value >= 3);
+}
+
+function qualification(ok, fast, timedOut) {
+  if (timedOut) return "⏱ Trop tard";
+  if (ok && fast && streak >= 5) return "🚀 En feu !";
+  if (ok && fast) return "⚡ Réflexe éclair";
+  if (ok && streak >= 5) return "🚀 En feu !";
+  if (ok && streak >= 3) return "🔥 Série de " + streak;
+  if (ok) return "✅ Bien joué";
+  return "💡 À retenir";
 }
 
 function select(i) {
-  if (transitionLock) return;
-  transitionLock = true;
+  if (answered) return;
   answers[index] = i;
+  reveal(i);
+}
+
+function reveal(choice) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerId);
+
+  const item = QUESTIONS[index];
+  const seconds = Math.min(600, Math.max(1, Math.round((Date.now() - qStart) / 1000)));
+  times[index] = (times[index] || 0) + seconds;
+  const timedOut = choice < 0;
+  const ok = !timedOut && choice === item.c;
+  const fast = seconds <= 8;
+
+  if (ok) {
+    streak++;
+    maxStreak = Math.max(maxStreak, streak);
+    if (fast) fastCorrect++;
+    points += 100 + timeLeft * 2;
+    $("hud-points").textContent = String(points);
+  } else {
+    streak = 0;
+    if (timedOut) timeouts++;
+  }
+  updateStreak(streak);
+
   const buttons = Array.from(document.querySelectorAll(".option"));
-  buttons.forEach((b, k) => b.classList.toggle("selected", k === i));
-  setTimeout(goNext, 350);
+  buttons.forEach((b) => { b.disabled = true; });
+  if (item.c < buttons.length) buttons[item.c].classList.add("correct");
+  if (!timedOut && choice !== item.c) buttons[choice].classList.add("wrong");
+
+  const fb = $("feedback");
+  const gained = 100 + timeLeft * 2;
+  fb.innerHTML = '<span class="badge ' + (ok ? "ok" : "ko") + '">' + qualification(ok, fast, timedOut) + "</span>" +
+    (ok ? "" : '<span class="answer-ref">Bonne réponse : ' + item.a[item.c] + "</span>") +
+    '<span class="explain">' + item.e + "</span>" +
+    (ok ? '<span class="gained">+' + gained + " pts</span>" : "");
+  fb.classList.add(ok ? "ok" : "ko");
+  fb.classList.add("show");
+
+  feedbackTimer = setTimeout(goNext, 1900);
 }
 
 function goNext() {
-  const spent = Math.round((Date.now() - qStart) / 1000);
-  times[index] = (times[index] || 0) + Math.min(spent, 600);
+  clearTimeout(feedbackTimer);
+  if (!answered) {
+    times[index] = (times[index] || 0) + Math.min(Math.round((Date.now() - qStart) / 1000), 600);
+  }
   if (index < QUESTIONS.length - 1) {
     index++;
     if (MILESTONES[index]) {
@@ -143,9 +238,12 @@ function goNext() {
 }
 
 function goBack() {
-  if (index === 0 || transitionLock) return;
-  const spent = Math.round((Date.now() - qStart) / 1000);
-  times[index] = (times[index] || 0) + Math.min(spent, 600);
+  if (index === 0) return;
+  clearTimeout(feedbackTimer);
+  clearInterval(timerId);
+  if (!answered) {
+    times[index] = (times[index] || 0) + Math.min(Math.round((Date.now() - qStart) / 1000), 600);
+  }
   index--;
   renderQuestion();
 }
@@ -168,20 +266,10 @@ function fmtSecs(total) {
 
 function finishQuiz() {
   const total = QUESTIONS.length;
-  const answeredCount = answers.filter((a) => a !== null).length;
   const score = answers.reduce((n, a, i) => n + (a === QUESTIONS[i].c ? 1 : 0), 0);
   const accuracy = Math.round((score / total) * 100);
   const totalTime = times.reduce((a, b) => a + b, 0);
   const avgSec = Math.round(totalTime / total);
-
-  let fastestIdx = -1;
-  let slowestIdx = -1;
-  times.forEach((t, i) => {
-    if (answers[i] !== null) {
-      if (fastestIdx === -1 || t < times[fastestIdx]) fastestIdx = i;
-      if (slowestIdx === -1 || t > times[slowestIdx]) slowestIdx = i;
-    }
-  });
 
   const perCat = {};
   Object.keys(CATS).forEach((c) => { perCat[c] = { ok: 0, total: 0 }; });
@@ -218,23 +306,32 @@ function finishQuiz() {
   $("score-value").textContent = score;
   $("score-total").textContent = "/" + total;
   $("result-title").textContent = verdict.title;
+
+  const iq = Math.max(55, Math.min(145, Math.round(100 + ((score - IQ_MEAN) / IQ_SD) * 15)));
+  const chanceMean = Math.round(total * 0.25);
+  const delta = score - chanceMean;
+  $("iq-value").textContent = iq;
   $("result-sub").textContent =
     verdict.sub + " Ton point fort : " + CATS[bestCat.cat] + " (" + Math.round(bestCat.p * 100) + " %). " +
     "Domaine le plus difficile : " + CATS[worstCat.cat] + " (" + Math.round(worstCat.p * 100) + " %).";
 
   const stats = [
     { k: "🎯", label: "Réussite", v: accuracy + " %" },
+    { k: "🧠", label: "Indice estimé", v: String(iq) },
+    { k: "🎲", label: "Moyenne (hasard)", v: chanceMean + "/" + total },
+    { k: "📏", label: "Écart à la moyenne", v: (delta >= 0 ? "+" : "") + delta + " pts" },
+    { k: "🏅", label: "Points", v: String(points) },
+    { k: "🔥", label: "Série max", v: String(maxStreak) },
+    { k: "⚡", label: "Réponses éclair", v: String(fastCorrect) },
+    { k: "⏳", label: "Temps écoulés", v: String(timeouts) },
     { k: "✅", label: "Bonnes réponses", v: score + "/" + total },
-    { k: "📝", label: "Questions traitées", v: answeredCount + "/" + total },
     { k: "⏱", label: "Temps total", v: fmtSecs(totalTime) },
     { k: "🧮", label: "Temps moyen", v: avgSec + " s / question" },
-    { k: "⚡", label: "Plus rapide", v: fastestIdx === -1 ? "—" : "Q" + (fastestIdx + 1) + " (" + times[fastestIdx] + " s)" },
-    { k: "🐢", label: "Plus longue", v: slowestIdx === -1 ? "—" : "Q" + (slowestIdx + 1) + " (" + times[slowestIdx] + " s)" },
+    { k: "⚙️", label: "Rythme", v: avgSec <= 10 ? "⚡ Éclair" : avgSec <= 20 ? "🚀 Rapide" : avgSec <= 35 ? "🚶 Réfléchi" : "🌀 Méthodique" },
     { k: "💪", label: "Point fort", v: CATS[bestCat.cat] },
     { k: "🎓", label: "À travailler", v: CATS[worstCat.cat] },
     { k: "📈", label: "Meilleur niveau", v: diffLabel(bestDiff) },
-    { k: "🧗", label: "Niveau le + dur", v: diffLabel(worstDiff) },
-    { k: "⚙️", label: "Rythme", v: avgSec <= 10 ? "⚡ Éclair" : avgSec <= 20 ? "🚀 Rapide" : avgSec <= 35 ? "🚶 Réfléchi" : "🌀 Méthodique" }
+    { k: "🧗", label: "Niveau le + dur", v: diffLabel(worstDiff) }
   ];
   const grid = $("stats-grid");
   grid.innerHTML = "";
@@ -296,7 +393,8 @@ function finishQuiz() {
 
 function share() {
   const score = $("score-value").textContent;
-  const text = "🧠 J'ai terminé le Test Cognitif Ultime : " + score + "/40 ! Toi aussi, mesure tes 8 capacités cognitives.";
+  const iq = $("iq-value").textContent;
+  const text = "🧠 Test Cognitif Ultime : " + score + "/40 · indice estimé " + iq + " · série max " + maxStreak + " 🔥 Toi aussi, mesure tes 8 capacités cognitives !";
   if (navigator.share) {
     navigator.share({ title: "Test Cognitif Ultime", text }).catch(() => {});
   } else if (navigator.clipboard) {
