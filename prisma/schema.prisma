@@ -1,0 +1,234 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String          @id @default(cuid())
+  name           String          @default("Élève")
+  hearts         Int             @default(5)
+  heartsUpdatedAt DateTime       @default(now())
+  xpTotal        Int             @default(0)
+  streakCount    Int             @default(0)
+  lastActiveDate String?
+  createdAt      DateTime        @default(now())
+  subjects       Subject[]
+  exams          Exam[]
+  responses      UserResponse[]
+  mistakes       Mistake[]
+  masteries      Mastery[]
+  xpTransactions XPTransaction[]
+  rewards        Reward[]
+  dailyProgress  DailyProgress[]
+}
+
+model Subject {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  color     String   @default("#6D28D9")
+  icon      String   @default("book")
+  createdAt DateTime @default(now())
+  courses   Course[]
+  exams     Exam[]
+
+  @@index([userId])
+}
+
+model Course {
+  id                String            @id @default(cuid())
+  subjectId         String
+  subject           Subject           @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  title             String
+  examDate          DateTime?
+  rawText           String            @default("")
+  structured        String            @default("{}")
+  documents         UploadedDocument[]
+  exams             Exam[]
+  questions         Question[]
+  createdAt         DateTime          @default(now())
+
+  @@index([subjectId])
+}
+
+model UploadedDocument {
+  id        String   @id @default(cuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  fileName  String
+  mimeType  String
+  size      Int
+  storagePath String
+  status    String   @default("pending")
+  extractedText String @default("")
+  createdAt DateTime @default(now())
+
+  @@index([courseId])
+}
+
+model Exam {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subjectId    String
+  subject      Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  courseId     String
+  course       Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title        String
+  schoolLevel  String    @default("3e")
+  targetGrade  Int       @default(17)
+  dailyMinutes Int       @default(20)
+  hardNotions  String    @default("")
+  examDate     DateTime?
+  status       String    @default("active")
+  path         LearningPath?
+  createdAt    DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model LearningPath {
+  id         String   @id @default(cuid())
+  examId     String   @unique
+  exam       Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  generator  String   @default("local")
+  progress   Float    @default(0)
+  levels     LearningLevel[]
+  createdAt  DateTime @default(now())
+}
+
+model LearningLevel {
+  id        String   @id @default(cuid())
+  pathId    String
+  path      LearningPath @relation(fields: [pathId], references: [id], onDelete: Cascade)
+  index     Int
+  name      String
+  theme     String
+  xpReward  Int
+  activities Activity[]
+  createdAt DateTime @default(now())
+
+  @@index([pathId])
+}
+
+model Activity {
+  id         String    @id @default(cuid())
+  levelId    String
+  level      LearningLevel @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  index      Int
+  type       String
+  title      String
+  notion     String    @default("")
+  config     String    @default("{}")
+  durationMin Int      @default(4)
+  xpValue    Int       @default(10)
+  status     String    @default("locked")
+  score      Float?
+  completedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([levelId])
+}
+
+model Question {
+  id          String   @id @default(cuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  notion      String   @default("")
+  type        String
+  prompt      String
+  choices     String   @default("[]")
+  answer      String
+  explanation String    @default("")
+  difficulty  Int      @default(1)
+  sourceRef   String   @default("")
+  responses   UserResponse[]
+  mistakes    Mistake[]
+  createdAt   DateTime @default(now())
+
+  @@index([courseId])
+}
+
+model UserResponse {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId String
+  question   Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  activityId String?
+  given      String
+  correct    Boolean
+  timeMs     Int       @default(0)
+  answeredAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model Mistake {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  count      Int      @default(1)
+  resolved   Boolean  @default(false)
+  lastAt     DateTime @default(now())
+
+  @@unique([userId, questionId])
+  @@index([userId])
+}
+
+model Mastery {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId       String
+  notion         String
+  level          Int      @default(0)
+  score          Float    @default(0)
+  lastReviewedAt DateTime @default(now())
+
+  @@unique([userId, courseId, notion])
+  @@index([userId])
+}
+
+model XPTransaction {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount    Int
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Reward {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code       String
+  unlockedAt DateTime @default(now())
+
+  @@unique([userId, code])
+  @@index([userId])
+}
+
+model DailyProgress {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      String
+  minutes   Int      @default(0)
+  xp        Int      @default(0)
+  answered  Int      @default(0)
+  correct   Int      @default(0)
+
+  @@unique([userId, date])
+  @@index([userId])
+}
